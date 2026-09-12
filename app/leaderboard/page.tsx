@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect, useMemo } from "react";
 import {
   IconTrophy,
   IconSearch,
@@ -14,6 +15,7 @@ import {
   IconLayersIntersect,
 } from "@tabler/icons-react";
 import Link from "next/link";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface LeaderboardEntry {
   id: string;

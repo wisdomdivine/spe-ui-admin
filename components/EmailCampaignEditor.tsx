@@ -1,40 +1,40 @@
 "use client";
 
-import { useState, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import MediaPickerModal from "@/components/cms/MediaPickerModal";
 import {
-  Send,
-  Eye,
-  Code,
-  Bold,
-  Italic,
-  Underline,
-  Strikethrough,
-  AlignLeft,
-  AlignCenter,
-  AlignRight,
-  List,
-  ListOrdered,
-  Link2,
-  ImageIcon,
-  Minus,
-  Type,
-  Heading1,
-  Heading2,
-  Heading3,
-  Undo2,
-  Redo2,
-  Users,
-  Search,
-  X,
-  CheckSquare,
-  Square,
-  Loader2,
-  CheckCircle2,
-  AlertCircle,
-  Palette,
-} from "lucide-react";
+  IconSend,
+  IconEye,
+  IconCode,
+  IconBold,
+  IconItalic,
+  IconUnderline,
+  IconStrikethrough,
+  IconAlignLeft,
+  IconAlignCenter,
+  IconAlignRight,
+  IconList,
+  IconListNumbers,
+  IconLink,
+  IconPhoto,
+  IconMinus,
+  IconLetterT,
+  IconH1,
+  IconH2,
+  IconH3,
+  IconArrowBackUp,
+  IconArrowForwardUp,
+  IconUsers,
+  IconSearch,
+  IconX,
+  IconCheckbox,
+  IconSquare,
+  IconLoader2,
+  IconCircleCheck,
+  IconAlertCircle,
+  IconPalette,
+} from "@tabler/icons-react";
+import MediaPickerModal from "@/components/cms/MediaPickerModal";
 
 /* ═══════════════════════════════════════════════════════
    TYPES
@@ -204,7 +204,7 @@ export default function EmailCampaignEditor({
         <div className="flex items-center gap-2 mb-8">
           {(["compose", "recipients", "review"] as CampaignStep[]).map((s, i) => {
             const labels = ["Compose", "Recipients", "Review & Send"];
-            const icons = [Type, Users, Send];
+            const icons = [IconLetterT, IconUsers, IconSend];
             const Icon = icons[i];
             const isActive = step === s;
             const stepIdx = ["compose", "recipients", "review"].indexOf(step);
@@ -259,7 +259,7 @@ export default function EmailCampaignEditor({
                   className="flex items-center gap-2 bg-blue-600 text-white px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   Next: Pick Recipients
-                  <Users size={16} />
+                  <IconUsers size={16} />
                 </button>
               </div>
             </motion.div>
@@ -297,7 +297,7 @@ export default function EmailCampaignEditor({
                   className="flex items-center gap-2 bg-blue-600 text-white px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   Next: Review
-                  <Send size={16} />
+                  <IconSend size={16} />
                 </button>
               </div>
             </motion.div>
@@ -464,10 +464,10 @@ function ComposeStep({
         <div className="flex items-center justify-between border-b border-gray-100 px-6 py-3">
           <div className="flex items-center gap-1">
             {([
-              { key: "visual", label: "Editor", icon: Type },
-              { key: "html", label: "HTML", icon: Code },
-              { key: "preview", label: "Preview", icon: Eye },
-            ] as { key: EditorMode; label: string; icon: typeof Type }[]).map((tab) => (
+              { key: "visual", label: "Editor", icon: IconLetterT },
+              { key: "html", label: "HTML", icon: IconCode },
+              { key: "preview", label: "Preview", icon: IconEye },
+            ] as { key: EditorMode; label: string; icon: typeof IconLetterT }[]).map((tab) => (
               <button
                 key={tab.key}
                 onClick={() => handleModeSwitch(tab.key)}
@@ -488,53 +488,53 @@ function ComposeStep({
         {editorMode === "visual" && (
           <div className="border-b border-gray-100 px-4 py-2 flex flex-wrap items-center gap-1">
             <ToolbarGroup>
-              <ToolbarBtn icon={Undo2} title="Undo" onClick={() => exec("undo")} />
-              <ToolbarBtn icon={Redo2} title="Redo" onClick={() => exec("redo")} />
+              <ToolbarBtn icon={IconArrowBackUp} title="Undo" onClick={() => exec("undo")} />
+              <ToolbarBtn icon={IconArrowForwardUp} title="Redo" onClick={() => exec("redo")} />
             </ToolbarGroup>
             <ToolbarDivider />
             <ToolbarGroup>
-              <ToolbarBtn icon={Bold} title="Bold" onClick={() => exec("bold")} />
-              <ToolbarBtn icon={Italic} title="Italic" onClick={() => exec("italic")} />
-              <ToolbarBtn icon={Underline} title="Underline" onClick={() => exec("underline")} />
-              <ToolbarBtn icon={Strikethrough} title="Strikethrough" onClick={() => exec("strikeThrough")} />
+              <ToolbarBtn icon={IconBold} title="Bold" onClick={() => exec("bold")} />
+              <ToolbarBtn icon={IconItalic} title="Italic" onClick={() => exec("italic")} />
+              <ToolbarBtn icon={IconUnderline} title="Underline" onClick={() => exec("underline")} />
+              <ToolbarBtn icon={IconStrikethrough} title="Strikethrough" onClick={() => exec("strikeThrough")} />
             </ToolbarGroup>
             <ToolbarDivider />
             <ToolbarGroup>
-              <ToolbarBtn icon={Heading1} title="Heading 1" onClick={() => exec("formatBlock", "h1")} />
-              <ToolbarBtn icon={Heading2} title="Heading 2" onClick={() => exec("formatBlock", "h2")} />
-              <ToolbarBtn icon={Heading3} title="Heading 3" onClick={() => exec("formatBlock", "h3")} />
-              <ToolbarBtn icon={Type} title="Paragraph" onClick={() => exec("formatBlock", "p")} />
+              <ToolbarBtn icon={IconH1} title="Heading 1" onClick={() => exec("formatBlock", "h1")} />
+              <ToolbarBtn icon={IconH2} title="Heading 2" onClick={() => exec("formatBlock", "h2")} />
+              <ToolbarBtn icon={IconH3} title="Heading 3" onClick={() => exec("formatBlock", "h3")} />
+              <ToolbarBtn icon={IconLetterT} title="Paragraph" onClick={() => exec("formatBlock", "p")} />
             </ToolbarGroup>
             <ToolbarDivider />
             <ToolbarGroup>
-              <ToolbarBtn icon={AlignLeft} title="Align Left" onClick={() => exec("justifyLeft")} />
-              <ToolbarBtn icon={AlignCenter} title="Align Center" onClick={() => exec("justifyCenter")} />
-              <ToolbarBtn icon={AlignRight} title="Align Right" onClick={() => exec("justifyRight")} />
+              <ToolbarBtn icon={IconAlignLeft} title="Align Left" onClick={() => exec("justifyLeft")} />
+              <ToolbarBtn icon={IconAlignCenter} title="Align Center" onClick={() => exec("justifyCenter")} />
+              <ToolbarBtn icon={IconAlignRight} title="Align Right" onClick={() => exec("justifyRight")} />
             </ToolbarGroup>
             <ToolbarDivider />
             <ToolbarGroup>
-              <ToolbarBtn icon={List} title="Bullet List" onClick={() => exec("insertUnorderedList")} />
-              <ToolbarBtn icon={ListOrdered} title="Numbered List" onClick={() => exec("insertOrderedList")} />
+              <ToolbarBtn icon={IconList} title="Bullet List" onClick={() => exec("insertUnorderedList")} />
+              <ToolbarBtn icon={IconListNumbers} title="Numbered List" onClick={() => exec("insertOrderedList")} />
             </ToolbarGroup>
             <ToolbarDivider />
             <ToolbarGroup>
               <ToolbarBtn
-                icon={Link2}
+                icon={IconLink}
                 title="Insert Link"
                 onClick={() => { saveSelection(); setShowLinkModal(true); }}
               />
               <ToolbarBtn
-                icon={ImageIcon}
+                icon={IconPhoto}
                 title="Insert Image"
                 onClick={() => { saveSelection(); setShowMediaPicker(true); }}
               />
-              <ToolbarBtn icon={Minus} title="Horizontal Rule" onClick={() => exec("insertHorizontalRule")} />
+              <ToolbarBtn icon={IconMinus} title="Horizontal Rule" onClick={() => exec("insertHorizontalRule")} />
             </ToolbarGroup>
             <ToolbarDivider />
             <ToolbarGroup>
               <div className="relative">
                 <ToolbarBtn
-                  icon={Palette}
+                  icon={IconPalette}
                   title="Text Color"
                   onClick={() => { saveSelection(); setShowColorPicker(!showColorPicker); }}
                 />
@@ -715,7 +715,7 @@ function RecipientStep({
                     onClick={() => toggleRecipient(r.id)}
                     className="p-0.5 rounded-full hover:bg-blue-200 transition-colors"
                   >
-                    <X size={12} />
+                    <IconX size={12} />
                   </button>
                 </span>
               ))}
@@ -744,7 +744,7 @@ function RecipientStep({
                     : "bg-gray-50 text-gray-500 hover:bg-gray-100"
                 }`}
               >
-                {allFilteredSelected ? <CheckSquare size={13} /> : <Square size={13} />}
+                {allFilteredSelected ? <IconCheckbox size={13} /> : <IconSquare size={13} />}
                 {allFilteredSelected ? "Deselect All" : "Select All"}
               </button>
             </div>
@@ -752,7 +752,7 @@ function RecipientStep({
 
           {/* Search */}
           <div className="relative mt-4">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" size={16} />
+            <IconSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" size={16} />
             <input
               type="text"
               value={recipientSearch}
@@ -765,7 +765,7 @@ function RecipientStep({
                 onClick={() => setRecipientSearch("")}
                 className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-300 hover:text-gray-600 transition-colors"
               >
-                <X size={14} />
+                <IconX size={14} />
               </button>
             )}
           </div>
@@ -775,7 +775,7 @@ function RecipientStep({
         <div className="max-h-[400px] overflow-y-auto divide-y divide-gray-50">
           {loading ? (
             <div className="flex items-center justify-center py-16">
-              <Loader2 className="animate-spin text-gray-300" size={24} />
+              <IconLoader2 className="animate-spin text-gray-300" size={24} />
             </div>
           ) : recipients.length === 0 ? (
             <div className="py-16 text-center">
@@ -893,7 +893,7 @@ function ReviewStep({
       {/* Email Preview */}
       <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden">
         <div className="px-6 sm:px-8 py-4 border-b border-gray-100 flex items-center gap-2">
-          <Eye size={14} className="text-gray-400" />
+          <IconEye size={14} className="text-gray-400" />
           <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Email Preview</p>
         </div>
         <div className="p-6 sm:p-8">
@@ -927,12 +927,12 @@ function ReviewStep({
             >
               {sending ? (
                 <>
-                  <Loader2 size={16} className="animate-spin" />
+                  <IconLoader2 size={16} className="animate-spin" />
                   Sending...
                 </>
               ) : (
                 <>
-                  <Send size={16} />
+                  <IconSend size={16} />
                   Send Campaign
                 </>
               )}
@@ -940,7 +940,7 @@ function ReviewStep({
           </div>
           {sendError && (
             <div className="mt-4 flex items-center gap-2 text-red-600 bg-red-50 px-4 py-3 rounded-xl">
-              <AlertCircle size={16} />
+              <IconAlertCircle size={16} />
               <p className="text-xs font-bold">{sendError}</p>
             </div>
           )}
@@ -948,7 +948,7 @@ function ReviewStep({
       ) : (
         <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-8 sm:p-10 text-center">
           <div className="w-16 h-16 bg-emerald-50 rounded-3xl flex items-center justify-center mx-auto mb-6">
-            <CheckCircle2 size={28} className="text-emerald-600" />
+            <IconCircleCheck size={28} className="text-emerald-600" />
           </div>
           <h3 className="text-2xl font-black text-gray-900 mb-2">Campaign Queued!</h3>
           <p className="text-gray-500 font-medium mb-2">
@@ -972,7 +972,7 @@ function ToolbarBtn({
   title,
   onClick,
 }: {
-  icon: typeof Bold;
+  icon: any;
   title: string;
   onClick: () => void;
 }) {
@@ -1015,7 +1015,7 @@ function ModalOverlay({ children, onClose }: { children: React.ReactNode; onClos
           onClick={onClose}
           className="absolute top-6 right-6 text-gray-400 hover:text-gray-900 transition-colors"
         >
-          <X size={18} />
+          <IconX size={18} />
         </button>
         {children}
       </motion.div>

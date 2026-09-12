@@ -53,6 +53,9 @@ export const metadata: Metadata = {
   },
 
   robots: { index: false, follow: false },
+  other: {
+    google: "notranslate",
+  },
 };
 
 export default function RootLayout({
@@ -61,7 +64,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" translate="no" className="notranslate">
       <body className={`${hostGrotesk.variable} font-sans antialiased text-gray-900 bg-[#f8faff]`}>
         <SidebarWrapper>
           {children}

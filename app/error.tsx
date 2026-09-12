@@ -58,7 +58,7 @@ export default function GlobalError({
             href="/"
             className="flex items-center gap-3 px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-widest text-gray-500 bg-gray-50 hover:bg-gray-100 transition-all"
           >
-            <Home size={16} />
+            <IconHome size={16} />
             Overview
           </Link>
         </div>

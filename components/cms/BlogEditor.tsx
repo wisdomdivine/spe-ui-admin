@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect, useRef, useCallback } from "react";
 import {
   IconBold,
   IconItalic,
@@ -23,6 +24,15 @@ import {
   IconUnlink,
   IconClock,
 } from "@tabler/icons-react";
+import { useEditor, EditorContent } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import Heading from "@tiptap/extension-heading";
+import Placeholder from "@tiptap/extension-placeholder";
+import CharacterCount from "@tiptap/extension-character-count";
+import TiptapLink from "@tiptap/extension-link";
+import Underline from "@tiptap/extension-underline";
+import TextAlign from "@tiptap/extension-text-align";
+import ResizableImage from "./ResizableImageExtension";
 import MediaPickerModal from "./MediaPickerModal";
 
 interface BlogEditorProps {

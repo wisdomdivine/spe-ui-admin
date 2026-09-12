@@ -1,5 +1,6 @@
 'use client';
 
+import React, { useState, useEffect, useRef, useCallback, Suspense } from 'react';
 import {
   IconPlus,
   IconSearch,
@@ -28,6 +29,7 @@ import BlogEditor from '@/components/cms/BlogEditor';
 import MediaPickerModal from '@/components/cms/MediaPickerModal';
 import MemberPickerModal from '@/components/cms/MemberPickerModal';
 import { useSearchParams } from 'next/navigation';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const DRAFT_KEY = 'spe_blog_draft';
 

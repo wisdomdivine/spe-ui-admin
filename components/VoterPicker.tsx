@@ -3,14 +3,14 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Search,
-  X,
-  Check,
-  Users,
-  Loader2,
-  UserPlus,
-  Filter,
-} from "lucide-react";
+  IconSearch,
+  IconX,
+  IconCheck,
+  IconUsers,
+  IconLoader2,
+  IconUserPlus,
+  IconFilter,
+} from "@tabler/icons-react";
 
 interface PoolVoter {
   id: string;
@@ -106,18 +106,18 @@ export default function VoterPicker({ assignedVoterIds, onAssign, onClose }: Vot
         <div className="p-6 pb-4 border-b border-gray-100">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
-              <UserPlus size={18} className="text-blue-500" />
+              <IconUserPlus size={18} className="text-blue-500" />
               Assign Voters
             </h3>
             <button onClick={onClose} className="p-2 rounded-xl text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-all">
-              <X size={18} />
+              <IconX size={18} />
             </button>
           </div>
 
           {/* Search + Filter */}
           <div className="flex items-center gap-3">
             <div className="relative flex-1">
-              <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" />
+              <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" />
               <input
                 type="text"
                 value={search}
@@ -128,7 +128,7 @@ export default function VoterPicker({ assignedVoterIds, onAssign, onClose }: Vot
               />
               {search && (
                 <button onClick={() => setSearch("")} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500">
-                  <X size={14} />
+                  <IconX size={14} />
                 </button>
               )}
             </div>
@@ -170,11 +170,11 @@ export default function VoterPicker({ assignedVoterIds, onAssign, onClose }: Vot
         <div className="flex-1 overflow-y-auto">
           {loading ? (
             <div className="flex justify-center py-16">
-              <Loader2 className="animate-spin text-blue-600" size={24} />
+              <IconLoader2 className="animate-spin text-blue-600" size={24} />
             </div>
           ) : available.length === 0 ? (
             <div className="text-center py-16 px-6">
-              <Users size={32} className="mx-auto text-gray-200 mb-3" />
+              <IconUsers size={32} className="mx-auto text-gray-200 mb-3" />
               <p className="text-gray-400 font-bold text-sm">
                 {voters.length === 0
                   ? "No voters in the pool yet"
@@ -203,7 +203,7 @@ export default function VoterPicker({ assignedVoterIds, onAssign, onClose }: Vot
                       selected.has(voter.id) ? "bg-blue-600 border-blue-600" : "border-gray-300"
                     }`}
                   >
-                    {selected.has(voter.id) && <Check size={12} className="text-white" />}
+                    {selected.has(voter.id) && <IconCheck size={12} className="text-white" />}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-3">
@@ -238,7 +238,7 @@ export default function VoterPicker({ assignedVoterIds, onAssign, onClose }: Vot
             disabled={selected.size === 0 || assigning}
             className="flex items-center gap-2 bg-blue-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-blue-700 disabled:opacity-50 transition-all shadow-lg shadow-blue-200"
           >
-            {assigning ? <Loader2 size={16} className="animate-spin" /> : <UserPlus size={16} />}
+            {assigning ? <IconLoader2 size={16} className="animate-spin" /> : <IconUserPlus size={16} />}
             Assign {selected.size > 0 ? `${selected.size} Voter${selected.size > 1 ? "s" : ""}` : "Voters"}
           </button>
         </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   IconLoader2,
   IconPlus,
@@ -47,6 +48,7 @@ import {
   YAxis,
 } from "recharts";
 import { computeElectionTimeTag } from "@/lib/election-status";
+import { motion, AnimatePresence } from "framer-motion";
 
 /* ── Types ── */
 interface Election {
@@ -898,10 +900,10 @@ function ElectionDetail({
   };
 
   const TABS = [
-    { key: "positions" as const, label: "Positions", icon: Briefcase, count: election.positions.length },
-    { key: "candidates" as const, label: "Candidates", icon: Crown, count: election.candidates.length },
-    { key: "voters" as const, label: "Voters", icon: Users, count: election.voters.length },
-    { key: "results" as const, label: "Results", icon: BarChart3, count: null },
+    { key: "positions" as const, label: "Positions", icon: IconBriefcase, count: election.positions.length },
+    { key: "candidates" as const, label: "Candidates", icon: IconCrown, count: election.candidates.length },
+    { key: "voters" as const, label: "Voters", icon: IconUsers, count: election.voters.length },
+    { key: "results" as const, label: "Results", icon: IconChartBar, count: null },
   ];
 
   return (

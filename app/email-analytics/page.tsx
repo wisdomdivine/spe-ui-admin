@@ -1,5 +1,7 @@
 "use client";
 
+import React, { useState, useEffect, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   IconMail,
   IconEye,
@@ -188,33 +190,33 @@ export default function EmailAnalyticsPage() {
             {totals && (
               <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
                 <KpiCard
-                  icon={Send}
+                  icon={IconSend}
                   label="Sent"
                   value={fmt(totals.totalSent)}
                   color="blue"
                 />
                 <KpiCard
-                  icon={Eye}
+                  icon={IconEye}
                   label="Opens"
                   value={fmt(totals.totalUniqueOpens)}
                   sub={`${(totals.avgOpenRate * 100).toFixed(1)}% avg rate`}
                   color="emerald"
                 />
                 <KpiCard
-                  icon={MousePointerClick}
+                  icon={IconPointer}
                   label="Clicks"
                   value={fmt(totals.totalClicks)}
                   sub={`${(totals.avgClickRate * 100).toFixed(1)}% avg rate`}
                   color="violet"
                 />
                 <KpiCard
-                  icon={AlertTriangle}
+                  icon={IconAlertTriangle}
                   label="Failed"
                   value={fmt(totals.totalFailed)}
                   color="red"
                 />
                 <KpiCard
-                  icon={BarChart3}
+                  icon={IconChartBar}
                   label="Campaigns"
                   value={fmt(totals.totalCampaigns)}
                   color="amber"
@@ -434,10 +436,10 @@ function CampaignRow({
           >
             <div className="px-6 pb-6 pt-2 border-t border-gray-50">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-                <MiniStat icon={Send} label="Delivered" value={String(c.sent)} color="text-blue-500" />
-                <MiniStat icon={Eye} label="Unique Opens" value={String(c.uniqueOpens)} color="text-emerald-500" />
-                <MiniStat icon={Eye} label="Total Opens" value={String(c.opens)} color="text-emerald-400" />
-                <MiniStat icon={MousePointerClick} label="Total Clicks" value={String(c.clicks)} color="text-violet-500" />
+                <MiniStat icon={IconSend} label="Delivered" value={String(c.sent)} color="text-blue-500" />
+                <MiniStat icon={IconEye} label="Unique Opens" value={String(c.uniqueOpens)} color="text-emerald-500" />
+                <MiniStat icon={IconEye} label="Total Opens" value={String(c.opens)} color="text-emerald-400" />
+                <MiniStat icon={IconPointer} label="Total Clicks" value={String(c.clicks)} color="text-violet-500" />
               </div>
 
               {failures.length > 0 && (

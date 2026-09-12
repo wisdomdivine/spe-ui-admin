@@ -1,7 +1,9 @@
 "use client";
 
+import { useState, useMemo } from "react";
 import { IconSearch, IconArrowLeft, IconMoodSmile, IconHash } from "@tabler/icons-react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 
 /* ── Emoji puzzle data (mirrored from spe-ui) ── */
 interface Puzzle {
