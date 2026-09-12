@@ -23,7 +23,7 @@ import {
   Newspaper,
   MailCheck,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
 import LogoutButton from "./LogoutButton";
 
 const SidebarItem = ({ 
@@ -41,24 +41,42 @@ const SidebarItem = ({
   collapsed?: boolean;
   onClick?: () => void;
 }) => (
-  <Link href={href} onClick={onClick}>
+  <Link href={href} onClick={onClick} className="relative block select-none">
     <motion.div
-      whileHover={{ x: collapsed ? 0 : 5 }}
+      whileHover={{ x: collapsed ? 0 : 4 }}
       whileTap={{ scale: 0.98 }}
       title={collapsed ? label : undefined}
-      className={`group flex items-center ${
+      className={`group relative flex items-center ${
         collapsed ? "justify-center px-3 py-4 rounded-2xl" : "justify-between px-6 py-4 rounded-[1.5rem]"
-      } transition-all duration-300 ${
+      } transition-colors duration-200 ${
         isActive 
-          ? "bg-blue-600 text-white shadow-xl shadow-blue-200" 
-          : "text-gray-400 hover:bg-gray-50 hover:text-gray-900"
+          ? "text-white" 
+          : "text-gray-400 hover:bg-gray-50/80 hover:text-gray-900"
       }`}
     >
-      <div className={`flex items-center ${collapsed ? "" : "gap-4"}`}>
-        <Icon size={22} className={isActive ? "text-white" : "group-hover:text-blue-600 transition-colors"} />
-        {!collapsed && <span className="text-sm font-black uppercase tracking-widest">{label}</span>}
+      {isActive && (
+        <motion.div
+          layoutId="sidebar-active-pill"
+          className={`absolute inset-0 bg-blue-600 ${
+            collapsed ? "rounded-2xl" : "rounded-[1.5rem]"
+          } z-0`}
+          transition={{
+            type: "spring",
+            stiffness: 380,
+            damping: 32,
+          }}
+        />
+      )}
+      <div className={`relative z-10 flex items-center ${collapsed ? "" : "gap-4"}`}>
+        <Icon 
+          size={22} 
+          className={`transition-colors duration-200 ${
+            isActive ? "text-white" : "group-hover:text-blue-600"
+          }`} 
+        />
+        {!collapsed && <span className="text-sm font-black uppercase tracking-widest leading-none">{label}</span>}
       </div>
-      {isActive && !collapsed && <ChevronRight size={16} className="text-white/50" />}
+      {isActive && !collapsed && <ChevronRight size={16} className="relative z-10 text-white/50" />}
     </motion.div>
   </Link>
 );
@@ -131,19 +149,21 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
       </div>
 
       {/* Navigation */}
-      <nav className={`flex-1 ${collapsed ? "px-2" : "px-4 lg:px-6"} space-y-2`}>
-        {!collapsed && <p className="px-6 text-[10px] font-black text-gray-300 uppercase tracking-[0.2em] mb-4">Main Menu</p>}
-        {menuItems.map((item) => (
-          <SidebarItem
-            key={item.href}
-            href={item.href}
-            icon={item.icon}
-            label={item.label}
-            isActive={pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href))}
-            collapsed={collapsed}
-          />
-        ))}
-      </nav>
+      <LayoutGroup id="desktop-sidebar">
+        <nav className={`flex-1 ${collapsed ? "px-2" : "px-4 lg:px-6"} space-y-2`}>
+          {!collapsed && <p className="px-6 text-[10px] font-black text-gray-300 uppercase tracking-[0.2em] mb-4">Main Menu</p>}
+          {menuItems.map((item) => (
+            <SidebarItem
+              key={item.href}
+              href={item.href}
+              icon={item.icon}
+              label={item.label}
+              isActive={pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href))}
+              collapsed={collapsed}
+            />
+          ))}
+        </nav>
+      </LayoutGroup>
 
       {/* Collapse toggle */}
       <div className={`${collapsed ? "px-2" : "px-4 lg:px-6"} py-4`}>
@@ -186,19 +206,21 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
         </button>
       </div>
 
-      <nav className="flex-1 px-4 lg:px-6 space-y-2">
-        <p className="px-6 text-[10px] font-black text-gray-300 uppercase tracking-[0.2em] mb-4">Main Menu</p>
-        {menuItems.map((item) => (
-          <SidebarItem
-            key={item.href}
-            href={item.href}
-            icon={item.icon}
-            label={item.label}
-            isActive={pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href))}
-            onClick={onMobileClose}
-          />
-        ))}
-      </nav>
+      <LayoutGroup id="mobile-sidebar">
+        <nav className="flex-1 px-4 lg:px-6 space-y-2">
+          <p className="px-6 text-[10px] font-black text-gray-300 uppercase tracking-[0.2em] mb-4">Main Menu</p>
+          {menuItems.map((item) => (
+            <SidebarItem
+              key={item.href}
+              href={item.href}
+              icon={item.icon}
+              label={item.label}
+              isActive={pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href))}
+              onClick={onMobileClose}
+            />
+          ))}
+        </nav>
+      </LayoutGroup>
 
       <div className="border-t border-gray-50">
         <LogoutButton />
