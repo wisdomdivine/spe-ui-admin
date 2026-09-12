@@ -64,13 +64,13 @@ const SidebarItem = ({
 );
 
 /* ── Role → visible sidebar links ────────────── */
-const ALL_ROLES = ["admin", "programs", "editorial", "dni", "overall", "partnership", "electoral"];
+const ALL_ROLES = ["admin", "programs", "membership", "editorial", "dni", "overall", "partnership", "electoral"];
 
 const ALL_MENU_ITEMS = [
   { href: "/", icon: LayoutDashboard, label: "Overview", roles: ALL_ROLES },
   { href: "/media", icon: Images, label: "Media", roles: ALL_ROLES },
   { href: "/leaderboard", icon: Trophy, label: "Leaderboard", roles: ALL_ROLES },
-  { href: "/events", icon: Calendar, label: "Events", roles: ["admin", "programs"] },
+  { href: "/events", icon: Calendar, label: "Events", roles: ["admin", "programs", "membership"] },
   { href: "/blogs", icon: FileText, label: "Blogs", roles: ["admin", "editorial"] },
   { href: "/analytics", icon: BarChart3, label: "Analytics", roles: ["admin", "editorial"] },
   { href: "/email-analytics", icon: MailCheck, label: "Email Stats", roles: ["admin", "editorial", "electoral"] },

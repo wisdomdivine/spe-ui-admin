@@ -17,16 +17,18 @@ import {
   Users,
   Briefcase,
   Vote,
+  UserCheck,
   Loader2
 } from "lucide-react";
 
-type AdminRole = "admin" | "programs" | "editorial" | "dni" | "overall" | "partnership" | "electoral";
+type AdminRole = "admin" | "programs" | "membership" | "editorial" | "dni" | "overall" | "partnership" | "electoral";
 
-const ADMIN_ROLES: AdminRole[] = ["admin", "programs", "editorial", "dni", "overall", "partnership", "electoral"];
+const ADMIN_ROLES: AdminRole[] = ["admin", "programs", "membership", "editorial", "dni", "overall", "partnership", "electoral"];
 
 const ROLE_STYLES: Record<string, string> = {
   admin:       "bg-blue-600 text-white",
   programs:    "bg-orange-100 text-orange-600",
+  membership:  "bg-teal-100 text-teal-600",
   editorial:   "bg-purple-100 text-purple-600",
   dni:         "bg-pink-100 text-pink-600",
   overall:     "bg-emerald-100 text-emerald-600",
@@ -37,6 +39,7 @@ const ROLE_STYLES: Record<string, string> = {
 const ROLE_ICONS: Record<string, React.ReactNode> = {
   admin:       <Zap size={10} />,
   programs:    <Calendar size={10} />,
+  membership:  <UserCheck size={10} />,
   editorial:   <Newspaper size={10} />,
   dni:         <UserCircle2 size={10} />,
   overall:     <Users size={10} />,

@@ -9,6 +9,7 @@ import { getSessionFromRequest } from "@/lib/auth";
 
 const ROLE_PAGES: Record<string, string[]> = {
   programs:    ["/events"],
+  membership:  ["/events"],
   editorial:   ["/analytics", "/email-analytics", "/submissions", "/blogs", "/newsletter"],
   dni:         ["/spotlight"],
   overall:     ["/team"],

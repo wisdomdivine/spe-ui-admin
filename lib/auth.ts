@@ -25,7 +25,7 @@ function getSecret() {
 export interface SessionPayload {
   sub: string;        // user id
   email: string;
-  role: "admin" | "programs" | "editorial" | "dni" | "overall" | "partnership" | "electoral" | "dev";
+  role: "admin" | "programs" | "editorial" | "dni" | "overall" | "partnership" | "electoral" | "membership" | "dev";
 }
 
 /* ── JWT Operations ───────────────────────────── */

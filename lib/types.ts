@@ -128,6 +128,6 @@ export interface AdminUser {
   id: string;
   email: string;
   password_hash: string;
-  role: "admin" | "programs" | "editorial" | "dni" | "overall" | "partnership" | "electoral";
+  role: "admin" | "programs" | "editorial" | "dni" | "overall" | "partnership" | "electoral" | "membership";
   created_at: string;
 }
