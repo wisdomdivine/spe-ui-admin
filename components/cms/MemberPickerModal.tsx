@@ -53,7 +53,7 @@ export default function MemberPickerModal({ isOpen, onClose, onSelect }: MemberP
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            className="relative bg-white w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col max-h-[80vh]"
+            className="relative bg-white w-full max-w-lg rounded-[2.5rem] border border-gray-100 overflow-hidden flex flex-col max-h-[80vh]"
           >
             <div className="p-8 border-b border-gray-50 flex items-center justify-between">
               <h2 className="text-xl font-black text-gray-900">Select Member</h2>

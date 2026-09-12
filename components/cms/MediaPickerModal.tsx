@@ -68,7 +68,7 @@ export default function MediaPickerModal({ isOpen, onClose, onSelect }: MediaPic
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            className="bg-white w-full max-w-5xl h-[85vh] rounded-[3.5rem] shadow-2xl flex flex-col overflow-hidden"
+            className="bg-white w-full max-w-5xl h-[85vh] rounded-[3.5rem] border border-gray-100 flex flex-col overflow-hidden"
           >
             {/* Modal Header */}
             <header className="px-12 py-10 border-b border-gray-50 flex items-center justify-between shrink-0">

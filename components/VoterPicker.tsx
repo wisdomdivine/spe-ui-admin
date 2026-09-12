@@ -100,7 +100,7 @@ export default function VoterPicker({ assignedVoterIds, onAssign, onClose }: Vot
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 20 }}
         onClick={(e) => e.stopPropagation()}
-        className="bg-white rounded-[2rem] shadow-2xl w-full max-w-3xl max-h-[80vh] flex flex-col overflow-hidden"
+        className="bg-white rounded-[2rem] border border-gray-100 w-full max-w-3xl max-h-[80vh] flex flex-col overflow-hidden"
       >
         {/* Header */}
         <div className="p-6 pb-4 border-b border-gray-100">

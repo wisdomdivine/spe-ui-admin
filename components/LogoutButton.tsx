@@ -40,7 +40,7 @@ export default function LogoutButton({ collapsed }: { collapsed?: boolean }) {
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative bg-white w-full max-w-sm rounded-[2.5rem] shadow-2xl p-10 overflow-hidden text-center"
+              className="relative bg-white w-full max-w-sm rounded-[2.5rem] border border-gray-100 p-10 overflow-hidden text-center"
             >
               <div className="w-16 h-16 bg-red-50 rounded-2xl flex items-center justify-center text-red-600 mx-auto mb-6">
                 <LogOut size={32} />

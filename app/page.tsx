@@ -52,21 +52,21 @@ const STAT_CARDS = [
 ] as const;
 
 const COLOR_MAP: Record<string, { bg: string; text: string }> = {
-  blue:    { bg: "bg-blue-50",    text: "text-blue-600" },
-  pink:    { bg: "bg-pink-50",    text: "text-pink-600" },
-  indigo:  { bg: "bg-indigo-50",  text: "text-indigo-600" },
-  orange:  { bg: "bg-orange-50",  text: "text-orange-600" },
+  blue: { bg: "bg-blue-50", text: "text-blue-600" },
+  pink: { bg: "bg-pink-50", text: "text-pink-600" },
+  indigo: { bg: "bg-indigo-50", text: "text-indigo-600" },
+  orange: { bg: "bg-orange-50", text: "text-orange-600" },
   emerald: { bg: "bg-emerald-50", text: "text-emerald-600" },
-  amber:   { bg: "bg-amber-50",   text: "text-amber-600" },
-  purple:  { bg: "bg-purple-50",  text: "text-purple-600" },
-  cyan:    { bg: "bg-cyan-50",    text: "text-cyan-600" },
+  amber: { bg: "bg-amber-50", text: "text-amber-600" },
+  purple: { bg: "bg-purple-50", text: "text-purple-600" },
+  cyan: { bg: "bg-cyan-50", text: "text-cyan-600" },
 };
 
 const STATUS_COLORS: Record<string, string> = {
   Published: "bg-green-50 text-green-700",
-  Draft:     "bg-gray-100 text-gray-500",
-  Upcoming:  "bg-blue-50 text-blue-700",
-  Ongoing:   "bg-orange-50 text-orange-700",
+  Draft: "bg-gray-100 text-gray-500",
+  Upcoming: "bg-blue-50 text-blue-700",
+  Ongoing: "bg-orange-50 text-orange-700",
   Completed: "bg-gray-100 text-gray-500",
 };
 
@@ -89,7 +89,7 @@ export default function Dashboard() {
     fetch("/api/dashboard")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => setData(d))
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => setLoading(false));
   };
 
@@ -98,7 +98,7 @@ export default function Dashboard() {
     fetch("/api/auth/me")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => { if (d?.user?.role) setRole(d.user.role); })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const maxDaily = useMemo(() => {
@@ -351,7 +351,7 @@ export default function Dashboard() {
         </div>
 
         {/* System Status Banner */}
-        <div className="bg-white p-6 sm:p-8 rounded-[2rem] border border-gray-50 shadow-sm">
+        {/* <div className="bg-white p-6 sm:p-8 rounded-[2rem] border border-gray-50 shadow-sm">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <div className="w-3 h-3 rounded-full bg-green-500 animate-pulse" />
@@ -369,7 +369,7 @@ export default function Dashboard() {
               </span>
             </div>
           </div>
-        </div>
+        </div> */}
       </motion.div>
     </div>
   );

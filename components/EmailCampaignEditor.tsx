@@ -1009,7 +1009,7 @@ function ModalOverlay({ children, onClose }: { children: React.ReactNode; onClos
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 20 }}
-        className="relative bg-white w-full max-w-md rounded-[2rem] shadow-2xl p-8"
+        className="relative bg-white w-full max-w-md rounded-[2rem] border border-gray-100 p-8"
       >
         <button
           onClick={onClose}
