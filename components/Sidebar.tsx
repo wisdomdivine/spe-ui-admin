@@ -132,8 +132,8 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
   /* ── Desktop sidebar content (supports collapsed) ── */
   const desktopContent = (
     <>
-      {/* Logo Area */}
-      <div className={`${collapsed ? "p-4 mb-2" : "p-8 lg:p-10 mb-4 lg:mb-6"} flex items-center ${collapsed ? "justify-center" : "justify-between"}`}>
+      {/* Logo Area & Collapse Toggle */}
+      <div className={`${collapsed ? "p-4 mb-2 flex flex-col items-center gap-2" : "p-8 lg:p-10 mb-4 lg:mb-6 flex items-center justify-between"}`}>
         <Link href="/" className="block">
           {collapsed ? (
             <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center">
@@ -146,6 +146,13 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
             </>
           )}
         </Link>
+        <button
+          onClick={onToggleCollapse}
+          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          className="p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-colors flex items-center justify-center"
+        >
+          {collapsed ? <ChevronsRight size={18} /> : <ChevronsLeft size={18} />}
+        </button>
       </div>
 
       {/* Navigation */}
@@ -164,24 +171,6 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
           ))}
         </nav>
       </LayoutGroup>
-
-      {/* Collapse toggle */}
-      <div className={`${collapsed ? "px-2" : "px-4 lg:px-6"} py-4`}>
-        <button
-          onClick={onToggleCollapse}
-          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className={`w-full flex items-center ${collapsed ? "justify-center" : "justify-between px-6"} py-3 rounded-2xl text-gray-400 hover:bg-gray-50 hover:text-gray-900 transition-all`}
-        >
-          {collapsed ? (
-            <ChevronsRight size={20} />
-          ) : (
-            <>
-              <span className="text-[10px] font-black uppercase tracking-widest">Collapse</span>
-              <ChevronsLeft size={16} />
-            </>
-          )}
-        </button>
-      </div>
 
       {/* User Area */}
       <div className="border-t border-gray-50">
