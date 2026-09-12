@@ -210,29 +210,44 @@ export default function AnalyticsPage() {
                   No views recorded yet for this period.
                 </div>
               ) : (
-                <div className="flex items-end gap-[3px] h-52 sm:h-64">
+                <div className="flex items-end gap-1 sm:gap-2 h-56 sm:h-64 pt-6 pb-2">
                   {data.dailyViews.map((d, i) => {
-                    const pct = (d.views / maxDaily) * 100;
+                    const pct = maxDaily > 0 ? (d.views / maxDaily) * 100 : 0;
+                    const dayLabel = new Date(d.date + "T00:00:00").toLocaleDateString("en-US", {
+                      weekday: "short",
+                    });
+                    const dateLabel = new Date(d.date + "T00:00:00").toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                    });
                     return (
                       <div
                         key={d.date}
-                        className="flex-1 flex flex-col items-center gap-1 group relative"
+                        className="flex-1 h-full flex flex-col items-center justify-end gap-1.5 group relative"
                       >
                         {/* Tooltip */}
-                        <div className="absolute -top-14 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-[10px] font-bold py-1.5 px-3 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-10">
-                          {d.views} view{d.views !== 1 ? "s" : ""}
-                          <br />
-                          {new Date(d.date + "T00:00:00").toLocaleDateString("en-US", {
-                            month: "short",
-                            day: "numeric",
-                          })}
+                        <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-[10px] font-bold py-1.5 px-3 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-20 border border-gray-800">
+                          {d.views} view{d.views !== 1 ? "s" : ""} &bull; {dateLabel}
                         </div>
-                        <motion.div
-                          initial={{ height: 0 }}
-                          animate={{ height: `${Math.max(pct, 2)}%` }}
-                          transition={{ delay: i * 0.02, duration: 0.4 }}
-                          className="w-full bg-blue-500 rounded-t-lg hover:bg-blue-600 transition-colors cursor-pointer min-h-[3px]"
-                        />
+
+                        {/* Bar Track & Fill */}
+                        <div className="w-full flex-1 max-h-40 sm:max-h-48 flex items-end justify-center rounded-xl bg-gray-50 border border-gray-100 p-0.5 sm:p-1">
+                          <motion.div
+                            initial={{ height: "0%" }}
+                            animate={{ height: d.views > 0 ? `${Math.max(pct, 10)}%` : "4px" }}
+                            transition={{ delay: i * 0.02, duration: 0.4, ease: "easeOut" }}
+                            className={`w-full rounded-lg transition-all ${
+                              d.views > 0
+                                ? "bg-blue-600 hover:bg-blue-700"
+                                : "bg-gray-200"
+                            }`}
+                          />
+                        </div>
+
+                        {/* Date Label */}
+                        <span className="text-[9px] font-bold text-gray-400 truncate max-w-full">
+                          {dateLabel}
+                        </span>
                       </div>
                     );
                   })}

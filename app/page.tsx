@@ -178,10 +178,9 @@ export default function Dashboard() {
 
         {/* Views Chart (last 7 days) */}
         {data?.dailyViews && data.dailyViews.length > 0 && (
-          <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-50 shadow-sm mb-10">
+          <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-100 mb-10">
             <div className="flex items-center justify-between mb-8">
-              <h3 className="text-xl font-black text-gray-900 flex items-center gap-3">
-                <TrendingUp size={20} className="text-blue-500" />
+              <h3 className="text-xl font-black text-gray-900">
                 Views This Week
               </h3>
               <Link
@@ -192,33 +191,54 @@ export default function Dashboard() {
               </Link>
             </div>
 
-            <div className="flex items-end gap-[6px] h-40 sm:h-48">
+            <div className="flex items-end gap-2 sm:gap-3 h-48 sm:h-56 pt-6 pb-2">
               {data.dailyViews.map((d, i) => {
-                const pct = (d.views / maxDaily) * 100;
+                const pct = maxDaily > 0 ? (d.views / maxDaily) * 100 : 0;
                 const dayLabel = new Date(d.date + "T00:00:00").toLocaleDateString("en-US", {
                   weekday: "short",
+                });
+                const dateLabel = new Date(d.date + "T00:00:00").toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
                 });
                 return (
                   <div
                     key={d.date}
-                    className="flex-1 flex flex-col items-center gap-2 group relative"
+                    className="flex-1 h-full flex flex-col items-center justify-end gap-2 group relative"
                   >
                     {/* Tooltip */}
-                    <div className="absolute -top-14 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-[10px] font-bold py-1.5 px-3 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-10">
-                      {d.views} view{d.views !== 1 ? "s" : ""}
-                      <br />
-                      {new Date(d.date + "T00:00:00").toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                      })}
+                    <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-[10px] font-bold py-1.5 px-3 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-20 border border-gray-800">
+                      {d.views} view{d.views !== 1 ? "s" : ""} &bull; {dateLabel}
                     </div>
-                    <motion.div
-                      initial={{ height: 0 }}
-                      animate={{ height: `${Math.max(pct, 4)}%` }}
-                      transition={{ delay: i * 0.06, duration: 0.5 }}
-                      className="w-full bg-gradient-to-t from-blue-500 to-blue-400 rounded-t-xl hover:from-blue-600 hover:to-blue-500 transition-colors cursor-pointer min-h-[4px]"
-                    />
-                    <span className="text-[10px] font-bold text-gray-400">{dayLabel}</span>
+
+                    {/* View count indicator */}
+                    <span className={`text-[11px] font-black transition-colors ${d.views > 0 ? "text-blue-600" : "text-gray-300"}`}>
+                      {d.views}
+                    </span>
+
+                    {/* Bar track and animated fill */}
+                    <div className="w-full flex-1 max-h-32 sm:max-h-36 flex items-end justify-center rounded-2xl bg-gray-50 border border-gray-100 p-1">
+                      <motion.div
+                        initial={{ height: "0%" }}
+                        animate={{ height: d.views > 0 ? `${Math.max(pct, 14)}%` : "6px" }}
+                        transition={{ delay: i * 0.05, duration: 0.5, ease: "easeOut" }}
+                        className={`w-full rounded-xl transition-all ${
+                          d.views > 0
+                            ? "bg-blue-600 hover:bg-blue-700"
+                            : "bg-gray-200"
+                        }`}
+                      />
+                    </div>
+
+                    {/* Day & Date Labels */}
+                    <div className="text-center mt-1">
+                      <span className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider">
+                        {dayLabel}
+                      </span>
+                      <span className="block text-[9px] font-semibold text-gray-400">
+                        {dateLabel}
+                      </span>
+                    </div>
                   </div>
                 );
               })}
