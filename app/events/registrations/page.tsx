@@ -16,6 +16,8 @@ import {
   IconDownload,
   IconBuilding,
   IconRotateClockwise,
+  IconChevronLeft,
+  IconChevronRight,
 } from "@tabler/icons-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -48,6 +50,8 @@ function RegistrationsContent() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedEvent, setSelectedEvent] = useState<string>(initialEventFilter);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(25);
 
   useEffect(() => {
     fetchRegistrations();
@@ -130,6 +134,34 @@ function RegistrationsContent() {
       return matchesEvent && matchesSearch;
     });
   }, [registrations, selectedEvent, searchQuery]);
+
+  // Reset page when search, event, or page size changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedEvent, searchQuery, itemsPerPage]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredRegistrations.length / itemsPerPage));
+
+  const paginatedRegistrations = useMemo(() => {
+    const start = (currentPage - 1) * itemsPerPage;
+    return filteredRegistrations.slice(start, start + itemsPerPage);
+  }, [filteredRegistrations, currentPage, itemsPerPage]);
+
+  const showingStart = filteredRegistrations.length === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
+  const showingEnd = Math.min(currentPage * itemsPerPage, filteredRegistrations.length);
+
+  const paginationRange = useMemo(() => {
+    if (totalPages <= 7) {
+      return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+    if (currentPage <= 4) {
+      return [1, 2, 3, 4, 5, "...", totalPages];
+    }
+    if (currentPage >= totalPages - 3) {
+      return [1, "...", totalPages - 4, totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
+    }
+    return [1, "...", currentPage - 1, currentPage, currentPage + 1, "...", totalPages];
+  }, [currentPage, totalPages]);
 
   // Stats calculation
   const stats = useMemo(() => {
@@ -408,7 +440,7 @@ function RegistrationsContent() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
-                  {filteredRegistrations.map((reg) => {
+                  {paginatedRegistrations.map((reg) => {
                     const { date, time } = formatDate(reg.created_at);
                     return (
                       <tr
@@ -578,6 +610,85 @@ function RegistrationsContent() {
                 </tbody>
               </table>
             </div>
+
+            {/* Pagination Controls */}
+            {filteredRegistrations.length > 0 && (
+              <div className="border-t border-gray-100 px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white">
+                {/* Left: Showing Range & Per Page Selector */}
+                <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500 font-medium">
+                  <span>
+                    Showing <strong className="text-gray-950 font-black">{showingStart}</strong> to{" "}
+                    <strong className="text-gray-950 font-black">{showingEnd}</strong> of{" "}
+                    <strong className="text-gray-950 font-black">{filteredRegistrations.length}</strong> attendees
+                  </span>
+                  <div className="flex items-center gap-2 border-l border-gray-100 pl-4">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-gray-400">Per page:</span>
+                    <div className="flex items-center gap-1">
+                      {[25, 50, 100].map((size) => (
+                        <button
+                          key={size}
+                          onClick={() => setItemsPerPage(size)}
+                          className={`px-2.5 py-1 rounded-lg text-xs font-black transition-colors ${
+                            itemsPerPage === size
+                              ? "bg-gray-950 text-white"
+                              : "bg-gray-50 text-gray-500 hover:bg-gray-100"
+                          }`}
+                        >
+                          {size}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right: Page Navigation Buttons */}
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                    disabled={currentPage === 1}
+                    className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold text-gray-600 bg-gray-50 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  >
+                    <IconChevronLeft size={14} />
+                    Previous
+                  </button>
+
+                  <div className="flex items-center gap-1">
+                    {paginationRange.map((page, idx) => {
+                      if (page === "...") {
+                        return (
+                          <span key={`ellipsis-${idx}`} className="px-2 text-xs font-bold text-gray-300">
+                            ...
+                          </span>
+                        );
+                      }
+                      const isCurrent = page === currentPage;
+                      return (
+                        <button
+                          key={`page-${page}`}
+                          onClick={() => setCurrentPage(page as number)}
+                          className={`min-w-[32px] h-8 px-2 rounded-xl text-xs font-black transition-colors ${
+                            isCurrent
+                              ? "bg-gray-950 text-white"
+                              : "bg-gray-50 text-gray-600 hover:bg-gray-100"
+                          }`}
+                        >
+                          {page}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <button
+                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                    disabled={currentPage >= totalPages}
+                    className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold text-gray-600 bg-gray-50 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  >
+                    Next
+                    <IconChevronRight size={14} />
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </motion.div>
