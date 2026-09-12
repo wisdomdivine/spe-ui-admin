@@ -46,6 +46,21 @@ aside * {
   border-color: transparent !important;
 }
 
+/* ── Hide scrollbars everywhere without disabling scrolling ── */
+* {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+*::-webkit-scrollbar,
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none !important;
+  width: 0px !important;
+  height: 0px !important;
+  background: transparent !important;
+}
+
 html, body {
   overflow-x: hidden;
   width: 100%;
