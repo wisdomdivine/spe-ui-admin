@@ -108,12 +108,12 @@ export default function AnalyticsPage() {
             <button
               onClick={() => fetchAnalytics()}
               disabled={loading}
-              className={`p-3 rounded-xl border border-gray-100 bg-white shadow-sm transition-all hover:bg-gray-50 hover:shadow-md active:scale-95 ${loading ? "animate-spin" : ""}`}
+              className={`p-3 rounded-xl border border-gray-200 bg-white transition-all hover:bg-gray-50 active:scale-95 ${loading ? "animate-spin" : ""}`}
               title="Refresh stats"
             >
               <RefreshCw size={18} className={`text-gray-500 ${loading ? "animate-spin" : ""}`} />
             </button>
-            <div className="flex gap-2 bg-white p-1.5 rounded-2xl border border-gray-100 shadow-sm">
+            <div className="flex gap-2 bg-white p-1.5 rounded-2xl border border-gray-200">
             {PERIODS.map((p) => (
               <button
                 key={p.value}
@@ -136,7 +136,7 @@ export default function AnalyticsPage() {
             <Loader2 className="animate-spin text-gray-300" size={32} />
           </div>
         ) : !data ? (
-          <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-gray-100">
+          <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-gray-200">
             <p className="text-gray-400 font-medium">Failed to load analytics data.</p>
           </div>
         ) : (
@@ -194,7 +194,7 @@ export default function AnalyticsPage() {
             </div>
 
             {/* Views Chart */}
-            <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-50 shadow-sm mb-10">
+            <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-200 mb-10">
               <div className="flex items-center justify-between mb-8">
                 <h3 className="text-xl font-black text-gray-900 flex items-center gap-3">
                   <Calendar size={20} className="text-blue-500" />
@@ -231,7 +231,7 @@ export default function AnalyticsPage() {
                         </div>
 
                         {/* Bar Track & Fill */}
-                        <div className="w-full flex-1 max-h-40 sm:max-h-48 flex items-end justify-center rounded-xl bg-gray-50 border border-gray-100 p-0.5 sm:p-1">
+                        <div className="w-full flex-1 max-h-40 sm:max-h-48 flex items-end justify-center rounded-xl bg-gray-50 border border-gray-200 p-0.5 sm:p-1">
                           <motion.div
                             initial={{ height: "0%" }}
                             animate={{ height: d.views > 0 ? `${Math.max(pct, 10)}%` : "4px" }}
@@ -258,7 +258,7 @@ export default function AnalyticsPage() {
             {/* Two Column: Devices + Referrers */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
               {/* Devices */}
-              <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-50 shadow-sm">
+              <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-200">
                 <h3 className="text-lg font-black text-gray-900 mb-8 flex items-center gap-3">
                   <Monitor size={20} className="text-purple-500" />
                   Devices
@@ -269,36 +269,37 @@ export default function AnalyticsPage() {
                   <div className="space-y-5">
                     {data.devices
                       .sort((a, b) => b.count - a.count)
-                      .map((d) => (
-                        <div key={d.device} className="space-y-2">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-3 text-sm font-bold text-gray-700 capitalize">
-                              <DeviceIcon device={d.device} />
-                              {d.device}
+                      .map((dev) => {
+                        const pct = Math.round((dev.count / totalDeviceViews) * 100);
+                        return (
+                          <div key={dev.device} className="space-y-2">
+                            <div className="flex items-center justify-between text-sm">
+                              <div className="flex items-center gap-2.5 font-bold text-gray-700 capitalize">
+                                <DeviceIcon device={dev.device} />
+                                {dev.device}
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <span className="font-black text-gray-900">{dev.count.toLocaleString()}</span>
+                                <span className="text-xs text-gray-400 font-bold">({pct}%)</span>
+                              </div>
                             </div>
-                            <span className="text-sm font-black text-gray-900">
-                              {d.count}{" "}
-                              <span className="text-gray-400 font-bold text-xs">
-                                ({Math.round((d.count / totalDeviceViews) * 100)}%)
-                              </span>
-                            </span>
+                            <div className="h-2.5 bg-gray-50 rounded-full overflow-hidden border border-gray-100">
+                              <motion.div
+                                initial={{ width: "0%" }}
+                                animate={{ width: `${pct}%` }}
+                                transition={{ duration: 0.6 }}
+                                className="h-full bg-purple-500 rounded-full"
+                              />
+                            </div>
                           </div>
-                          <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-                            <motion.div
-                              initial={{ width: 0 }}
-                              animate={{ width: `${(d.count / totalDeviceViews) * 100}%` }}
-                              transition={{ duration: 0.6 }}
-                              className="h-full bg-purple-500 rounded-full"
-                            />
-                          </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                   </div>
                 )}
               </div>
 
               {/* Referrers */}
-              <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-50 shadow-sm">
+              <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-200">
                 <h3 className="text-lg font-black text-gray-900 mb-8 flex items-center gap-3">
                   <Globe size={20} className="text-orange-500" />
                   Top Referrers
@@ -331,7 +332,7 @@ export default function AnalyticsPage() {
             </div>
 
             {/* Top Blogs */}
-            <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-50 shadow-sm">
+            <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-200">
               <h3 className="text-lg font-black text-gray-900 mb-8 flex items-center gap-3">
                 <TrendingUp size={20} className="text-green-500" />
                 Top Performing Blogs
@@ -349,34 +350,32 @@ export default function AnalyticsPage() {
                         <span
                           className={`text-sm font-black w-8 h-8 rounded-xl flex items-center justify-center ${
                             i === 0
-                              ? "bg-yellow-50 text-yellow-600"
+                              ? "bg-amber-100 text-amber-700"
                               : i === 1
-                              ? "bg-gray-100 text-gray-500"
+                              ? "bg-gray-100 text-gray-600"
                               : i === 2
-                              ? "bg-orange-50 text-orange-500"
+                              ? "bg-amber-50 text-amber-800"
                               : "bg-gray-50 text-gray-400"
                           }`}
                         >
                           {i + 1}
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-bold text-gray-900 truncate group-hover:text-blue-600 transition-colors">
+                          <p className="text-sm font-bold text-gray-900 group-hover:text-blue-600 transition-colors truncate">
                             {blog.title}
                           </p>
-                          <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-0.5">
-                            /{blog.slug}
-                          </p>
+                          <p className="text-xs font-medium text-gray-400">/{blog.slug}</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-6">
-                        <span className="flex items-center gap-1.5 text-sm font-black text-blue-600" title="Views">
-                          <Eye size={14} />
-                          {blog.views.toLocaleString()}
-                        </span>
-                        <span className="flex items-center gap-1.5 text-sm font-black text-pink-500" title="Likes">
-                          <ThumbsUp size={14} />
-                          {blog.likes.toLocaleString()}
-                        </span>
+                        <div className="text-right">
+                          <p className="text-sm font-black text-gray-900">{blog.views.toLocaleString()}</p>
+                          <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Views</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-sm font-black text-gray-900">{blog.likes.toLocaleString()}</p>
+                          <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Likes</p>
+                        </div>
                         <Link
                           href={`/analytics/${blog.blog_id}`}
                           className="p-2 text-gray-300 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all"
@@ -417,7 +416,7 @@ function StatCard({
   };
 
   return (
-    <div className="bg-white p-7 rounded-[2rem] border border-gray-50 shadow-sm hover:shadow-xl hover:shadow-blue-100/20 transition-all">
+    <div className="bg-white p-7 rounded-[2rem] border border-gray-200 hover:border-blue-300 transition-all">
       <div className="flex items-center justify-between mb-4">
         <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">{label}</p>
         <div className={`p-2.5 rounded-xl ${colorMap[color]}`}>{icon}</div>

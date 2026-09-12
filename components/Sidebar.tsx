@@ -173,7 +173,7 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
       </LayoutGroup>
 
       {/* User Area */}
-      <div className="border-t border-gray-50">
+      <div>
         <LogoutButton collapsed={collapsed} />
       </div>
     </>
@@ -211,7 +211,7 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
         </nav>
       </LayoutGroup>
 
-      <div className="border-t border-gray-50">
+      <div>
         <LogoutButton />
       </div>
     </>
@@ -221,7 +221,7 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
     <>
       {/* Desktop sidebar - always visible */}
       <aside
-        className="hidden lg:flex h-screen bg-white border-r border-gray-100 flex-col fixed top-0 left-0 z-40 overflow-y-auto scrollbar-hide transition-all duration-300"
+        className="hidden lg:flex h-screen bg-white flex-col fixed top-0 left-0 z-40 overflow-y-auto scrollbar-hide transition-all duration-300 border-none"
         style={{ width: collapsed ? "5rem" : "20rem" }}
       >
         {desktopContent}
@@ -244,7 +244,7 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="fixed top-0 left-0 z-50 w-80 max-w-[85vw] h-screen bg-white border-r border-gray-100 flex flex-col overflow-y-auto scrollbar-hide lg:hidden"
+              className="fixed top-0 left-0 z-50 w-80 max-w-[85vw] h-screen bg-white flex flex-col overflow-y-auto scrollbar-hide lg:hidden border-none"
             >
               {mobileContent}
             </motion.aside>

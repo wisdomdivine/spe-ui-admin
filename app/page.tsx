@@ -136,7 +136,7 @@ export default function Dashboard() {
           <button
             onClick={fetchDashboard}
             disabled={loading}
-            className="self-start md:self-auto p-3 rounded-xl border border-gray-100 bg-white shadow-sm transition-all hover:bg-gray-50 hover:shadow-md active:scale-95"
+            className="self-start md:self-auto p-3 rounded-xl border border-gray-200 bg-white transition-all hover:bg-gray-50 active:scale-95"
             title="Refresh"
           >
             <RefreshCw size={18} className={`text-gray-500 ${loading ? "animate-spin" : ""}`} />
@@ -157,7 +157,7 @@ export default function Dashboard() {
               >
                 <Link
                   href={card.href}
-                  className="group block bg-white p-5 sm:p-7 rounded-[2rem] border border-gray-50 shadow-sm hover:shadow-xl hover:shadow-blue-100/20 transition-all"
+                  className="group block bg-white p-5 sm:p-7 rounded-[2rem] border border-gray-200 hover:border-blue-300 transition-all"
                 >
                   <div className="flex items-center justify-between mb-3">
                     <p className="text-[9px] sm:text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">
@@ -178,7 +178,7 @@ export default function Dashboard() {
 
         {/* Views Chart (last 7 days) */}
         {data?.dailyViews && data.dailyViews.length > 0 && (
-          <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-100 mb-10">
+          <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-200 mb-10">
             <div className="flex items-center justify-between mb-8">
               <h3 className="text-xl font-black text-gray-900">
                 Views This Week
@@ -217,7 +217,7 @@ export default function Dashboard() {
                     </span>
 
                     {/* Bar track and animated fill */}
-                    <div className="w-full flex-1 max-h-32 sm:max-h-36 flex items-end justify-center rounded-2xl bg-gray-50 border border-gray-100 p-1">
+                    <div className="w-full flex-1 max-h-32 sm:max-h-36 flex items-end justify-center rounded-2xl bg-gray-50 border border-gray-200 p-1">
                       <motion.div
                         initial={{ height: "0%" }}
                         animate={{ height: d.views > 0 ? `${Math.max(pct, 14)}%` : "6px" }}
@@ -249,7 +249,7 @@ export default function Dashboard() {
         {/* Three Column: Recent Blogs + Events + Quick Links */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-10">
           {/* Recent Blogs */}
-          <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-50 shadow-sm">
+          <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-200">
             <div className="flex items-center justify-between mb-8">
               <h3 className="text-lg font-black text-gray-900 flex items-center gap-3">
                 <FileText size={18} className="text-indigo-500" />
@@ -293,7 +293,7 @@ export default function Dashboard() {
           </div>
 
           {/* Upcoming Events */}
-          <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-50 shadow-sm">
+          <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-200">
             <div className="flex items-center justify-between mb-8">
               <h3 className="text-lg font-black text-gray-900 flex items-center gap-3">
                 <Calendar size={18} className="text-orange-500" />

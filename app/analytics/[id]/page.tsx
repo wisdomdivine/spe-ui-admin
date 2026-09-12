@@ -135,12 +135,12 @@ export default function BlogAnalyticsPage() {
             </div>
 
             {/* Period Selector */}
-            <div className="flex gap-2 bg-white p-1.5 rounded-2xl border border-gray-100 shadow-sm">
+            <div className="flex gap-2 bg-white p-1.5 rounded-2xl border border-gray-200">
               {PERIODS.map((p) => (
                 <button
                   key={p.value}
                   onClick={() => setPeriod(p.value)}
-                  className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
+                  className={`px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${
                     period === p.value
                       ? "bg-blue-600 text-white shadow-lg shadow-blue-200"
                       : "text-gray-400 hover:text-gray-900 hover:bg-gray-50"
@@ -153,19 +153,19 @@ export default function BlogAnalyticsPage() {
           </div>
         </header>
 
-        {loading && !data ? (
+        {loading ? (
           <div className="flex items-center justify-center py-32">
             <Loader2 className="animate-spin text-gray-300" size={32} />
           </div>
         ) : !data ? (
-          <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-gray-100">
+          <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-gray-200">
             <p className="text-gray-400 font-medium">Failed to load analytics data.</p>
           </div>
         ) : (
           <>
             {/* Stat Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
-              <div className="bg-white p-8 rounded-[2.5rem] border border-gray-50 shadow-sm flex items-center gap-6">
+              <div className="bg-white p-8 rounded-[2.5rem] border border-gray-200 flex items-center gap-6">
                 <div className="p-4 bg-blue-50 rounded-2xl text-blue-600">
                   <Eye size={28} />
                 </div>
@@ -179,7 +179,7 @@ export default function BlogAnalyticsPage() {
                   </p>
                 </div>
               </div>
-              <div className="bg-white p-8 rounded-[2.5rem] border border-gray-50 shadow-sm flex items-center gap-6">
+              <div className="bg-white p-8 rounded-[2.5rem] border border-gray-200 flex items-center gap-6">
                 <div className="p-4 bg-purple-50 rounded-2xl text-purple-600">
                   <Users size={28} />
                 </div>
@@ -192,7 +192,7 @@ export default function BlogAnalyticsPage() {
                   </p>
                 </div>
               </div>
-              <div className="bg-white p-8 rounded-[2.5rem] border border-gray-50 shadow-sm flex items-center gap-6">
+              <div className="bg-white p-8 rounded-[2.5rem] border border-gray-200 flex items-center gap-6">
                 <div className="p-4 bg-pink-50 rounded-2xl text-pink-500">
                   <ThumbsUp size={28} />
                 </div>
@@ -206,7 +206,7 @@ export default function BlogAnalyticsPage() {
             </div>
 
             {/* Chart */}
-            <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-50 shadow-sm mb-10">
+            <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-200 mb-10">
               <div className="flex items-center justify-between mb-8">
                 <h3 className="text-lg font-black text-gray-900 flex items-center gap-3">
                   <Calendar size={18} className="text-blue-500" />
@@ -222,6 +222,9 @@ export default function BlogAnalyticsPage() {
                 <div className="flex items-end gap-1 sm:gap-2 h-56 sm:h-64 pt-6 pb-2">
                   {data.dailyViews.map((d, i) => {
                     const pct = maxDaily > 0 ? (d.views / maxDaily) * 100 : 0;
+                    const dayLabel = new Date(d.date + "T00:00:00").toLocaleDateString("en-US", {
+                      weekday: "short",
+                    });
                     const dateLabel = new Date(d.date + "T00:00:00").toLocaleDateString("en-US", {
                       month: "short",
                       day: "numeric",
@@ -234,7 +237,7 @@ export default function BlogAnalyticsPage() {
                         </div>
 
                         {/* Bar Track & Fill */}
-                        <div className="w-full flex-1 max-h-40 sm:max-h-48 flex items-end justify-center rounded-xl bg-gray-50 border border-gray-100 p-0.5 sm:p-1">
+                        <div className="w-full flex-1 max-h-40 sm:max-h-48 flex items-end justify-center rounded-xl bg-gray-50 border border-gray-200 p-0.5 sm:p-1">
                           <motion.div
                             initial={{ height: "0%" }}
                             animate={{ height: d.views > 0 ? `${Math.max(pct, 10)}%` : "4px" }}
@@ -261,7 +264,7 @@ export default function BlogAnalyticsPage() {
             {/* Devices + Referrers */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               {/* Devices */}
-              <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-50 shadow-sm">
+              <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-200">
                 <h3 className="text-lg font-black text-gray-900 mb-8 flex items-center gap-3">
                   <Monitor size={18} className="text-purple-500" />
                   Devices
@@ -301,7 +304,7 @@ export default function BlogAnalyticsPage() {
               </div>
 
               {/* Referrers */}
-              <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-50 shadow-sm">
+              <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-200">
                 <h3 className="text-lg font-black text-gray-900 mb-8 flex items-center gap-3">
                   <Globe size={18} className="text-orange-500" />
                   Top Referrers

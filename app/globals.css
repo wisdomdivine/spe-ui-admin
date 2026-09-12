@@ -20,7 +20,7 @@
   --color-f8faff: var(--f8faff);
 }
 
-/* ── Remove all shadows across the entire website and apply faint borders ── */
+/* ── Remove all shadows across the entire website ── */
 *, *::before, *::after {
   box-shadow: none !important;
   --tw-shadow: 0 0 #0000 !important;
@@ -31,8 +31,19 @@
   --tw-inset-ring-shadow: 0 0 #0000 !important;
 }
 
-[class*="shadow"]:not([class*="border-"]):not(button):not(a):not(input):not(span):not(svg) {
-  border: 1px solid rgba(0, 0, 0, 0.08);
+/* ── Clear, visible card and container borders ── */
+.border-gray-50 {
+  border-color: #e5e7eb !important;
+}
+.border-gray-100 {
+  border-color: #e5e7eb !important;
+}
+
+/* ── Sidebar: strictly borderless ── */
+aside,
+aside * {
+  border: none !important;
+  border-color: transparent !important;
 }
 
 html, body {
