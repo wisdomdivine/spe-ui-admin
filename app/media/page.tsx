@@ -3,22 +3,22 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
-  Upload, 
-  Search, 
-  Filter, 
-  MoreVertical, 
-  Image as ImageIcon, 
-  X, 
-  Check, 
-  Trash2, 
-  Download,
-  Plus,
-  Grid,
-  List as ListIcon,
-  FolderPlus,
-  Tag as TagIcon,
-  Loader2
-} from "lucide-react";
+  IconUpload, 
+  IconSearch, 
+  IconFilter, 
+  IconDotsVertical, 
+  IconPhoto, 
+  IconX, 
+  IconCheck, 
+  IconTrash, 
+  IconDownload,
+  IconPlus,
+  IconLayoutGrid,
+  IconList,
+  IconFolderPlus,
+  IconTag,
+  IconLoader2
+} from "@tabler/icons-react";
 
 interface MediaFile {
   id: string;
@@ -103,7 +103,7 @@ export default function MediaLibraryPage() {
 
   if (loading) return (
     <div className="p-4 sm:p-6 lg:p-12 flex items-center justify-center min-h-[60vh]">
-      <Loader2 className="animate-spin text-blue-600" size={32} />
+      <IconLoader2 className="animate-spin text-blue-600" size={32} />
     </div>
   );
 
@@ -126,18 +126,18 @@ export default function MediaLibraryPage() {
                 onClick={() => setViewMode("grid")}
                 className={`p-2 rounded-xl transition-all ${viewMode === "grid" ? "bg-white text-blue-600 shadow-sm" : "text-gray-400 hover:text-gray-600"}`}
               >
-                <Grid size={18} />
+                <IconLayoutGrid size={18} />
               </button>
               <button 
                 onClick={() => setViewMode("list")}
                 className={`p-2 rounded-xl transition-all ${viewMode === "list" ? "bg-white text-blue-600 shadow-sm" : "text-gray-400 hover:text-gray-600"}`}
               >
-                <ListIcon size={18} />
+                <IconList size={18} />
               </button>
             </div>
             
             <label className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-[2rem] font-black text-xs uppercase tracking-widest shadow-xl shadow-blue-500/20 transition-all flex items-center gap-3 cursor-pointer">
-              <Upload size={18} />
+              <IconUpload size={18} />
               {isUploading ? "Uploading..." : "Upload Media"}
               <input type="file" multiple onChange={handleUpload} className="hidden" accept="image/*,application/pdf" />
             </label>
@@ -147,7 +147,7 @@ export default function MediaLibraryPage() {
         {/* Filters & Search */}
         <div className="bg-white p-6 rounded-[2.5rem] border border-gray-100 shadow-sm mb-12 flex flex-col md:flex-row gap-6 items-center">
           <div className="flex-1 relative w-full">
-            <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-300" size={18} />
+            <IconSearch className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-300" size={18} />
             <input 
               type="text" 
               placeholder="Search by name or tags..." 
@@ -188,12 +188,12 @@ export default function MediaLibraryPage() {
                     <img src={file.url} alt={file.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-gray-300">
-                      <ImageIcon size={32} />
+                      <IconPhoto size={32} />
                     </div>
                   )}
                   <div className="absolute inset-0 bg-blue-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
-                    <a href={file.url} download className="w-10 h-10 rounded-xl bg-white text-blue-600 flex items-center justify-center hover:scale-110 transition-transform"><Download size={18} /></a>
-                    <button onClick={() => handleDelete(file.id)} className="w-10 h-10 rounded-xl bg-white text-red-600 flex items-center justify-center hover:scale-110 transition-transform"><Trash2 size={18} /></button>
+                    <a href={file.url} download className="w-10 h-10 rounded-xl bg-white text-blue-600 flex items-center justify-center hover:scale-110 transition-transform"><IconDownload size={18} /></a>
+                    <button onClick={() => handleDelete(file.id)} className="w-10 h-10 rounded-xl bg-white text-red-600 flex items-center justify-center hover:scale-110 transition-transform"><IconTrash size={18} /></button>
                   </div>
                 </div>
 
@@ -206,7 +206,7 @@ export default function MediaLibraryPage() {
                   <div className="flex flex-wrap gap-2">
                     {file.tags.map(tag => (
                       <span key={tag} className="px-3 py-1 bg-gray-50 text-[9px] font-black text-gray-400 uppercase tracking-widest rounded-lg border border-gray-100 flex items-center gap-1">
-                        <TagIcon size={8} />
+                        <IconTag size={8} />
                         {tag}
                       </span>
                     ))}
@@ -220,7 +220,7 @@ export default function MediaLibraryPage() {
         {filteredFiles.length === 0 && (
           <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-gray-100">
             <div className="w-20 h-20 bg-gray-50 rounded-3xl flex items-center justify-center text-gray-300 mx-auto mb-6">
-              <ImageIcon size={40} />
+              <IconPhoto size={40} />
             </div>
             <h3 className="text-xl font-black text-gray-950">No assets found</h3>
             <p className="text-gray-400 font-medium">Try adjusting your search or filters.</p>

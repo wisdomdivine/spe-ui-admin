@@ -1,32 +1,29 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef, Suspense } from 'react';
-import Sidebar from '@/components/Sidebar';
-import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Plus, 
-  Search, 
-  Filter, 
-  MoreVertical, 
-  Edit3, 
-  Trash2, 
-  Eye, 
-  ChevronRight,
-  Send,
-  Check,
-  Image as ImageIcon,
-  Tag,
-  Layout,
-  Calendar,
-  ChevronDown,
-  X,
-  ArrowLeft,
-  Save,
-  Link2,
-  User,
-  Users,
-  Hash
-} from 'lucide-react';
+import {
+  IconPlus,
+  IconSearch,
+  IconFilter,
+  IconDotsVertical,
+  IconEdit,
+  IconTrash,
+  IconEye,
+  IconChevronRight,
+  IconSend,
+  IconCheck,
+  IconPhoto,
+  IconTag,
+  IconLayout,
+  IconCalendar,
+  IconChevronDown,
+  IconX,
+  IconArrowLeft,
+  IconDeviceFloppy,
+  IconLink,
+  IconUser,
+  IconUsers,
+  IconHash,
+} from '@tabler/icons-react';
 import BlogEditor from '@/components/cms/BlogEditor';
 import MediaPickerModal from '@/components/cms/MediaPickerModal';
 import MemberPickerModal from '@/components/cms/MemberPickerModal';
@@ -262,13 +259,13 @@ function NewBlogPageContent() {
                 onClick={() => window.history.back()}
                 className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 rounded-2xl bg-gray-50 flex items-center justify-center text-gray-400 hover:text-gray-900 transition-colors"
               >
-                <ArrowLeft size={20} />
+                <IconArrowLeft size={20} />
               </button>
               <div className="min-w-0">
                 <h1 className="text-base sm:text-xl font-black text-gray-950 flex items-center gap-3 truncate">
                   {editId ? 'Editing Post' : 'Drafting Post'}
                   {isSaving ? (
-                    <Save size={14} className="text-blue-500 animate-pulse" />
+                    <IconDeviceFloppy size={14} className="text-blue-500 animate-pulse" />
                   ) : (
                     <span className="inline-block w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
                   )}
@@ -300,20 +297,20 @@ function NewBlogPageContent() {
                   onClick={() => setIsPreview(false)}
                   className={`p-2 rounded-lg transition-all ${!isPreview ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-400'}`}
                 >
-                  <Edit3 size={16} />
+                  <IconEdit size={16} />
                 </button>
                 <button 
                   onClick={() => setIsPreview(true)}
                   className={`p-2 rounded-lg transition-all ${isPreview ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-400'}`}
                 >
-                  <Eye size={16} />
+                  <IconEye size={16} />
                 </button>
               </div>
               <button 
                 onClick={() => setShowConsent(true)}
                 className="bg-blue-600 hover:bg-blue-700 text-white px-4 sm:px-8 py-3 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-blue-500/20 transition-all flex items-center gap-2"
               >
-                <Send size={14} className="opacity-80" />
+                <IconSend size={14} className="opacity-80" />
                 <span className="hidden sm:inline">{editId ? 'Update' : 'Publish'}</span>
               </button>
             </div>
@@ -359,14 +356,14 @@ function NewBlogPageContent() {
                   <div className="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm shadow-blue-50/20 space-y-8">
                     <header className="pb-4 border-b border-gray-50 flex items-center justify-between">
                       <h3 className="font-black text-xs uppercase tracking-widest text-gray-900">Settings</h3>
-                      <ChevronDown size={14} className="text-gray-400" />
+                      <IconChevronDown size={14} className="text-gray-400" />
                     </header>
 
                     <div className="space-y-6">
                       {/* Slug Image Upload */}
                       <div className="space-y-3">
                         <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
-                          <ImageIcon size={10} className="text-blue-500" />
+                          <IconPhoto size={10} className="text-blue-500" />
                           Cover Image
                         </label>
                         <div className="relative group">
@@ -375,7 +372,7 @@ function NewBlogPageContent() {
                               <img src={slugImage} alt="Slug Cover" className="w-full h-full object-cover" />
                             ) : (
                               <div className="text-center p-4">
-                                <Plus className="mx-auto text-gray-300 mb-2" size={24} />
+                                <IconPlus className="mx-auto text-gray-300 mb-2" size={24} />
                                 <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Add Image</p>
                               </div>
                             )}
@@ -399,7 +396,7 @@ function NewBlogPageContent() {
 
                       <div className="space-y-3">
                         <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
-                          <Layout size={10} className="text-blue-500" />
+                          <IconLayout size={10} className="text-blue-500" />
                           Custom Slug
                         </label>
                         <input 
@@ -413,7 +410,7 @@ function NewBlogPageContent() {
 
                       <div className="space-y-3">
                         <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
-                          <Tag size={10} className="text-blue-500" />
+                          <IconTag size={10} className="text-blue-500" />
                           Category
                         </label>
                         <select 
@@ -429,7 +426,7 @@ function NewBlogPageContent() {
 
                       <div className="space-y-3">
                         <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
-                          <Calendar size={10} className="text-blue-500" />
+                          <IconCalendar size={10} className="text-blue-500" />
                           Description
                         </label>
                         <textarea 
@@ -443,7 +440,7 @@ function NewBlogPageContent() {
                       {/* Author */}
                       <div className="space-y-3">
                         <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
-                          <User size={10} className="text-blue-500" />
+                          <IconUser size={10} className="text-blue-500" />
                           Author
                         </label>
 
@@ -461,7 +458,7 @@ function NewBlogPageContent() {
                               {authorRole && <p className="text-[10px] font-bold text-gray-400 truncate">{authorRole}</p>}
                             </div>
                             <button onClick={() => { setAuthorName(''); setAuthorImageUrl(null); setAuthorRole(''); }} className="text-gray-300 hover:text-red-400 transition-colors">
-                              <X size={14} />
+                              <IconX size={14} />
                             </button>
                           </div>
                         )}
@@ -470,7 +467,7 @@ function NewBlogPageContent() {
                           onClick={() => setShowMemberPicker(true)}
                           className="w-full flex items-center justify-center gap-2 bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-xs font-bold text-gray-500 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-100 transition-all"
                         >
-                          <Users size={12} />
+                          <IconUsers size={12} />
                           Pick from Team
                         </button>
 
@@ -495,7 +492,7 @@ function NewBlogPageContent() {
                       {/* Tags */}
                       <div className="space-y-3">
                         <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
-                          <Hash size={10} className="text-blue-500" />
+                          <IconHash size={10} className="text-blue-500" />
                           Tags
                         </label>
 
@@ -505,7 +502,7 @@ function NewBlogPageContent() {
                               <span key={tag} className="inline-flex items-center gap-1 bg-blue-50 text-blue-600 rounded-lg px-2.5 py-1 text-[10px] font-black uppercase tracking-wider">
                                 {tag}
                                 <button onClick={() => removeTag(tag)} className="hover:text-red-500 transition-colors">
-                                  <X size={10} />
+                                  <IconX size={10} />
                                 </button>
                               </span>
                             ))}
@@ -590,7 +587,7 @@ function NewBlogPageContent() {
                 <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-400 via-blue-600 to-blue-800" />
                 <div className="space-y-6">
                   <div className="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600">
-                    <Send size={32} />
+                    <IconSend size={32} />
                   </div>
                   <div className="space-y-2">
                     <h2 className="text-3xl font-black text-gray-950">{editId ? 'Save changes?' : 'Ready to publish?'}</h2>
@@ -639,7 +636,7 @@ function NewBlogPageContent() {
                 className="relative text-center space-y-8"
               >
                 <div className="w-32 h-32 bg-green-500 rounded-full mx-auto flex items-center justify-center text-white shadow-2xl shadow-green-500/30">
-                  <Check size={64} strokeWidth={3} />
+                  <IconCheck size={64} strokeWidth={3} />
                 </div>
                 <div className="space-y-2">
                   <h2 className="text-4xl font-black text-gray-950">{editId ? 'Updated!' : 'Published!'}</h2>
@@ -660,7 +657,7 @@ function NewBlogPageContent() {
                         : 'bg-blue-600 text-white shadow-blue-200 hover:bg-blue-700'
                     }`}
                   >
-                    {linkCopied ? <Check size={16} /> : <Link2 size={16} />}
+                    {linkCopied ? <IconCheck size={16} /> : <IconLink size={16} />}
                     {linkCopied ? 'Link Copied!' : 'Copy Link'}
                   </button>
                   <button 

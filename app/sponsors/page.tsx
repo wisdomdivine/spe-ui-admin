@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Briefcase, Search, Trash2, Mail, Calendar, CheckCircle2, Clock, Loader2, User, Building2 } from "lucide-react";
+import { IconBriefcase, IconSearch, IconTrash, IconMail, IconCalendar, IconCircleCheck, IconClock, IconLoader2, IconUser, IconBuilding } from "@tabler/icons-react";
 import { useState, useEffect } from "react";
 
 interface SponsorSubmission {
@@ -59,7 +59,7 @@ export default function SponsorsPage() {
 
   if (loading) return (
     <div className="p-4 sm:p-6 lg:p-12 flex items-center justify-center min-h-[60vh]">
-      <Loader2 className="animate-spin text-blue-600" size={32} />
+      <IconLoader2 className="animate-spin text-blue-600" size={32} />
     </div>
   );
 
@@ -88,7 +88,7 @@ export default function SponsorsPage() {
         {/* Search */}
         <div className="flex flex-col md:flex-row gap-4 mb-10">
           <div className="flex-1 bg-white border border-gray-100 rounded-2xl px-6 py-4 flex items-center gap-4 text-gray-400 focus-within:border-blue-200 transition-colors">
-            <Search size={18} />
+            <IconSearch size={18} />
             <input type="text" placeholder="Search by name, email, or organization..." className="bg-transparent border-0 outline-none text-sm font-bold text-gray-900 w-full placeholder:text-gray-200" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
           </div>
         </div>
@@ -97,7 +97,7 @@ export default function SponsorsPage() {
         {filteredSubmissions.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-32 text-center">
             <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-gray-50">
-              <Briefcase size={32} className="text-gray-200" />
+              <IconBriefcase size={32} className="text-gray-200" />
             </div>
             <h3 className="text-xl font-black text-gray-300 mb-2">No Sponsor Requests</h3>
             <p className="text-sm font-medium text-gray-300">
@@ -123,7 +123,7 @@ export default function SponsorsPage() {
                       <td className="px-6 sm:px-10 py-6">
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 shrink-0">
-                            <User size={16} />
+                            <IconUser size={16} />
                           </div>
                           <div className="min-w-0">
                             <p className="font-bold text-gray-900 truncate">{sub.name}</p>
@@ -134,13 +134,13 @@ export default function SponsorsPage() {
                       </td>
                       <td className="px-6 sm:px-10 py-6 hidden md:table-cell">
                         <div className="flex items-center gap-2 text-sm font-bold text-gray-600">
-                          <Building2 size={14} className="text-gray-300" />
+                          <IconBuilding size={14} className="text-gray-300" />
                           {sub.organization}
                         </div>
                       </td>
                       <td className="px-6 sm:px-10 py-6 hidden sm:table-cell">
                         <div className="flex items-center gap-2 text-xs font-bold text-gray-400">
-                          <Clock size={14} className="text-gray-200" />
+                          <IconClock size={14} className="text-gray-200" />
                           {formatDate(sub.created_at)}
                         </div>
                       </td>
@@ -153,8 +153,8 @@ export default function SponsorsPage() {
                       </td>
                       <td className="px-6 sm:px-10 py-6">
                         <div className="flex items-center gap-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                          <button onClick={() => handleMarkRead(sub.id)} className="p-2 text-gray-300 hover:text-blue-600 transition-colors" title="Mark as read"><CheckCircle2 size={16} /></button>
-                          <button onClick={() => handleDelete(sub.id)} className="p-2 text-gray-300 hover:text-red-600 transition-colors" title="Delete"><Trash2 size={16} /></button>
+                          <button onClick={() => handleMarkRead(sub.id)} className="p-2 text-gray-300 hover:text-blue-600 transition-colors" title="Mark as read"><IconCircleCheck size={16} /></button>
+                          <button onClick={() => handleDelete(sub.id)} className="p-2 text-gray-300 hover:text-red-600 transition-colors" title="Delete"><IconTrash size={16} /></button>
                         </div>
                       </td>
                     </tr>

@@ -4,25 +4,25 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { 
-  LayoutDashboard, 
-  Calendar, 
-  FileText, 
-  UserCircle2, 
-  Users,
-  ChevronRight,
-  Images,
-  Inbox,
-  Briefcase,
-  Trophy,
-  X,
-  ChevronsLeft,
-  ChevronsRight,
-  BarChart3,
-  Vote,
-  UserCheck,
-  Newspaper,
-  MailCheck,
-} from "lucide-react";
+  IconLayoutDashboard, 
+  IconCalendar, 
+  IconFileText, 
+  IconUserCircle, 
+  IconUsers,
+  IconChevronRight,
+  IconPhoto,
+  IconInbox,
+  IconBriefcase,
+  IconTrophy,
+  IconX,
+  IconChevronsLeft,
+  IconChevronsRight,
+  IconChartBar,
+  IconChecklist,
+  IconUserCheck,
+  IconNews,
+  IconMailCheck,
+} from "@tabler/icons-react";
 import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
 import LogoutButton from "./LogoutButton";
 
@@ -59,24 +59,41 @@ const SidebarItem = ({
           layoutId="sidebar-active-pill"
           className={`absolute inset-0 bg-blue-600 ${
             collapsed ? "rounded-2xl" : "rounded-[1.5rem]"
-          } z-0`}
+          } shadow-sm shadow-blue-500/20`}
           transition={{
             type: "spring",
-            stiffness: 380,
-            damping: 32,
+            stiffness: 350,
+            damping: 30,
           }}
         />
       )}
-      <div className={`relative z-10 flex items-center ${collapsed ? "" : "gap-4"}`}>
-        <Icon 
-          size={22} 
-          className={`transition-colors duration-200 ${
-            isActive ? "text-white" : "group-hover:text-blue-600"
-          }`} 
-        />
-        {!collapsed && <span className="text-sm font-black uppercase tracking-widest leading-none">{label}</span>}
+      <div className={`relative z-10 flex items-center ${collapsed ? "justify-center" : "space-x-4"}`}>
+        <div className={`transition-transform duration-200 ${
+          isActive ? "text-white scale-110" : "text-gray-400 group-hover:text-gray-900"
+        }`}>
+          <Icon size={20} strokeWidth={isActive ? 2.5 : 1.8} />
+        </div>
+        {!collapsed && (
+          <span className={`text-xs uppercase tracking-widest transition-all duration-200 ${
+            isActive ? "font-black text-white" : "font-bold text-gray-500 group-hover:text-gray-900"
+          }`}>
+            {label}
+          </span>
+        )}
       </div>
-      {isActive && !collapsed && <ChevronRight size={16} className="relative z-10 text-white/50" />}
+      {!collapsed && (
+        <div className="relative z-10">
+          <IconChevronRight 
+            size={12} 
+            strokeWidth={isActive ? 3 : 2}
+            className={`transition-all duration-200 ${
+              isActive 
+                ? "text-white/80 translate-x-0 opacity-100" 
+                : "text-gray-300 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0"
+            }`} 
+          />
+        </div>
+      )}
     </motion.div>
   </Link>
 );
@@ -85,20 +102,20 @@ const SidebarItem = ({
 const ALL_ROLES = ["admin", "programs", "membership", "editorial", "dni", "overall", "partnership", "electoral"];
 
 const ALL_MENU_ITEMS = [
-  { href: "/", icon: LayoutDashboard, label: "Overview", roles: ALL_ROLES },
-  { href: "/media", icon: Images, label: "Media", roles: ALL_ROLES },
-  { href: "/leaderboard", icon: Trophy, label: "Leaderboard", roles: ALL_ROLES },
-  { href: "/events", icon: Calendar, label: "Events", roles: ["admin", "programs", "membership"] },
-  { href: "/blogs", icon: FileText, label: "Blogs", roles: ["admin", "editorial"] },
-  { href: "/analytics", icon: BarChart3, label: "Analytics", roles: ["admin", "editorial"] },
-  { href: "/email-analytics", icon: MailCheck, label: "Email Stats", roles: ["admin", "editorial", "electoral"] },
-  { href: "/submissions", icon: Inbox, label: "Submissions", roles: ["admin", "editorial"] },
-  { href: "/newsletter", icon: Newspaper, label: "Newsletter", roles: ["admin", "editorial"] },
-  { href: "/spotlight", icon: UserCircle2, label: "Spotlight", roles: ["admin", "dni"] },
-  { href: "/team", icon: Users, label: "Team", roles: ["admin", "overall"] },
-  { href: "/sponsors", icon: Briefcase, label: "Sponsors", roles: ["admin", "partnership"] },
-  { href: "/elections", icon: Vote, label: "Elections", roles: ["admin", "electoral"] },
-  { href: "/voters", icon: UserCheck, label: "Voters", roles: ["admin", "electoral"] },
+  { href: "/", icon: IconLayoutDashboard, label: "Overview", roles: ALL_ROLES },
+  { href: "/media", icon: IconPhoto, label: "Media", roles: ALL_ROLES },
+  { href: "/leaderboard", icon: IconTrophy, label: "Leaderboard", roles: ALL_ROLES },
+  { href: "/events", icon: IconCalendar, label: "Events", roles: ["admin", "programs", "membership"] },
+  { href: "/blogs", icon: IconFileText, label: "Blogs", roles: ["admin", "editorial"] },
+  { href: "/analytics", icon: IconChartBar, label: "Analytics", roles: ["admin", "editorial"] },
+  { href: "/email-analytics", icon: IconMailCheck, label: "Email Stats", roles: ["admin", "editorial", "electoral"] },
+  { href: "/submissions", icon: IconInbox, label: "Submissions", roles: ["admin", "editorial"] },
+  { href: "/newsletter", icon: IconNews, label: "Newsletter", roles: ["admin", "editorial"] },
+  { href: "/spotlight", icon: IconUserCircle, label: "Spotlight", roles: ["admin", "dni"] },
+  { href: "/team", icon: IconUsers, label: "Team", roles: ["admin", "overall"] },
+  { href: "/sponsors", icon: IconBriefcase, label: "Sponsors", roles: ["admin", "partnership"] },
+  { href: "/elections", icon: IconChecklist, label: "Elections", roles: ["admin", "electoral"] },
+  { href: "/voters", icon: IconUserCheck, label: "Voters", roles: ["admin", "electoral"] },
 ];
 
 interface SidebarProps {
@@ -133,25 +150,19 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
   const desktopContent = (
     <>
       {/* Logo Area & Collapse Toggle */}
-      <div className={`${collapsed ? "p-4 mb-2 flex flex-col items-center gap-2" : "p-8 lg:p-10 mb-4 lg:mb-6 flex items-center justify-between"}`}>
-        <Link href="/" className="block">
-          {collapsed ? (
-            <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center">
-              <span className="text-xs font-black text-white">S</span>
-            </div>
-          ) : (
-            <>
-              <h1 className="text-xl font-black text-gray-900 tracking-tight leading-none mb-1">SPEUI</h1>
-              <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest leading-none">Admin Panel</p>
-            </>
-          )}
-        </Link>
+      <div className={`${collapsed ? "p-4 mb-2 flex items-center justify-center" : "p-8 lg:p-10 mb-4 lg:mb-6 flex items-center justify-between"}`}>
+        {!collapsed && (
+          <Link href="/" className="block">
+            <h1 className="text-xl font-black text-gray-900 tracking-tight leading-none mb-1">SPEUI</h1>
+            <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest leading-none">Admin Panel</p>
+          </Link>
+        )}
         <button
           onClick={onToggleCollapse}
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className="p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-colors flex items-center justify-center"
+          className={`p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-colors flex items-center justify-center ${collapsed ? "w-10 h-10" : ""}`}
         >
-          {collapsed ? <ChevronsRight size={18} /> : <ChevronsLeft size={18} />}
+          {collapsed ? <IconChevronsRight size={18} /> : <IconChevronsLeft size={18} />}
         </button>
       </div>
 
@@ -191,7 +202,7 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
           onClick={onMobileClose}
           className="lg:hidden p-2 -mr-2 text-gray-400 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-colors"
         >
-          <X size={20} />
+          <IconX size={20} />
         </button>
       </div>
 

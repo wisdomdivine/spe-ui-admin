@@ -3,21 +3,21 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
-  Plus, 
-  Search, 
-  Trash2, 
-  Edit2, 
-  X, 
-  Check,
-  Mail,
-  UserPlus,
-  Linkedin as LinkedinIcon,
-  Twitter as TwitterIcon,
-  Image as ImageIcon,
-  MoreVertical,
-  Loader2,
-  Upload
-} from "lucide-react";
+  IconPlus, 
+  IconSearch, 
+  IconTrash, 
+  IconEdit, 
+  IconX, 
+  IconCheck, 
+  IconMail, 
+  IconUserPlus, 
+  IconBrandLinkedin, 
+  IconBrandTwitter, 
+  IconPhoto, 
+  IconDotsVertical, 
+  IconLoader2, 
+  IconUpload 
+} from "@tabler/icons-react";
 import MediaPickerModal from "@/components/cms/MediaPickerModal";
 
 interface TeamMember {
@@ -137,7 +137,7 @@ export default function TeamPage() {
 
   if (loading) return (
     <div className="p-4 sm:p-6 lg:p-12 flex items-center justify-center min-h-[60vh]">
-      <Loader2 className="animate-spin text-blue-600" size={32} />
+      <IconLoader2 className="animate-spin text-blue-600" size={32} />
     </div>
   );
 
@@ -150,13 +150,13 @@ export default function TeamPage() {
             <p className="text-gray-500 font-medium">Add or manage members displayed on the public website.</p>
           </div>
           <button onClick={() => { resetForm(); setShowAddModal(true); }} className="flex items-center gap-3 bg-blue-600 text-white px-8 py-4 rounded-2xl font-black text-sm uppercase tracking-widest shadow-xl shadow-blue-200">
-            <UserPlus size={18} />
+            <IconUserPlus size={18} />
             Add Team Member
           </button>
         </header>
 
         <div className="bg-white border border-gray-100 rounded-2xl px-6 py-4 flex items-center gap-4 text-gray-400 mb-10">
-          <Search size={18} />
+          <IconSearch size={18} />
           <input 
             type="text" 
             placeholder="Search by name or role..." 
@@ -169,7 +169,7 @@ export default function TeamPage() {
         {filteredMembers.length === 0 ? (
           <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-gray-100">
             <div className="w-20 h-20 bg-gray-50 rounded-3xl flex items-center justify-center text-gray-300 mx-auto mb-6">
-              <UserPlus size={40} />
+              <IconUserPlus size={40} />
             </div>
             <h3 className="text-xl font-black text-gray-950">No team members</h3>
             <p className="text-gray-400 font-medium mt-1">
@@ -187,16 +187,16 @@ export default function TeamPage() {
                 <h3 className="text-xl font-black text-gray-900 leading-none mb-1">{member.name}</h3>
                 <p className="text-xs font-bold text-blue-600 uppercase tracking-widest mb-4">{member.role}</p>
                 <div className="flex gap-2 mb-6">
-                  {member.linkedin && <LinkedinIcon size={16} className="text-gray-300 hover:text-blue-700 cursor-pointer" />}
-                  {member.twitter && <TwitterIcon size={16} className="text-gray-300 hover:text-blue-400 cursor-pointer" />}
-                  <Mail size={16} className="text-gray-300 hover:text-gray-600 cursor-pointer" />
+                  {member.linkedin && <IconBrandLinkedin size={16} className="text-gray-300 hover:text-blue-700 cursor-pointer" />}
+                  {member.twitter && <IconBrandTwitter size={16} className="text-gray-300 hover:text-blue-400 cursor-pointer" />}
+                  <IconMail size={16} className="text-gray-300 hover:text-gray-600 cursor-pointer" />
                 </div>
               </div>
               <div className="flex justify-between items-center pt-4 border-t border-gray-50">
                 <span className="text-[10px] font-black text-gray-300 uppercase tracking-widest">{member.department}</span>
                 <div className="flex gap-2">
-                  <button onClick={() => openEditModal(member)} className="p-2 text-gray-300 hover:text-blue-600 transition-colors"><Edit2 size={14} /></button>
-                  <button onClick={() => handleDelete(member.id)} className="p-2 text-gray-300 hover:text-red-600 transition-colors"><Trash2 size={14} /></button>
+                  <button onClick={() => openEditModal(member)} className="p-2 text-gray-300 hover:text-blue-600 transition-colors"><IconEdit size={14} /></button>
+                  <button onClick={() => handleDelete(member.id)} className="p-2 text-gray-300 hover:text-red-600 transition-colors"><IconTrash size={14} /></button>
                 </div>
               </div>
             </motion.div>
@@ -212,7 +212,7 @@ export default function TeamPage() {
             <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} className="bg-white rounded-[2rem] sm:rounded-[3rem] p-6 sm:p-12 w-full max-w-xl shadow-2xl overflow-y-auto max-h-[90vh]">
               <div className="flex justify-between items-center mb-8">
                 <h3 className="text-2xl font-black text-gray-900">{editingId ? "Edit Team Member" : "New Chapter Member"}</h3>
-                <button onClick={() => { setShowAddModal(false); resetForm(); }}><X size={24} className="text-gray-400" /></button>
+                <button onClick={() => { setShowAddModal(false); resetForm(); }}><IconX size={24} className="text-gray-400" /></button>
               </div>
               <div className="space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -255,19 +255,19 @@ export default function TeamPage() {
                   {formData.image_url ? (
                     <div className="relative group w-full h-40 rounded-2xl overflow-hidden border border-gray-100 mb-3">
                       <img src={formData.image_url} alt="Preview" className="w-full h-full object-cover" />
-                      <button onClick={() => setFormData({...formData, image_url: ""})} className="absolute top-2 right-2 bg-white/90 backdrop-blur rounded-full p-1.5 opacity-0 group-hover:opacity-100 transition-opacity shadow"><X size={14} className="text-red-500" /></button>
+                      <button onClick={() => setFormData({...formData, image_url: ""})} className="absolute top-2 right-2 bg-white/90 backdrop-blur rounded-full p-1.5 opacity-0 group-hover:opacity-100 transition-opacity shadow"><IconX size={14} className="text-red-500" /></button>
                     </div>
                   ) : null}
                   <div className="flex gap-2">
                     <button type="button" onClick={() => setShowMediaPicker(true)} className="flex-1 flex items-center justify-center gap-2 bg-blue-50 border border-blue-100 rounded-2xl px-4 py-3 text-xs font-black uppercase tracking-widest text-blue-600 hover:bg-blue-100 transition-colors">
-                      <ImageIcon size={14} />
+                      <IconPhoto size={14} />
                       Pick from Library
                     </button>
                     <button type="button" onClick={() => {
                       const url = prompt('Paste image URL (Google Drive, etc.)');
                       if (url) setFormData({...formData, image_url: url});
                     }} className="flex-1 flex items-center justify-center gap-2 bg-gray-50 border border-gray-100 rounded-2xl px-4 py-3 text-xs font-black uppercase tracking-widest text-gray-500 hover:bg-gray-100 transition-colors">
-                      <Upload size={14} />
+                      <IconUpload size={14} />
                       Paste URL
                     </button>
                   </div>

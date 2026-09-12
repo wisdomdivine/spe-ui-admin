@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Search, Filter, Edit2, Copy, Trash2, Eye, Loader2, Check, Link2, FileText, BarChart3, ThumbsUp } from "lucide-react";
+import { IconPlus, IconSearch, IconFilter, IconEdit, IconCopy, IconTrash, IconEye, IconLoader2, IconCheck, IconLink, IconFileText, IconChartBar, IconThumbUp } from "@tabler/icons-react";
 import Link from "next/link";
 
 interface Blog {
@@ -139,7 +139,7 @@ export default function BlogsPage() {
           </div>
           
           <Link href="/blogs/new" className="flex items-center gap-3 bg-blue-600 text-white px-8 py-4 rounded-2xl font-black text-sm uppercase tracking-widest shadow-xl shadow-blue-200 hover:scale-105 active:scale-95 transition-all">
-            <Plus size={18} />
+            <IconPlus size={18} />
             Create Story
           </Link>
         </header>
@@ -147,11 +147,11 @@ export default function BlogsPage() {
         {/* Search & Filter */}
         <div className="flex flex-col md:flex-row gap-4 mb-10">
           <div className="flex-1 bg-white border border-gray-200 rounded-2xl px-6 py-4 flex items-center gap-4 text-gray-400 focus-within:border-blue-300 transition-colors">
-            <Search size={18} />
+            <IconSearch size={18} />
             <input 
               type="text" 
               placeholder="Search stories..." 
-              className="bg-transparent border-0 outline-none text-sm font-bold text-gray-900 w-full placeholder:text-gray-300"
+              className="bg-transparent border-0 outline-none text-sm font-bold text-gray-900 w-full placeholder:text-gray-300" 
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -163,7 +163,7 @@ export default function BlogsPage() {
                 statusFilter !== "All" ? "border-blue-300 text-blue-600" : "border-gray-200 text-gray-400 hover:text-gray-900"
               }`}
             >
-              <Filter size={18} />
+              <IconFilter size={18} />
               {statusFilter === "All" ? "Filters" : statusFilter}
             </button>
             <AnimatePresence>
@@ -193,7 +193,7 @@ export default function BlogsPage() {
 
         {loading ? (
           <div className="flex items-center justify-center py-32">
-            <Loader2 className="animate-spin text-gray-300" size={32} />
+            <IconLoader2 className="animate-spin text-gray-300" size={32} />
           </div>
         ) : error ? (
           <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-red-100">
@@ -208,7 +208,7 @@ export default function BlogsPage() {
         ) : filtered.length === 0 ? (
           <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-gray-200">
             <div className="w-20 h-20 bg-gray-50 rounded-3xl flex items-center justify-center text-gray-300 mx-auto mb-6">
-              <FileText size={40} />
+              <IconFileText size={40} />
             </div>
             <h3 className="text-xl font-black text-gray-950">No stories found</h3>
             <p className="text-gray-400 font-medium mt-1">
@@ -249,11 +249,11 @@ export default function BlogsPage() {
                     <span className="flex items-center gap-2">{formatDate(blog.created_at)}</span>
                     <span className="flex items-center gap-2 text-blue-500/50">{blog.read_time || "1 min read"}</span>
                     <span className="flex items-center gap-1.5 text-green-600">
-                      <Eye size={12} />
+                      <IconEye size={12} />
                       {views.toLocaleString()} view{views !== 1 ? "s" : ""}
                     </span>
                     <span className="flex items-center gap-1.5 text-pink-500">
-                      <ThumbsUp size={12} />
+                      <IconThumbUp size={12} />
                       {likes.toLocaleString()} like{likes !== 1 ? "s" : ""}
                     </span>
                   </div>
@@ -271,10 +271,10 @@ export default function BlogsPage() {
 
                 <div className="flex items-center gap-3 md:border-l md:border-gray-100 md:pl-8 shrink-0">
                   <Link href={`/analytics/${blog.id}`} className="p-4 text-gray-300 hover:text-green-600 hover:bg-green-50 transition-all rounded-2xl" title="Analytics">
-                    <BarChart3 size={20} />
+                    <IconChartBar size={20} />
                   </Link>
                   <Link href={`/blogs/new?edit=${blog.id}`} className="p-4 text-gray-300 hover:text-blue-600 hover:bg-blue-50 transition-all rounded-2xl" title="Edit">
-                    <Edit2 size={20} />
+                    <IconEdit size={20} />
                   </Link>
                   <button 
                     onClick={() => {
@@ -289,10 +289,10 @@ export default function BlogsPage() {
                     className={`p-4 transition-all rounded-2xl ${copiedId === blog.id ? 'text-green-600 bg-green-50' : 'text-gray-300 hover:text-blue-600 hover:bg-blue-50'}`} 
                     title="Copy Link"
                   >
-                    {copiedId === blog.id ? <Check size={20} /> : <Link2 size={20} />}
+                    {copiedId === blog.id ? <IconCheck size={20} /> : <IconLink size={20} />}
                   </button>
                   <button onClick={() => handleDelete(blog.id)} className="p-4 text-gray-300 hover:text-red-600 hover:bg-red-50 transition-all rounded-2xl" title="Delete">
-                    <Trash2 size={20} />
+                    <IconTrash size={20} />
                   </button>
                 </div>
               </motion.div>

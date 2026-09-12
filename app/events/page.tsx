@@ -4,25 +4,25 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { 
-  Plus, 
-  Search, 
-  Filter, 
-  Calendar, 
-  MapPin, 
-  Clock, 
-  Youtube, 
-  Image as ImageIcon,
-  MoreVertical,
-  X,
-  PlusCircle,
-  Link as LinkIcon,
-  ChevronRight,
-  Trash2,
-  Edit2,
-  Check,
-  Loader2,
-  Users
-} from "lucide-react";
+  IconPlus, 
+  IconSearch, 
+  IconFilter, 
+  IconCalendar, 
+  IconMapPin, 
+  IconClock, 
+  IconBrandYoutube, 
+  IconPhoto, 
+  IconDotsVertical, 
+  IconX, 
+  IconCirclePlus, 
+  IconLink, 
+  IconChevronRight, 
+  IconTrash, 
+  IconEdit, 
+  IconCheck, 
+  IconLoader2, 
+  IconUsers 
+} from "@tabler/icons-react";
 import MediaPickerModal from "@/components/cms/MediaPickerModal";
 
 interface Event {
@@ -146,7 +146,7 @@ export default function EventsPage() {
 
   if (loading) return (
     <div className="p-4 sm:p-6 lg:p-12 flex items-center justify-center min-h-[60vh]">
-      <Loader2 className="animate-spin text-blue-600" size={32} />
+      <IconLoader2 className="animate-spin text-blue-600" size={32} />
     </div>
   );
 
@@ -167,7 +167,7 @@ export default function EventsPage() {
             onClick={() => setShowCreateModal(true)}
             className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-[2rem] font-black text-xs uppercase tracking-widest shadow-xl shadow-blue-500/20 transition-all flex items-center gap-3"
           >
-            <PlusCircle size={18} />
+            <IconCirclePlus size={18} />
             Create Event
           </button>
         </header>
@@ -175,7 +175,7 @@ export default function EventsPage() {
         {/* Search bar */}
         <div className="bg-white p-6 rounded-[2.5rem] border border-gray-100 shadow-sm mb-12 flex flex-col md:flex-row gap-6 items-center">
           <div className="flex-1 relative w-full">
-            <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-300" size={18} />
+            <IconSearch className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-300" size={18} />
             <input 
               type="text" 
               placeholder="Search events by title or location..." 
@@ -190,7 +190,7 @@ export default function EventsPage() {
         {filteredEvents.length === 0 ? (
           <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-gray-100">
             <div className="w-20 h-20 bg-gray-50 rounded-3xl flex items-center justify-center text-gray-300 mx-auto mb-6">
-              <Calendar size={40} />
+              <IconCalendar size={40} />
             </div>
             <h3 className="text-xl font-black text-gray-950">No events found</h3>
             <p className="text-gray-400 font-medium mt-1">
@@ -229,22 +229,22 @@ export default function EventsPage() {
                     
                     <div className="space-y-2">
                       <div className="flex items-center gap-3 text-gray-500 font-bold text-xs uppercase tracking-wider">
-                        <Calendar size={14} className="text-blue-500" />
+                        <IconCalendar size={14} className="text-blue-500" />
                         {event.date}
                       </div>
                       <div className="flex items-center gap-3 text-gray-500 font-bold text-xs uppercase tracking-wider">
-                        <MapPin size={14} className="text-blue-500" />
+                        <IconMapPin size={14} className="text-blue-500" />
                         {event.location}
                       </div>
                       {event.youtube_url && (
                         <div className="flex items-center gap-3 text-red-500 font-bold text-xs uppercase tracking-wider">
-                          <Youtube size={14} />
+                          <IconBrandYoutube size={14} />
                           YouTube Link Added
                         </div>
                       )}
                       {event.event_link && (
                         <div className="flex items-center gap-3 text-blue-500 font-bold text-xs uppercase tracking-wider">
-                          <LinkIcon size={14} />
+                          <IconLink size={14} />
                           Event Link
                         </div>
                       )}
@@ -256,17 +256,17 @@ export default function EventsPage() {
                       href={`/events/registrations?event=${encodeURIComponent(event.title)}`}
                       className="w-full bg-blue-50 hover:bg-blue-100 text-blue-600 font-black text-[10px] uppercase tracking-widest py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition-all"
                     >
-                      <Users size={14} />
+                      <IconUsers size={14} />
                       View Registrations
                     </Link>
 
                     <div className="flex items-center justify-between">
                       <button onClick={() => openEditModal(event)} className="text-blue-600 font-black text-[10px] uppercase tracking-widest flex items-center gap-2 hover:gap-3 transition-all">
-                        Edit Event <ChevronRight size={14} />
+                        Edit Event <IconChevronRight size={14} />
                       </button>
                       <div className="flex gap-2">
-                        <button onClick={() => openEditModal(event)} className="p-3 text-gray-300 hover:text-blue-600 transition-colors bg-gray-50 rounded-xl"><Edit2 size={14} /></button>
-                        <button onClick={() => handleDelete(event.id)} className="p-3 text-gray-300 hover:text-red-600 transition-colors bg-gray-50 rounded-xl"><Trash2 size={14} /></button>
+                        <button onClick={() => openEditModal(event)} className="p-3 text-gray-300 hover:text-blue-600 transition-colors bg-gray-50 rounded-xl"><IconEdit size={14} /></button>
+                        <button onClick={() => handleDelete(event.id)} className="p-3 text-gray-300 hover:text-red-600 transition-colors bg-gray-50 rounded-xl"><IconTrash size={14} /></button>
                       </div>
                     </div>
                   </div>
@@ -300,7 +300,7 @@ export default function EventsPage() {
                   <h2 className="text-2xl font-black text-gray-950">{editingId ? 'Edit Event' : 'Create New Event'}</h2>
                   <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-1">{editingId ? 'Update event details' : 'Set the stage for your next session'}</p>
                 </div>
-                <button onClick={() => { setShowCreateModal(false); resetForm(); }} className="w-10 h-10 rounded-xl bg-gray-50 flex items-center justify-center text-gray-400 hover:text-gray-950 transition-colors"><X size={20} /></button>
+                <button onClick={() => { setShowCreateModal(false); resetForm(); }} className="w-10 h-10 rounded-xl bg-gray-50 flex items-center justify-center text-gray-400 hover:text-gray-950 transition-colors"><IconX size={20} /></button>
               </div>
 
               <div className="p-6 sm:p-10 overflow-y-auto space-y-8 scrollbar-hide">
@@ -315,7 +315,7 @@ export default function EventsPage() {
                       <img src={formData.image_url} alt="Preview" className="w-full h-full object-cover" />
                     ) : (
                       <div className="text-center">
-                        <ImageIcon className="mx-auto text-gray-300 mb-2 group-hover:text-blue-500 transition-colors" size={32} />
+                        <IconPhoto className="mx-auto text-gray-300 mb-2 group-hover:text-blue-500 transition-colors" size={32} />
                         <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Pick from Library</p>
                       </div>
                     )}
@@ -336,7 +336,7 @@ export default function EventsPage() {
                   <div className="space-y-3">
                     <label className="text-[10px] font-black uppercase text-gray-400 tracking-widest">YouTube Link (Optional)</label>
                     <div className="relative">
-                      <Youtube className="absolute left-6 top-1/2 -translate-y-1/2 text-red-400" size={16} />
+                      <IconBrandYoutube className="absolute left-6 top-1/2 -translate-y-1/2 text-red-400" size={16} />
                       <input 
                         type="text" 
                         placeholder="https://..." 
@@ -351,7 +351,7 @@ export default function EventsPage() {
                 <div className="space-y-3">
                   <label className="text-[10px] font-black uppercase text-gray-400 tracking-widest">Event Link (Optional)</label>
                   <div className="relative">
-                    <LinkIcon className="absolute left-6 top-1/2 -translate-y-1/2 text-blue-400" size={16} />
+                    <IconLink className="absolute left-6 top-1/2 -translate-y-1/2 text-blue-400" size={16} />
                     <input 
                       type="text" 
                       placeholder="https://... (registration / event page)" 
@@ -426,7 +426,7 @@ export default function EventsPage() {
                   className="w-full bg-gray-950 text-white py-5 rounded-[2rem] font-black text-xs uppercase tracking-[0.2em] shadow-2xl transition-all hover:bg-gray-800 flex items-center justify-center gap-3 disabled:opacity-50"
                 >
                   {submitting ? (editingId ? 'Updating...' : 'Creating...') : (editingId ? 'Save Changes' : 'Confirm & Broadcast Event')}
-                  {!submitting && <Check size={16} />}
+                  {!submitting && <IconCheck size={16} />}
                 </button>
               </div>
             </motion.div>

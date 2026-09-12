@@ -3,16 +3,16 @@
 import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
-  X, 
-  Search, 
-  Check, 
-  Image as ImageIcon,
-  Grid,
-  List as ListIcon,
-  Filter,
-  CheckCircle2,
-  Loader2
-} from "lucide-react";
+  IconX, 
+  IconSearch, 
+  IconCheck, 
+  IconPhoto, 
+  IconLayoutGrid, 
+  IconList, 
+  IconFilter, 
+  IconCircleCheck, 
+  IconLoader2 
+} from "@tabler/icons-react";
 
 interface MediaFile {
   id: string;
@@ -74,7 +74,7 @@ export default function MediaPickerModal({ isOpen, onClose, onSelect }: MediaPic
             <header className="px-12 py-10 border-b border-gray-50 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-6">
                 <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600">
-                  <ImageIcon size={28} />
+                  <IconPhoto size={28} />
                 </div>
                 <div>
                   <h2 className="text-2xl font-black text-gray-950 tracking-tight">Select Media</h2>
@@ -85,7 +85,7 @@ export default function MediaPickerModal({ isOpen, onClose, onSelect }: MediaPic
                 onClick={onClose}
                 className="w-12 h-12 rounded-2xl bg-gray-50 flex items-center justify-center text-gray-400 hover:text-gray-950 hover:bg-gray-100 transition-all"
               >
-                <X size={20} />
+                <IconX size={20} />
               </button>
             </header>
 
@@ -95,7 +95,7 @@ export default function MediaPickerModal({ isOpen, onClose, onSelect }: MediaPic
               <div className="flex-1 flex flex-col min-h-0 border-r border-gray-50">
                 <div className="p-10 space-y-6 shrink-0 bg-white shadow-sm shadow-gray-50/50 z-10">
                   <div className="relative">
-                    <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-300" size={18} />
+                    <IconSearch className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-300" size={18} />
                     <input 
                       type="text" 
                       placeholder="Search assets..." 
@@ -131,7 +131,7 @@ export default function MediaPickerModal({ isOpen, onClose, onSelect }: MediaPic
                           <img src={file.url} alt={file.name} className="w-full h-full object-cover" />
                           {selectedFile?.id === file.id && (
                             <div className="absolute inset-0 bg-blue-600/30 flex items-center justify-center backdrop-blur-[2px]">
-                              <CheckCircle2 size={32} className="text-white" />
+                              <IconCircleCheck size={32} className="text-white" />
                             </div>
                           )}
                         </div>
@@ -176,7 +176,7 @@ export default function MediaPickerModal({ isOpen, onClose, onSelect }: MediaPic
                     </div>
                   ) : (
                     <div className="h-full flex flex-col items-center justify-center text-center space-y-4 opacity-30">
-                      <ImageIcon size={48} />
+                      <IconPhoto size={48} />
                       <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Select a file to<br/>see details</p>
                     </div>
                   )}
@@ -189,7 +189,7 @@ export default function MediaPickerModal({ isOpen, onClose, onSelect }: MediaPic
                     className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-30 disabled:hover:bg-blue-600 text-white h-14 rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-blue-500/20 transition-all flex items-center justify-center gap-2"
                   >
                     Select File
-                    <Check size={14} />
+                    <IconCheck size={14} />
                   </button>
                 </div>
               </div>

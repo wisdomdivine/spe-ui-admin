@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, X, Check, User, Loader2 } from "lucide-react";
+import { IconSearch, IconX, IconCheck, IconUser, IconLoader2 } from "@tabler/icons-react";
 
 interface Member {
   id: string;
@@ -58,13 +58,13 @@ export default function MemberPickerModal({ isOpen, onClose, onSelect }: MemberP
             <div className="p-8 border-b border-gray-50 flex items-center justify-between">
               <h2 className="text-xl font-black text-gray-900">Select Member</h2>
               <button onClick={onClose} className="p-2 hover:bg-gray-50 rounded-xl transition-colors text-gray-400">
-                <X size={20} />
+                <IconX size={20} />
               </button>
             </div>
 
             <div className="p-6">
               <div className="relative">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" size={18} />
+                <IconSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" size={18} />
                 <input 
                   type="text" 
                   placeholder="Search members..." 
@@ -87,7 +87,7 @@ export default function MemberPickerModal({ isOpen, onClose, onSelect }: MemberP
                     {member.image_url ? (
                       <img src={member.image_url} alt={member.name} className="w-full h-full object-cover" />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-gray-400"><User size={20} /></div>
+                      <div className="w-full h-full flex items-center justify-center text-gray-400"><IconUser size={20} /></div>
                     )}
                   </div>
                   <div className="text-left flex-1 min-w-0">
@@ -95,13 +95,13 @@ export default function MemberPickerModal({ isOpen, onClose, onSelect }: MemberP
                     <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest truncate">{member.role}</p>
                   </div>
                   <div className="opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Check size={16} className="text-blue-600" />
+                    <IconCheck size={16} className="text-blue-600" />
                   </div>
                 </button>
               ))}
               {filteredMembers.length === 0 && (
                 <div className="py-12 text-center text-gray-400">
-                  <User size={32} className="mx-auto mb-2 opacity-20" />
+                  <IconUser size={32} className="mx-auto mb-2 opacity-20" />
                   <p className="text-xs font-bold uppercase tracking-widest text-gray-300">No members found</p>
                 </div>
               )}

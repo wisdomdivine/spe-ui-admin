@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Home, ArrowLeft } from "lucide-react";
+import { IconHome, IconArrowLeft } from "@tabler/icons-react";
 
 export default function NotFound() {
   return (
@@ -37,14 +37,14 @@ export default function NotFound() {
             onClick={() => window.history.back()}
             className="flex items-center gap-3 px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-widest text-gray-500 bg-gray-50 hover:bg-gray-100 transition-all"
           >
-            <ArrowLeft size={16} />
+            <IconArrowLeft size={16} />
             Go Back
           </button>
           <Link
             href="/"
             className="flex items-center gap-3 px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-widest text-white bg-blue-600 hover:bg-blue-700 shadow-xl shadow-blue-200 transition-all"
           >
-            <Home size={16} />
+            <IconHome size={16} />
             Overview
           </Link>
         </div>

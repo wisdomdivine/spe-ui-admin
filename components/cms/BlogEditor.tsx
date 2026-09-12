@@ -1,38 +1,28 @@
 "use client";
 
-import { useState, useCallback, useRef, useEffect } from "react";
-import { useEditor, EditorContent } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
-import Placeholder from "@tiptap/extension-placeholder";
-import CharacterCount from "@tiptap/extension-character-count";
-import TiptapLink from "@tiptap/extension-link";
-import ResizableImage from "./ResizableImageExtension";
-import Underline from "@tiptap/extension-underline";
-import TextAlign from "@tiptap/extension-text-align";
-import Heading from "@tiptap/extension-heading";
 import {
-  Bold,
-  Italic,
-  Underline as UnderlineIcon,
-  Strikethrough,
-  List,
-  ListOrdered,
-  Quote,
-  Heading1,
-  Heading2,
-  Heading3,
-  Image as ImageIcon,
-  Undo,
-  Redo,
-  Link as LinkIcon,
-  Code,
-  AlignLeft,
-  AlignCenter,
-  AlignRight,
-  Minus,
-  Unlink,
-  Clock,
-} from "lucide-react";
+  IconBold,
+  IconItalic,
+  IconUnderline,
+  IconStrikethrough,
+  IconList,
+  IconListNumbers,
+  IconQuote,
+  IconH1,
+  IconH2,
+  IconH3,
+  IconPhoto,
+  IconArrowBackUp,
+  IconArrowForwardUp,
+  IconLink,
+  IconCode,
+  IconAlignLeft,
+  IconAlignCenter,
+  IconAlignRight,
+  IconMinus,
+  IconUnlink,
+  IconClock,
+} from "@tabler/icons-react";
 import MediaPickerModal from "./MediaPickerModal";
 
 interface BlogEditorProps {
@@ -221,21 +211,21 @@ export default function BlogEditor({ content, onChange }: BlogEditorProps) {
           isActive={editor.isActive("heading", { level: 1 })}
           title="Heading 1"
         >
-          <Heading1 size={20} />
+          <IconH1 size={20} />
         </MenuButton>
         <MenuButton
           onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
           isActive={editor.isActive("heading", { level: 2 })}
           title="Heading 2"
         >
-          <Heading2 size={20} />
+          <IconH2 size={20} />
         </MenuButton>
         <MenuButton
           onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
           isActive={editor.isActive("heading", { level: 3 })}
           title="Heading 3"
         >
-          <Heading3 size={20} />
+          <IconH3 size={20} />
         </MenuButton>
 
         <div className="w-[1px] h-6 bg-gray-200 mx-2" />
@@ -246,35 +236,35 @@ export default function BlogEditor({ content, onChange }: BlogEditorProps) {
           isActive={editor.isActive("bold")}
           title="Bold (⌘B)"
         >
-          <Bold size={20} />
+          <IconBold size={20} />
         </MenuButton>
         <MenuButton
           onClick={() => editor.chain().focus().toggleItalic().run()}
           isActive={editor.isActive("italic")}
           title="Italic (⌘I)"
         >
-          <Italic size={20} />
+          <IconItalic size={20} />
         </MenuButton>
         <MenuButton
           onClick={() => editor.chain().focus().toggleUnderline().run()}
           isActive={editor.isActive("underline")}
           title="Underline (⌘U)"
         >
-          <UnderlineIcon size={20} />
+          <IconUnderline size={20} />
         </MenuButton>
         <MenuButton
           onClick={() => editor.chain().focus().toggleStrike().run()}
           isActive={editor.isActive("strike")}
           title="Strikethrough"
         >
-          <Strikethrough size={20} />
+          <IconStrikethrough size={20} />
         </MenuButton>
         <MenuButton
           onClick={() => editor.chain().focus().toggleCode().run()}
           isActive={editor.isActive("code")}
           title="Inline Code"
         >
-          <Code size={20} />
+          <IconCode size={20} />
         </MenuButton>
 
         <div className="w-[1px] h-6 bg-gray-200 mx-2" />
@@ -285,27 +275,27 @@ export default function BlogEditor({ content, onChange }: BlogEditorProps) {
           isActive={editor.isActive("bulletList")}
           title="Bullet List"
         >
-          <List size={20} />
+          <IconList size={20} />
         </MenuButton>
         <MenuButton
           onClick={() => editor.chain().focus().toggleOrderedList().run()}
           isActive={editor.isActive("orderedList")}
           title="Ordered List"
         >
-          <ListOrdered size={20} />
+          <IconListNumbers size={20} />
         </MenuButton>
         <MenuButton
           onClick={() => editor.chain().focus().toggleBlockquote().run()}
           isActive={editor.isActive("blockquote")}
           title="Blockquote"
         >
-          <Quote size={20} />
+          <IconQuote size={20} />
         </MenuButton>
         <MenuButton
           onClick={() => editor.chain().focus().setHorizontalRule().run()}
           title="Horizontal Rule"
         >
-          <Minus size={20} />
+          <IconMinus size={20} />
         </MenuButton>
 
         <div className="w-[1px] h-6 bg-gray-200 mx-2" />
@@ -316,21 +306,21 @@ export default function BlogEditor({ content, onChange }: BlogEditorProps) {
           isActive={editor.isActive({ textAlign: "left" })}
           title="Align Left"
         >
-          <AlignLeft size={20} />
+          <IconAlignLeft size={20} />
         </MenuButton>
         <MenuButton
           onClick={() => editor.chain().focus().setTextAlign("center").run()}
           isActive={editor.isActive({ textAlign: "center" })}
           title="Align Center"
         >
-          <AlignCenter size={20} />
+          <IconAlignCenter size={20} />
         </MenuButton>
         <MenuButton
           onClick={() => editor.chain().focus().setTextAlign("right").run()}
           isActive={editor.isActive({ textAlign: "right" })}
           title="Align Right"
         >
-          <AlignRight size={20} />
+          <IconAlignRight size={20} />
         </MenuButton>
 
         <div className="w-[1px] h-6 bg-gray-200 mx-2" />
@@ -341,18 +331,18 @@ export default function BlogEditor({ content, onChange }: BlogEditorProps) {
           isActive={editor.isActive("link")}
           title="Insert Link"
         >
-          <LinkIcon size={20} />
+          <IconLink size={20} />
         </MenuButton>
         {editor.isActive("link") && (
           <MenuButton
             onClick={() => editor.chain().focus().unsetLink().run()}
             title="Remove Link"
           >
-            <Unlink size={20} />
+            <IconUnlink size={20} />
           </MenuButton>
         )}
         <MenuButton onClick={() => setShowMediaPicker(true)} title="Insert Image">
-          <ImageIcon size={20} />
+          <IconPhoto size={20} />
         </MenuButton>
 
         <div className="flex-1" />
@@ -363,21 +353,21 @@ export default function BlogEditor({ content, onChange }: BlogEditorProps) {
           disabled={!editor.can().undo()}
           title="Undo (⌘Z)"
         >
-          <Undo size={18} />
+          <IconArrowBackUp size={18} />
         </MenuButton>
         <MenuButton
           onClick={() => editor.chain().focus().redo().run()}
           disabled={!editor.can().redo()}
           title="Redo (⌘⇧Z)"
         >
-          <Redo size={18} />
+          <IconArrowForwardUp size={18} />
         </MenuButton>
       </div>
 
       {/* Link Input Bar */}
       {showLinkInput && (
         <div className="px-6 py-3 border-b border-gray-50 bg-blue-50/50 flex items-center gap-3">
-          <LinkIcon size={16} className="text-blue-500 shrink-0" />
+          <IconLink size={16} className="text-blue-500 shrink-0" />
           <input
             type="url"
             value={linkUrl}
@@ -428,7 +418,7 @@ export default function BlogEditor({ content, onChange }: BlogEditorProps) {
         </div>
         <div className="flex items-center gap-6">
           <p className="text-[10px] font-black text-gray-300 uppercase tracking-widest flex items-center gap-1.5">
-            <Clock size={10} />
+            <IconClock size={10} />
             {currentTime}
           </p>
           <p className="text-[10px] font-black text-blue-500 uppercase tracking-widest flex items-center gap-2">

@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { motion } from "framer-motion";
-import { RefreshCw, Home, AlertTriangle } from "lucide-react";
+import { IconRefresh, IconHome, IconAlertTriangle } from "@tabler/icons-react";
 import Link from "next/link";
 
 export default function GlobalError({
@@ -28,7 +28,7 @@ export default function GlobalError({
         {/* Icon */}
         <div className="mb-8 flex justify-center">
           <div className="w-24 h-24 bg-red-50 rounded-[2rem] flex items-center justify-center">
-            <AlertTriangle size={40} className="text-red-500" />
+            <IconAlertTriangle size={40} className="text-red-500" />
           </div>
         </div>
 
@@ -51,7 +51,7 @@ export default function GlobalError({
             onClick={reset}
             className="flex items-center gap-3 px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-widest text-white bg-gray-900 hover:bg-gray-800 shadow-xl transition-all"
           >
-            <RefreshCw size={16} />
+            <IconRefresh size={16} />
             Try Again
           </button>
           <Link

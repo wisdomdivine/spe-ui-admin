@@ -3,23 +3,23 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
-  Shield, 
-  UserPlus, 
-  Trash2, 
-  Mail, 
-  Lock, 
-  X,
-  Check,
-  Zap,
-  Calendar,
-  Newspaper,
-  UserCircle2,
-  Users,
-  Briefcase,
-  Vote,
-  UserCheck,
-  Loader2
-} from "lucide-react";
+  IconShield, 
+  IconUserPlus, 
+  IconTrash, 
+  IconMail, 
+  IconLock, 
+  IconX, 
+  IconCheck, 
+  IconBolt, 
+  IconCalendar, 
+  IconNews, 
+  IconUserCircle, 
+  IconUsers, 
+  IconBriefcase, 
+  IconChecklist, 
+  IconUserCheck, 
+  IconLoader2 
+} from "@tabler/icons-react";
 
 type AdminRole = "admin" | "programs" | "membership" | "editorial" | "dni" | "overall" | "partnership" | "electoral";
 
@@ -37,14 +37,14 @@ const ROLE_STYLES: Record<string, string> = {
 };
 
 const ROLE_ICONS: Record<string, React.ReactNode> = {
-  admin:       <Zap size={10} />,
-  programs:    <Calendar size={10} />,
-  membership:  <UserCheck size={10} />,
-  editorial:   <Newspaper size={10} />,
-  dni:         <UserCircle2 size={10} />,
-  overall:     <Users size={10} />,
-  partnership: <Briefcase size={10} />,
-  electoral:   <Vote size={10} />,
+  admin:       <IconBolt size={10} />,
+  programs:    <IconCalendar size={10} />,
+  membership:  <IconUserCheck size={10} />,
+  editorial:   <IconNews size={10} />,
+  dni:         <IconUserCircle size={10} />,
+  overall:     <IconUsers size={10} />,
+  partnership: <IconBriefcase size={10} />,
+  electoral:   <IconChecklist size={10} />,
 };
 
 interface AdminUser {
@@ -156,7 +156,7 @@ export default function DevDashboard() {
               onClick={() => setShowAddModal(true)}
               className="bg-gray-900 text-white px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl hover:bg-gray-800 transition-all flex items-center gap-3"
             >
-              <UserPlus size={16} />
+              <IconUserPlus size={16} />
               Add Administrator
             </button>
           </div>
@@ -173,7 +173,7 @@ export default function DevDashboard() {
                 className="bg-white border border-gray-100 p-10 rounded-[3rem] max-w-sm w-full shadow-2xl"
               >
                 <div className="w-16 h-16 bg-red-50 text-red-600 rounded-3xl flex items-center justify-center mb-6">
-                  <Shield size={24} />
+                  <IconShield size={24} />
                 </div>
                 <h3 className="text-2xl font-black text-gray-900 mb-2">End Dev Session?</h3>
                 <p className="text-gray-500 mb-8 font-medium leading-relaxed">
@@ -201,7 +201,7 @@ export default function DevDashboard() {
         <div className="bg-white rounded-[3rem] border border-gray-100 shadow-sm overflow-hidden">
           {loading ? (
             <div className="flex items-center justify-center py-20">
-              <Loader2 className="animate-spin text-gray-300" size={24} />
+              <IconLoader2 className="animate-spin text-gray-300" size={24} />
             </div>
           ) : users.length === 0 ? (
             <div className="text-center py-20">
@@ -234,7 +234,7 @@ export default function DevDashboard() {
                       onClick={() => removeUser(user.id)}
                       className="p-3 text-gray-300 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all outline-none"
                     >
-                      <Trash2 size={16} />
+                      <IconTrash size={16} />
                     </button>
                   </td>
                 </tr>
@@ -265,7 +265,7 @@ export default function DevDashboard() {
               <div className="flex items-center justify-between mb-8">
                 <h2 className="text-xl font-black text-gray-900 uppercase tracking-tight">New Manager</h2>
                 <button onClick={() => setShowAddModal(false)} className="text-gray-400 hover:text-gray-900 transition-colors">
-                  <X size={20} />
+                  <IconX size={20} />
                 </button>
               </div>
 
@@ -273,7 +273,7 @@ export default function DevDashboard() {
                 <div className="space-y-2">
                   <label className="text-[10px] font-black uppercase text-gray-400 tracking-widest ml-1">Email</label>
                   <div className="relative">
-                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" size={16} />
+                    <IconMail className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" size={16} />
                     <input 
                       type="email" 
                       placeholder="admin@speui.org"
@@ -287,7 +287,7 @@ export default function DevDashboard() {
                 <div className="space-y-2">
                   <label className="text-[10px] font-black uppercase text-gray-400 tracking-widest ml-1">Password</label>
                   <div className="relative">
-                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" size={16} />
+                    <IconLock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" size={16} />
                     <input 
                       type="password" 
                       placeholder="••••••••"
@@ -322,7 +322,7 @@ export default function DevDashboard() {
                   disabled={submitting}
                   className="w-full bg-gray-900 text-white rounded-2xl py-5 font-black text-xs uppercase tracking-[0.2em] shadow-xl hover:bg-gray-800 transition-all disabled:opacity-50 flex items-center justify-center gap-3 mt-4"
                 >
-                  {submitting ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
+                  {submitting ? <IconLoader2 size={16} className="animate-spin" /> : <IconCheck size={16} />}
                   {submitting ? "Creating..." : "Authorize Manager"}
                 </button>
 

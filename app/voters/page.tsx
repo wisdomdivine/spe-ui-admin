@@ -1,25 +1,23 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import {
-  Loader2,
-  Plus,
-  Trash2,
-  Users,
-  Search,
-  X,
-  Upload,
-  UserPlus,
-  FileSpreadsheet,
-  AlertCircle,
-  CheckCircle,
-  Pencil,
-  Check,
-  Filter,
-  Mail,
-  ArrowLeft,
-} from "lucide-react";
+  IconLoader2,
+  IconPlus,
+  IconTrash,
+  IconUsers,
+  IconSearch,
+  IconX,
+  IconUpload,
+  IconUserPlus,
+  IconFileSpreadsheet,
+  IconAlertCircle,
+  IconCircleCheck,
+  IconPencil,
+  IconCheck,
+  IconFilter,
+  IconMail,
+  IconArrowLeft,
+} from "@tabler/icons-react";
 import EmailCampaignEditor, { Recipient } from "@/components/EmailCampaignEditor";
 
 /* ── Types ── */
@@ -232,7 +230,7 @@ export default function VotersPage() {
             onClick={() => setShowEmailEditor(false)}
             className="flex items-center gap-2 text-gray-500 hover:text-gray-700 font-bold text-sm mb-6 transition-colors"
           >
-            <ArrowLeft size={16} /> Back to Voters
+            <IconArrowLeft size={16} /> Back to Voters
           </button>
           <EmailCampaignEditor
             title="Email Voters"
@@ -266,10 +264,10 @@ export default function VotersPage() {
               onClick={() => setShowEmailEditor(true)}
               className="flex items-center gap-2 bg-emerald-50 text-emerald-600 px-5 py-3 rounded-2xl font-bold text-sm hover:bg-emerald-100 transition-colors"
             >
-              <Mail size={16} /> Send Email
+              <IconMail size={16} /> Send Email
             </button>
             <label className="flex items-center gap-2 cursor-pointer bg-blue-50 text-blue-600 px-5 py-3 rounded-2xl font-bold text-sm hover:bg-blue-100 transition-colors">
-              <Upload size={16} />
+              <IconUpload size={16} />
               {uploading ? "Uploading..." : "Upload Excel"}
               <input
                 type="file"
@@ -287,7 +285,7 @@ export default function VotersPage() {
               onClick={() => { setShowAdd(!showAdd); setAddError(""); }}
               className="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-2xl font-bold text-sm hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200"
             >
-              <Plus size={18} /> Add Voter
+              <IconPlus size={18} /> Add Voter
             </button>
           </div>
         </header>
@@ -304,21 +302,21 @@ export default function VotersPage() {
               {uploadResult.error ? (
                 <div className="flex items-center justify-between gap-2 text-red-600 bg-red-50 p-4 rounded-2xl text-sm font-medium">
                   <div className="flex items-center gap-2">
-                    <AlertCircle size={16} /> {uploadResult.error}
+                    <IconAlertCircle size={16} /> {uploadResult.error}
                   </div>
                   <button onClick={() => setUploadResult(null)} className="text-red-400 hover:text-red-600">
-                    <X size={14} />
+                    <IconX size={14} />
                   </button>
                 </div>
               ) : (
                 <div className="flex items-center justify-between gap-2 text-green-700 bg-green-50 p-4 rounded-2xl text-sm font-medium">
                   <div className="flex items-center gap-2">
-                    <CheckCircle size={16} />
+                    <IconCircleCheck size={16} />
                     {uploadResult.imported} voter{uploadResult.imported !== 1 ? "s" : ""} imported
                     {(uploadResult.skipped ?? 0) > 0 && ` (${uploadResult.skipped} skipped - missing data)`}
                   </div>
                   <button onClick={() => setUploadResult(null)} className="text-green-400 hover:text-green-600">
-                    <X size={14} />
+                    <IconX size={14} />
                   </button>
                 </div>
               )}
@@ -337,7 +335,7 @@ export default function VotersPage() {
             >
               <div className="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm">
                 <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest mb-4 flex items-center gap-2">
-                  <UserPlus size={14} className="text-blue-500" /> Add New Voter
+                  <IconUserPlus size={14} className="text-blue-500" /> Add New Voter
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                   <div>
@@ -394,7 +392,7 @@ export default function VotersPage() {
 
                 {addError && (
                   <div className="flex items-center gap-2 text-red-600 bg-red-50 p-3 rounded-xl text-sm font-medium mt-4">
-                    <AlertCircle size={14} /> {addError}
+                    <IconAlertCircle size={14} /> {addError}
                   </div>
                 )}
 
@@ -410,7 +408,7 @@ export default function VotersPage() {
                     disabled={!newVoter.name.trim() || !newVoter.matric_number.trim() || !newVoter.email.trim() || addingVoter}
                     className="flex items-center gap-2 bg-blue-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-blue-700 disabled:opacity-50 transition-all"
                   >
-                    {addingVoter ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
+                    {addingVoter ? <IconLoader2 size={16} className="animate-spin" /> : <IconPlus size={16} />}
                     Add Voter
                   </button>
                 </div>
@@ -425,7 +423,7 @@ export default function VotersPage() {
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-4">
               {/* Search */}
               <div className="relative flex-1 w-full">
-                <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" />
+                <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" />
                 <input
                   type="text"
                   value={search}
@@ -435,7 +433,7 @@ export default function VotersPage() {
                 />
                 {search && (
                   <button onClick={() => setSearch("")} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500">
-                    <X size={14} />
+                    <IconX size={14} />
                   </button>
                 )}
               </div>
@@ -447,7 +445,7 @@ export default function VotersPage() {
                   showFilters || levelFilter ? "bg-blue-50 text-blue-600" : "text-gray-400 hover:bg-gray-50 hover:text-gray-600"
                 }`}
               >
-                <Filter size={14} /> Filter
+                <IconFilter size={14} /> Filter
                 {levelFilter && <span className="text-[10px] bg-blue-500 text-white px-2 py-0.5 rounded-full">1</span>}
               </button>
 
@@ -458,7 +456,7 @@ export default function VotersPage() {
                   disabled={bulkDeleting}
                   className="flex items-center gap-2 bg-red-50 text-red-600 px-5 py-3 rounded-xl font-bold text-sm hover:bg-red-100 transition-colors"
                 >
-                  {bulkDeleting ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
+                  {bulkDeleting ? <IconLoader2 size={14} className="animate-spin" /> : <IconTrash size={14} />}
                   Delete {selectedIds.size} selected
                 </button>
               )}
@@ -496,7 +494,7 @@ export default function VotersPage() {
             </AnimatePresence>
 
             <p className="text-[11px] text-gray-400 mb-4 flex items-center gap-1.5">
-              <FileSpreadsheet size={12} />
+              <IconFileSpreadsheet size={12} />
               Excel columns: name, matric (or matric_number), email, level, department
             </p>
           </div>
@@ -504,11 +502,11 @@ export default function VotersPage() {
           {/* Voters table */}
           {loading ? (
             <div className="flex justify-center py-20">
-              <Loader2 className="animate-spin text-blue-600" size={32} />
+              <IconLoader2 className="animate-spin text-blue-600" size={32} />
             </div>
           ) : voters.length === 0 ? (
             <div className="text-center py-24 px-6">
-              <Users size={48} className="mx-auto text-gray-200 mb-4" />
+              <IconUsers size={48} className="mx-auto text-gray-200 mb-4" />
               <p className="text-gray-400 font-bold">
                 {search || levelFilter ? "No voters match your search" : "No voters yet"}
               </p>
@@ -532,7 +530,7 @@ export default function VotersPage() {
                             : "border-gray-300 hover:border-blue-400"
                         }`}
                       >
-                        {selectedIds.size === voters.length && voters.length > 0 && <Check size={12} className="text-white" />}
+                        {selectedIds.size === voters.length && voters.length > 0 && <IconCheck size={12} className="text-white" />}
                       </button>
                     </th>
                     <th className="text-left px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Name</th>
@@ -554,7 +552,7 @@ export default function VotersPage() {
                             selectedIds.has(voter.id) ? "bg-blue-600 border-blue-600" : "border-gray-300 hover:border-blue-400"
                           }`}
                         >
-                          {selectedIds.has(voter.id) && <Check size={12} className="text-white" />}
+                          {selectedIds.has(voter.id) && <IconCheck size={12} className="text-white" />}
                         </button>
                       </td>
 
@@ -610,13 +608,13 @@ export default function VotersPage() {
                                 disabled={editSaving}
                                 className="p-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all"
                               >
-                                {editSaving ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
+                                {editSaving ? <IconLoader2 size={14} className="animate-spin" /> : <IconCheck size={14} />}
                               </button>
                               <button
                                 onClick={() => { setEditingId(null); setEditError(""); }}
                                 className="p-2 rounded-lg text-gray-400 hover:bg-gray-100 transition-all"
                               >
-                                <X size={14} />
+                                <IconX size={14} />
                               </button>
                             </div>
                           </td>
@@ -635,14 +633,14 @@ export default function VotersPage() {
                                 className="p-2 rounded-lg text-gray-500 hover:text-blue-700 hover:bg-blue-50 transition-all"
                                 title="Edit"
                               >
-                                <Pencil size={14} />
+                                <IconPencil size={14} />
                               </button>
                               <button
                                 onClick={() => handleDeleteSingle(voter.id)}
                                 className="p-2 rounded-lg text-gray-500 hover:text-red-700 hover:bg-red-50 transition-all"
                                 title="Delete"
                               >
-                                <Trash2 size={14} />
+                                <IconTrash size={14} />
                               </button>
                             </div>
                           </td>

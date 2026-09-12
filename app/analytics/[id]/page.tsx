@@ -3,18 +3,18 @@
 import { useState, useEffect, useMemo } from "react";
 import { motion } from "framer-motion";
 import {
-  ArrowLeft,
-  BarChart3,
-  Eye,
-  Monitor,
-  Smartphone,
-  Tablet,
-  Globe,
-  Calendar,
-  Loader2,
-  ThumbsUp,
-  Users,
-} from "lucide-react";
+  IconArrowLeft,
+  IconChartBar,
+  IconEye,
+  IconDeviceDesktop,
+  IconDeviceMobile,
+  IconDeviceTablet,
+  IconWorld,
+  IconCalendar,
+  IconLoader2,
+  IconThumbUp,
+  IconUsers,
+} from "@tabler/icons-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
@@ -45,42 +45,47 @@ const PERIODS = [
 ];
 
 const DeviceIcon = ({ device }: { device: string }) => {
-  if (device === "mobile") return <Smartphone size={16} />;
-  if (device === "tablet") return <Tablet size={16} />;
-  return <Monitor size={16} />;
+  if (device === "mobile") return <IconDeviceMobile size={16} />;
+  if (device === "tablet") return <IconDeviceTablet size={16} />;
+  return <IconDeviceDesktop size={16} />;
 };
 
 export default function BlogAnalyticsPage() {
   const params = useParams();
   const blogId = params?.id as string;
 
-  const [blog, setBlog] = useState<BlogInfo | null>(null);
   const [data, setData] = useState<AnalyticsData | null>(null);
+  const [blog, setBlog] = useState<BlogInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [period, setPeriod] = useState("30d");
 
   useEffect(() => {
     if (!blogId) return;
-    fetchBlog();
-  }, [blogId]);
-
-  useEffect(() => {
-    if (!blogId) return;
+    fetchBlogInfo();
     fetchAnalytics();
   }, [blogId, period]);
 
-  const fetchBlog = async () => {
+  const fetchBlogInfo = async () => {
     try {
-      const res = await fetch(`/api/blogs/${blogId}`);
-      if (res.ok) setBlog(await res.json());
-    } catch {}
+      const res = await fetch("/api/blogs");
+      if (res.ok) {
+        const blogs = await res.json();
+        const found = blogs.find((b: BlogInfo) => b.id === blogId);
+        if (found) setBlog(found);
+      }
+    } catch {
+      console.error("Failed to fetch blog info");
+    }
   };
 
   const fetchAnalytics = async () => {
     setLoading(true);
     try {
       const res = await fetch(`/api/analytics?period=${period}&blog_id=${blogId}`);
-      if (res.ok) setData(await res.json());
+      if (res.ok) {
+        const d = await res.json();
+        setData(d);
+      }
     } catch {
       console.error("Failed to fetch analytics");
     } finally {
@@ -98,40 +103,57 @@ export default function BlogAnalyticsPage() {
     return data.devices.reduce((sum, d) => sum + d.count, 0) || 1;
   }, [data?.devices]);
 
+  if (loading && !data) {
+    return (
+      <div className="p-4 sm:p-6 lg:p-12 flex items-center justify-center min-h-[60vh]">
+        <IconLoader2 className="animate-spin text-blue-600" size={32} />
+      </div>
+    );
+  }
+
   return (
     <div className="p-4 sm:p-6 lg:p-12">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="max-w-6xl mx-auto"
+        className="max-w-7xl mx-auto"
       >
         {/* Header */}
         <header className="mb-12">
           <Link
             href="/analytics"
-            className="inline-flex items-center gap-2 text-sm font-bold text-gray-400 hover:text-blue-600 transition-colors mb-6"
+            className="inline-flex items-center gap-2 text-xs font-bold text-gray-400 hover:text-blue-600 transition-colors mb-6 uppercase tracking-widest"
           >
-            <ArrowLeft size={16} />
-            Back to Analytics
+            <IconArrowLeft size={16} />
+            Back to All Analytics
           </Link>
 
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="space-y-2">
               <div className="flex items-center gap-3">
-                <BarChart3 size={24} className="text-blue-600" />
-                <h2 className="text-3xl font-black text-gray-900 tracking-tight">
-                  {blog?.title || "Blog Analytics"}
-                </h2>
-              </div>
-              {blog && (
-                <div className="flex items-center gap-4 text-xs font-black text-gray-400 uppercase tracking-widest">
-                  <span className={`px-3 py-1 rounded-lg border ${blog.status === "Published" ? "text-green-600 border-green-100 bg-green-50" : "text-orange-600 border-orange-100 bg-orange-50"}`}>
-                    {blog.status}
-                  </span>
-                  <span>{blog.category}</span>
-                  <span>/{blog.slug}</span>
+                <div className="p-3 bg-blue-50 text-blue-600 rounded-2xl">
+                  <IconChartBar size={28} />
                 </div>
-              )}
+                <div>
+                  <div className="flex items-center gap-3">
+                    <h2 className="text-3xl font-black text-gray-900 tracking-tight">
+                      {blog?.title || "Blog Analytics"}
+                    </h2>
+                    {blog && (
+                      <span
+                        className={`px-3 py-1 rounded-lg border text-xs font-bold ${
+                          blog.status === "Published"
+                            ? "text-green-600 border-green-200 bg-green-50"
+                            : "text-orange-600 border-orange-200 bg-orange-50"
+                        }`}
+                      >
+                        {blog.status}
+                      </span>
+                    )}
+                  </div>
+                  {blog && <p className="text-gray-400 text-xs font-bold mt-1">/{blog.slug}</p>}
+                </div>
+              </div>
             </div>
 
             {/* Period Selector */}
@@ -155,7 +177,7 @@ export default function BlogAnalyticsPage() {
 
         {loading ? (
           <div className="flex items-center justify-center py-32">
-            <Loader2 className="animate-spin text-gray-300" size={32} />
+            <IconLoader2 className="animate-spin text-gray-300" size={32} />
           </div>
         ) : !data ? (
           <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-gray-200">
@@ -167,7 +189,7 @@ export default function BlogAnalyticsPage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
               <div className="bg-white p-8 rounded-[2.5rem] border border-gray-200 flex items-center gap-6">
                 <div className="p-4 bg-blue-50 rounded-2xl text-blue-600">
-                  <Eye size={28} />
+                  <IconEye size={28} />
                 </div>
                 <div>
                   <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1">
@@ -181,7 +203,7 @@ export default function BlogAnalyticsPage() {
               </div>
               <div className="bg-white p-8 rounded-[2.5rem] border border-gray-200 flex items-center gap-6">
                 <div className="p-4 bg-purple-50 rounded-2xl text-purple-600">
-                  <Users size={28} />
+                  <IconUsers size={28} />
                 </div>
                 <div>
                   <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1">
@@ -194,7 +216,7 @@ export default function BlogAnalyticsPage() {
               </div>
               <div className="bg-white p-8 rounded-[2.5rem] border border-gray-200 flex items-center gap-6">
                 <div className="p-4 bg-pink-50 rounded-2xl text-pink-500">
-                  <ThumbsUp size={28} />
+                  <IconThumbUp size={28} />
                 </div>
                 <div>
                   <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1">
@@ -209,7 +231,7 @@ export default function BlogAnalyticsPage() {
             <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-200 mb-10">
               <div className="flex items-center justify-between mb-8">
                 <h3 className="text-lg font-black text-gray-900 flex items-center gap-3">
-                  <Calendar size={18} className="text-blue-500" />
+                  <IconCalendar size={18} className="text-blue-500" />
                   Daily Views
                 </h3>
               </div>
@@ -230,7 +252,10 @@ export default function BlogAnalyticsPage() {
                       day: "numeric",
                     });
                     return (
-                      <div key={d.date} className="flex-1 h-full flex flex-col items-center justify-end gap-1.5 group relative">
+                      <div
+                        key={d.date}
+                        className="flex-1 h-full flex flex-col items-center justify-end gap-1.5 group relative"
+                      >
                         {/* Tooltip */}
                         <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-[10px] font-bold py-1.5 px-3 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-20 border border-gray-800">
                           {d.views} view{d.views !== 1 ? "s" : ""} &bull; {dateLabel}
@@ -266,7 +291,7 @@ export default function BlogAnalyticsPage() {
               {/* Devices */}
               <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-200">
                 <h3 className="text-lg font-black text-gray-900 mb-8 flex items-center gap-3">
-                  <Monitor size={18} className="text-purple-500" />
+                  <IconDeviceDesktop size={18} className="text-purple-500" />
                   Devices
                 </h3>
                 {data.devices.length === 0 ? (
@@ -306,7 +331,7 @@ export default function BlogAnalyticsPage() {
               {/* Referrers */}
               <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-200">
                 <h3 className="text-lg font-black text-gray-900 mb-8 flex items-center gap-3">
-                  <Globe size={18} className="text-orange-500" />
+                  <IconWorld size={18} className="text-orange-500" />
                   Top Referrers
                 </h3>
                 {data.referrers.length === 0 ? (

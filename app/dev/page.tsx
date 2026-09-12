@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Lock, Terminal } from "lucide-react";
+import { IconLock, IconTerminal2 } from "@tabler/icons-react";
 
 export default function DevLoginPage() {
   const [password, setPassword] = useState("");
@@ -45,13 +45,13 @@ export default function DevLoginPage() {
         className="w-full max-w-sm"
       >
         <div className="text-center mb-8">
-          <Terminal className="text-blue-500 mx-auto mb-4" size={32} />
+          <IconTerminal2 className="text-blue-500 mx-auto mb-4" size={32} />
           <h1 className="text-xl font-black text-white uppercase tracking-[0.3em]">Dev Access</h1>
         </div>
 
         <form onSubmit={handleLogin} className="space-y-4">
           <div className="relative">
-            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-600" size={16} />
+            <IconLock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-600" size={16} />
             <input 
               type="password" 
               required

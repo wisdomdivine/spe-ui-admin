@@ -3,21 +3,20 @@
 import { useState, useEffect, useMemo, Suspense } from "react";
 import { motion } from "framer-motion";
 import {
-  Users,
-  Search,
-  Calendar,
-  Clock,
-  Mail,
-  Phone,
-  ArrowLeft,
-  Loader2,
-  CheckCircle2,
-  XCircle,
-  Clock3,
-  Download,
-  Building2,
-  RotateCw,
-} from "lucide-react";
+  IconUsers,
+  IconSearch,
+  IconCalendar,
+  IconClock,
+  IconMail,
+  IconPhone,
+  IconArrowLeft,
+  IconLoader2,
+  IconCircleCheck,
+  IconCircleX,
+  IconDownload,
+  IconBuilding,
+  IconRotateClockwise,
+} from "@tabler/icons-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
@@ -88,12 +87,13 @@ function RegistrationsContent() {
 
     try {
       const res = await fetch("/api/events/registrations", {
-        method: "PUT",
+        method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(updatedFields),
       });
 
       if (!res.ok) {
+        // Revert on failure
         fetchRegistrations();
       }
     } catch {
@@ -101,101 +101,119 @@ function RegistrationsContent() {
     }
   };
 
+  // Distinct list of event names from registrations
   const eventOptions = useMemo(() => {
-    const eventsSet = new Set(registrations.map((r) => r.event_name));
-    return ["All", ...Array.from(eventsSet)];
+    const names = new Set<string>();
+    registrations.forEach((r) => {
+      if (r.event_name) names.add(r.event_name);
+    });
+    return ["All", ...Array.from(names)];
   }, [registrations]);
 
+  // Filtered registrations
   const filteredRegistrations = useMemo(() => {
     return registrations.filter((reg) => {
       const matchesEvent =
         selectedEvent === "All" ||
         reg.event_name.toLowerCase() === selectedEvent.toLowerCase();
 
-      const query = searchQuery.toLowerCase();
+      const query = searchQuery.toLowerCase().trim();
       const matchesSearch =
+        !query ||
         reg.name.toLowerCase().includes(query) ||
         reg.email.toLowerCase().includes(query) ||
         reg.department.toLowerCase().includes(query) ||
-        (reg.whatsapp_number || "").toLowerCase().includes(query) ||
-        reg.event_name.toLowerCase().includes(query) ||
-        (reg.access_code || "").toLowerCase().includes(query) ||
-        reg.id.toLowerCase().includes(query);
+        (reg.access_code && reg.access_code.toLowerCase().includes(query)) ||
+        reg.id.toLowerCase().includes(query) ||
+        (reg.whatsapp_number && reg.whatsapp_number.includes(query));
 
       return matchesEvent && matchesSearch;
     });
   }, [registrations, selectedEvent, searchQuery]);
 
+  // Stats calculation
   const stats = useMemo(() => {
-    const total = filteredRegistrations.length;
-    const members = filteredRegistrations.filter((r) => r.is_spe_member);
-    const activeMembers = members.filter((r) => r.is_membership_active).length;
-    const waitlist = filteredRegistrations.filter((r) => !r.is_spe_member).length;
-    return { total, activeMembers, waitlist };
-  }, [filteredRegistrations]);
+    const targetList =
+      selectedEvent === "All"
+        ? registrations
+        : registrations.filter(
+            (r) => r.event_name.toLowerCase() === selectedEvent.toLowerCase()
+          );
 
-  const formatDate = (dateString: string) => {
-    const d = new Date(dateString);
     return {
-      date: d.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      }),
-      time: d.toLocaleTimeString("en-US", {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
+      total: targetList.length,
+      speMembers: targetList.filter((r) => r.is_spe_member).length,
+      activeMembers: targetList.filter(
+        (r) => r.is_spe_member && r.is_membership_active
+      ).length,
+      waitlist: targetList.filter((r) => !r.is_spe_member).length,
     };
+  }, [registrations, selectedEvent]);
+
+  const formatDate = (isoString: string) => {
+    try {
+      const d = new Date(isoString);
+      return {
+        date: d.toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        }),
+        time: d.toLocaleTimeString("en-US", {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      };
+    } catch {
+      return { date: isoString, time: "" };
+    }
   };
 
+  // Export to CSV
   const exportToCSV = () => {
     if (filteredRegistrations.length === 0) return;
 
     const headers = [
+      "ID",
+      "Event Name",
       "Name",
       "Email",
       "Department",
-      "Event",
-      "Access Code",
-      "Selected Days",
       "SPE Member",
       "Membership Active",
-      "WhatsApp Number",
+      "Access Code",
+      "Selected Days",
       "Day 1 Claimed",
       "Day 2 Claimed",
       "Day 3 Claimed",
       "Day 4 Claimed",
       "Day 5 Claimed",
-      "Registered Date",
-      "Registered Time",
+      "WhatsApp",
+      "Registration Date",
     ];
 
-    const rows = filteredRegistrations.map((r) => {
-      const { date, time } = formatDate(r.created_at);
-      return [
-        `"${r.name.replace(/"/g, '""')}"`,
-        `"${r.email.replace(/"/g, '""')}"`,
-        `"${r.department.replace(/"/g, '""')}"`,
-        `"${r.event_name.replace(/"/g, '""')}"`,
-        `"${(r.access_code || "").replace(/"/g, '""')}"`,
-        `"${(r.selected_days || "").replace(/"/g, '""')}"`,
-        r.is_spe_member ? "Yes" : "No",
-        r.is_spe_member
-          ? r.is_membership_active
-            ? "Yes"
-            : "No"
-          : "N/A",
-        `"${(r.whatsapp_number || "").replace(/"/g, '""')}"`,
-        r.day1_claimed ? "Yes" : "No",
-        r.day2_claimed ? "Yes" : "No",
-        r.day3_claimed ? "Yes" : "No",
-        r.day4_claimed ? "Yes" : "No",
-        r.day5_claimed ? "Yes" : "No",
-        `"${date}"`,
-        `"${time}"`,
-      ];
-    });
+    const rows = filteredRegistrations.map((r) => [
+      r.id,
+      `"${r.event_name.replace(/"/g, '""')}"`,
+      `"${r.name.replace(/"/g, '""')}"`,
+      r.email,
+      `"${r.department.replace(/"/g, '""')}"`,
+      r.is_spe_member ? "Yes" : "No",
+      r.is_membership_active === true
+        ? "Active"
+        : r.is_membership_active === false
+        ? "Inactive"
+        : "N/A",
+      r.access_code || "N/A",
+      `"${(r.selected_days || "").replace(/"/g, '""')}"`,
+      r.day1_claimed ? "Yes" : "No",
+      r.day2_claimed ? "Yes" : "No",
+      r.day3_claimed ? "Yes" : "No",
+      r.day4_claimed ? "Yes" : "No",
+      r.day5_claimed ? "Yes" : "No",
+      r.whatsapp_number ? `'${r.whatsapp_number}` : "N/A",
+      r.created_at,
+    ]);
 
     const csvContent =
       "data:text/csv;charset=utf-8," +
@@ -204,9 +222,12 @@ function RegistrationsContent() {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
+    const cleanEventName = selectedEvent.replace(/[^a-zA-Z0-9]/g, "_");
     link.setAttribute(
       "download",
-      `event_registrations_${new Date().toISOString().slice(0, 10)}.csv`
+      `event_registrations_${cleanEventName}_${
+        new Date().toISOString().split("T")[0]
+      }.csv`
     );
     document.body.appendChild(link);
     link.click();
@@ -216,7 +237,7 @@ function RegistrationsContent() {
   if (loading) {
     return (
       <div className="p-4 sm:p-6 lg:p-12 flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="animate-spin text-blue-600" size={32} />
+        <IconLoader2 className="animate-spin text-blue-600" size={32} />
       </div>
     );
   }
@@ -234,7 +255,7 @@ function RegistrationsContent() {
             href="/events"
             className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-gray-400 hover:text-blue-600 transition-colors mb-6"
           >
-            <ArrowLeft size={16} />
+            <IconArrowLeft size={16} />
             Back to Events
           </Link>
 
@@ -254,7 +275,7 @@ function RegistrationsContent() {
                 disabled={isRefreshing}
                 className="group bg-gray-100 hover:bg-gray-200 active:scale-[0.98] text-gray-800 px-8 py-4 rounded-[2rem] font-black text-xs uppercase tracking-widest transition-all flex items-center gap-3 disabled:opacity-75"
               >
-                <RotateCw
+                <IconRotateClockwise
                   size={16}
                   className={`transition-transform duration-500 ${
                     isRefreshing ? "animate-spin" : "group-hover:rotate-180"
@@ -267,7 +288,7 @@ function RegistrationsContent() {
                 disabled={filteredRegistrations.length === 0}
                 className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white px-8 py-4 rounded-[2rem] font-black text-xs uppercase tracking-widest transition-all flex items-center gap-3"
               >
-                <Download size={16} />
+                <IconDownload size={16} />
                 Export CSV
               </button>
             </div>
@@ -278,7 +299,7 @@ function RegistrationsContent() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
           <div className="bg-white p-6 rounded-[2rem] border border-gray-100 flex items-center gap-5">
             <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-black">
-              <Users size={24} />
+              <IconUsers size={24} />
             </div>
             <div>
               <p className="text-[10px] font-black uppercase text-gray-400 tracking-widest">
@@ -292,7 +313,7 @@ function RegistrationsContent() {
 
           <div className="bg-white p-6 rounded-[2rem] border border-gray-100 flex items-center gap-5">
             <div className="w-14 h-14 rounded-2xl bg-green-50 text-green-600 flex items-center justify-center font-black">
-              <CheckCircle2 size={24} />
+              <IconCircleCheck size={24} />
             </div>
             <div>
               <p className="text-[10px] font-black uppercase text-gray-400 tracking-widest">
@@ -306,7 +327,7 @@ function RegistrationsContent() {
 
           <div className="bg-white p-6 rounded-[2rem] border border-gray-100 flex items-center gap-5">
             <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center font-black">
-              <Clock3 size={24} />
+              <IconClock size={24} />
             </div>
             <div>
               <p className="text-[10px] font-black uppercase text-gray-400 tracking-widest">
@@ -322,7 +343,7 @@ function RegistrationsContent() {
         {/* Filter Controls & Search */}
         <div className="bg-white p-6 rounded-[2.5rem] border border-gray-100 mb-10 flex flex-col md:flex-row gap-6 items-center">
           <div className="flex-1 relative w-full">
-            <Search
+            <IconSearch
               className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-300"
               size={18}
             />
@@ -360,7 +381,7 @@ function RegistrationsContent() {
         {filteredRegistrations.length === 0 ? (
           <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-gray-100">
             <div className="w-20 h-20 bg-gray-50 rounded-3xl flex items-center justify-center text-gray-300 mx-auto mb-6">
-              <Users size={40} />
+              <IconUsers size={40} />
             </div>
             <h3 className="text-xl font-black text-gray-950">
               No registrations found
@@ -402,7 +423,7 @@ function RegistrationsContent() {
                             </div>
                             <div className="flex items-center gap-2 text-xs font-bold text-gray-400">
                               <span className="flex items-center gap-1.5">
-                                <Mail size={13} className="text-blue-500" />
+                                <IconMail size={13} className="text-blue-500" />
                                 {reg.email}
                               </span>
                             </div>
@@ -491,7 +512,7 @@ function RegistrationsContent() {
                         <td className="px-8 py-6">
                           <div className="flex flex-col gap-1">
                             <div className="flex items-center gap-2 text-xs font-bold text-gray-700">
-                              <Building2 size={14} className="text-gray-300" />
+                              <IconBuilding size={14} className="text-gray-300" />
                               {reg.department}
                             </div>
                             {reg.selected_days && (
@@ -507,18 +528,18 @@ function RegistrationsContent() {
                           {reg.is_spe_member ? (
                             reg.is_membership_active ? (
                               <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest px-3.5 py-1.5 rounded-full border text-green-700 border-green-200 bg-green-50">
-                                <CheckCircle2 size={13} />
+                                <IconCircleCheck size={13} />
                                 Active
                               </span>
                             ) : (
                               <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest px-3.5 py-1.5 rounded-full border text-amber-700 border-amber-200 bg-amber-50">
-                                <XCircle size={13} />
+                                <IconCircleX size={13} />
                                 Inactive
                               </span>
                             )
                           ) : (
                             <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest px-3.5 py-1.5 rounded-full border text-blue-700 border-blue-200 bg-blue-50">
-                              <Clock3 size={13} />
+                              <IconClock size={13} />
                               Waitlist Guest
                             </span>
                           )}
@@ -528,7 +549,7 @@ function RegistrationsContent() {
                         <td className="px-8 py-6">
                           {reg.whatsapp_number ? (
                             <div className="flex items-center gap-2 text-xs font-bold text-green-700 bg-green-50/60 px-3 py-1.5 rounded-xl border border-green-100 w-fit">
-                              <Phone size={13} />
+                              <IconPhone size={13} />
                               {reg.whatsapp_number}
                             </div>
                           ) : (
@@ -542,11 +563,11 @@ function RegistrationsContent() {
                         <td className="px-8 py-6">
                           <div className="space-y-1">
                             <div className="flex items-center gap-2 text-xs font-bold text-gray-700">
-                              <Calendar size={13} className="text-blue-500" />
+                              <IconCalendar size={13} className="text-blue-500" />
                               {date}
                             </div>
                             <div className="flex items-center gap-2 text-[10px] font-bold text-gray-400">
-                              <Clock size={12} className="text-gray-300" />
+                              <IconClock size={12} className="text-gray-300" />
                               {time}
                             </div>
                           </div>
@@ -569,7 +590,7 @@ export default function EventRegistrationsPage() {
     <Suspense
       fallback={
         <div className="p-4 sm:p-6 lg:p-12 flex items-center justify-center min-h-[60vh]">
-          <Loader2 className="animate-spin text-blue-600" size={32} />
+          <IconLoader2 className="animate-spin text-blue-600" size={32} />
         </div>
       }
     >

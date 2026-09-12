@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { LogIn, ShieldCheck, Mail, Lock } from "lucide-react";
+import { IconLogin, IconShieldCheck, IconMail, IconLock } from "@tabler/icons-react";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -53,7 +53,7 @@ export default function LoginPage() {
           <div className="space-y-2">
             <label className="text-[10px] font-black uppercase text-gray-400 tracking-widest ml-1">Email</label>
             <div className="relative">
-              <Mail className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-300" size={18} />
+              <IconMail className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-300" size={18} />
               <input 
                 type="email" 
                 required
@@ -68,7 +68,7 @@ export default function LoginPage() {
           <div className="space-y-2">
             <label className="text-[10px] font-black uppercase text-gray-400 tracking-widest ml-1">Password</label>
             <div className="relative">
-              <Lock className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-300" size={18} />
+              <IconLock className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-300" size={18} />
               <input 
                 type="password" 
                 required
@@ -90,7 +90,7 @@ export default function LoginPage() {
             className="w-full bg-gray-950 text-white rounded-2xl py-5 font-black text-xs uppercase tracking-[0.2em] shadow-lg hover:bg-gray-800 transition-all disabled:opacity-50 flex items-center justify-center gap-3 mt-4"
           >
             {isLoading ? "Signing in..." : "Sign in"}
-            {!isLoading && <LogIn size={16} />}
+            {!isLoading && <IconLogin size={16} />}
           </button>
         </form>
 

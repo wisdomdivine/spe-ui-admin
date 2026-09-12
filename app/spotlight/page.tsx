@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, User, Star, Trash2, Edit2, Share2, Search, Filter, X, Check, Loader2 } from "lucide-react";
+import { IconPlus, IconUser, IconStar, IconTrash, IconEdit, IconShare, IconSearch, IconFilter, IconX, IconCheck, IconLoader2 } from "@tabler/icons-react";
 import MemberPickerModal from "@/components/cms/MemberPickerModal";
 import MediaPickerModal from "@/components/cms/MediaPickerModal";
 
@@ -103,7 +103,7 @@ export default function SpotlightPage() {
 
   if (loading) return (
     <div className="p-4 sm:p-6 lg:p-12 flex items-center justify-center min-h-[60vh]">
-      <Loader2 className="animate-spin text-blue-600" size={32} />
+      <IconLoader2 className="animate-spin text-blue-600" size={32} />
     </div>
   );
 
@@ -124,7 +124,7 @@ export default function SpotlightPage() {
             onClick={() => setShowCreateModal(true)}
             className="flex items-center gap-3 bg-blue-600 text-white px-8 py-4 rounded-2xl font-black text-sm uppercase tracking-widest shadow-xl shadow-blue-200 hover:scale-105 active:scale-95 transition-all outline-none"
           >
-            <Plus size={18} />
+            <IconPlus size={18} />
             New Spotlight
           </button>
         </header>
@@ -132,7 +132,7 @@ export default function SpotlightPage() {
         {/* Search & Filter */}
         <div className="flex flex-col md:flex-row gap-4 mb-10">
           <div className="flex-1 bg-white border border-gray-100 rounded-2xl px-6 py-4 flex items-center gap-4 text-gray-400 focus-within:border-blue-200 transition-colors">
-            <Search size={18} />
+            <IconSearch size={18} />
             <input 
               type="text" 
               placeholder="Search members..." 
@@ -146,7 +146,7 @@ export default function SpotlightPage() {
         {spotlights.length === 0 ? (
           <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-gray-100">
             <div className="w-20 h-20 bg-gray-50 rounded-3xl flex items-center justify-center text-gray-300 mx-auto mb-6">
-              <Star size={40} />
+              <IconStar size={40} />
             </div>
             <h3 className="text-xl font-black text-gray-950">No spotlights yet</h3>
             <p className="text-gray-400 font-medium mt-1">Showcase an exceptional member to get started.</p>
@@ -184,7 +184,7 @@ export default function SpotlightPage() {
 
                  {/* Star badge */}
                  <div className="absolute top-6 right-6 z-10 rounded-2xl bg-white/85 p-3 backdrop-blur-md text-yellow-500 shadow-md">
-                   <Star size={20} fill="currentColor" />
+                   <IconStar size={20} fill="currentColor" />
                  </div>
               </div>
 
@@ -206,13 +206,13 @@ export default function SpotlightPage() {
                 {/* Action Bar */}
                 <div className="flex items-center gap-2 mt-6 pt-5 border-t border-gray-100 w-full justify-center">
                   <button className="p-3 text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-all rounded-2xl outline-none">
-                    <Edit2 size={16} />
+                    <IconEdit size={16} />
                   </button>
                   <button className="p-3 text-gray-400 hover:text-green-600 hover:bg-green-50 transition-all rounded-2xl outline-none">
-                     <Share2 size={16} />
+                     <IconShare size={16} />
                   </button>
                   <button onClick={() => handleDelete(spotlight.id)} className="p-3 text-gray-400 hover:text-red-600 hover:bg-red-50 transition-all rounded-2xl outline-none">
-                     <Trash2 size={16} />
+                     <IconTrash size={16} />
                   </button>
                 </div>
               </div>
@@ -242,7 +242,7 @@ export default function SpotlightPage() {
               <div className="p-8 border-b border-gray-50 flex items-center justify-between">
                 <h2 className="text-xl font-black text-gray-900">New Spotlight</h2>
                 <button onClick={() => setShowCreateModal(false)} className="p-2 hover:bg-gray-50 rounded-xl transition-colors text-gray-400 outline-none">
-                  <X size={20} />
+                  <IconX size={20} />
                 </button>
               </div>
 
@@ -285,7 +285,7 @@ export default function SpotlightPage() {
                         </div>
                       ) : (
                         <div className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center text-gray-400 shrink-0">
-                          <User size={20} />
+                          <IconUser size={20} />
                         </div>
                       )}
                       <div className="text-left">
@@ -377,7 +377,7 @@ export default function SpotlightPage() {
                   className="w-full bg-gray-900 text-white rounded-2xl py-4 font-black text-xs uppercase tracking-widest hover:bg-gray-800 transition-all shadow-xl outline-none flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   {submitting ? 'Creating...' : 'Confirm Spotlight'}
-                  {!submitting && <Check size={16} />}
+                  {!submitting && <IconCheck size={16} />}
                 </button>
               </div>
             </motion.div>

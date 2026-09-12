@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Menu } from "lucide-react";
+import { IconMenu2 } from "@tabler/icons-react";
 import Sidebar from "./Sidebar";
 
 const COLLAPSED_KEY = "sidebar_collapsed";
@@ -44,12 +44,12 @@ export default function SidebarWrapper({ children }: { children: React.ReactNode
       />
 
       {/* Mobile header bar */}
-      <div className="fixed top-0 left-0 right-0 z-30 flex items-center justify-between bg-white/80 backdrop-blur-xl border-b border-gray-100 px-4 py-3 lg:hidden">
+      <div className="fixed top-0 left-0 right-0 z-30 flex items-center justify-between bg-white/80 backdrop-blur-xl px-4 py-3 lg:hidden">
         <button
           onClick={() => setMobileOpen(true)}
           className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-colors"
         >
-          <Menu size={22} />
+          <IconMenu2 size={22} />
         </button>
         <div className="text-center">
           <h1 className="text-sm font-black text-gray-900 tracking-tight leading-none">SPEUI</h1>

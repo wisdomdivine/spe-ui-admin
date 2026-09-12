@@ -3,25 +3,24 @@
 import { motion } from "framer-motion";
 import { useState, useEffect, useMemo } from "react";
 import {
-  Loader2,
-  Users,
-  FileText,
-  CalendarDays,
-  Inbox,
-  Eye,
-  ThumbsUp,
-  Image as ImageIcon,
-  Handshake,
-  TrendingUp,
-  Calendar,
-  ArrowUpRight,
-  BarChart3,
-  Newspaper,
-  Megaphone,
-  FolderOpen,
-  Award,
-  RefreshCw,
-} from "lucide-react";
+  IconLoader2,
+  IconUsers,
+  IconFileText,
+  IconCalendar,
+  IconInbox,
+  IconEye,
+  IconThumbUp,
+  IconPhoto,
+  IconHeartHandshake,
+  IconTrendingUp,
+  IconArrowUpRight,
+  IconChartBar,
+  IconNews,
+  IconSpeakerphone,
+  IconFolder,
+  IconAward,
+  IconRefresh,
+} from "@tabler/icons-react";
 import Link from "next/link";
 
 interface DashboardData {
@@ -41,14 +40,14 @@ interface DashboardData {
 }
 
 const STAT_CARDS = [
-  { key: "totalViews", label: "Total Views", icon: Eye, color: "blue", href: "/analytics" },
-  { key: "totalLikes", label: "Total Likes", icon: ThumbsUp, color: "pink", href: "/analytics" },
-  { key: "blogs", label: "Published Blogs", icon: FileText, color: "indigo", href: "/blogs" },
-  { key: "events", label: "Active Events", icon: CalendarDays, color: "orange", href: "/events" },
-  { key: "members", label: "Team Members", icon: Users, color: "emerald", href: "/team" },
-  { key: "newSubmissions", label: "New Submissions", icon: Inbox, color: "amber", href: "/submissions" },
-  { key: "mediaFiles", label: "Media Files", icon: ImageIcon, color: "purple", href: "/media" },
-  { key: "sponsors", label: "Sponsors", icon: Handshake, color: "cyan", href: "/sponsors" },
+  { key: "totalViews", label: "Total Views", icon: IconEye, color: "blue", href: "/analytics" },
+  { key: "totalLikes", label: "Total Likes", icon: IconThumbUp, color: "pink", href: "/analytics" },
+  { key: "blogs", label: "Published Blogs", icon: IconFileText, color: "indigo", href: "/blogs" },
+  { key: "events", label: "Active Events", icon: IconCalendar, color: "orange", href: "/events" },
+  { key: "members", label: "Team Members", icon: IconUsers, color: "emerald", href: "/team" },
+  { key: "newSubmissions", label: "New Submissions", icon: IconInbox, color: "amber", href: "/submissions" },
+  { key: "mediaFiles", label: "Media Files", icon: IconPhoto, color: "purple", href: "/media" },
+  { key: "sponsors", label: "Sponsors", icon: IconHeartHandshake, color: "cyan", href: "/sponsors" },
 ] as const;
 
 const COLOR_MAP: Record<string, { bg: string; text: string }> = {
@@ -71,12 +70,12 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 const QUICK_LINKS = [
-  { label: "Blogs", href: "/blogs", icon: Newspaper, desc: "Create & manage posts" },
-  { label: "Events", href: "/events", icon: Megaphone, desc: "Manage events" },
-  { label: "Analytics", href: "/analytics", icon: BarChart3, desc: "View statistics" },
-  { label: "Media", href: "/media", icon: FolderOpen, desc: "Upload & browse files" },
-  { label: "Team", href: "/team", icon: Users, desc: "Manage members" },
-  { label: "Spotlight", href: "/spotlight", icon: Award, desc: "Feature members" },
+  { label: "Blogs", href: "/blogs", icon: IconNews, desc: "Create & manage posts" },
+  { label: "Events", href: "/events", icon: IconSpeakerphone, desc: "Manage events" },
+  { label: "Analytics", href: "/analytics", icon: IconChartBar, desc: "View statistics" },
+  { label: "Media", href: "/media", icon: IconFolder, desc: "Upload & browse files" },
+  { label: "Team", href: "/team", icon: IconUsers, desc: "Manage members" },
+  { label: "Spotlight", href: "/spotlight", icon: IconAward, desc: "Feature members" },
 ];
 
 export default function Dashboard() {
@@ -109,7 +108,7 @@ export default function Dashboard() {
   if (loading && !data) {
     return (
       <div className="p-4 sm:p-6 lg:p-12 flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="animate-spin text-blue-600" size={32} />
+        <IconLoader2 className="animate-spin text-blue-600" size={32} />
       </div>
     );
   }
@@ -139,7 +138,7 @@ export default function Dashboard() {
             className="self-start md:self-auto p-3 rounded-xl border border-gray-200 bg-white transition-all hover:bg-gray-50 active:scale-95"
             title="Refresh"
           >
-            <RefreshCw size={18} className={`text-gray-500 ${loading ? "animate-spin" : ""}`} />
+            <IconRefresh size={18} className={`text-gray-500 ${loading ? "animate-spin" : ""}`} />
           </button>
         </header>
 
@@ -187,7 +186,7 @@ export default function Dashboard() {
                 href="/analytics"
                 className="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1 transition-colors"
               >
-                Full Analytics <ArrowUpRight size={14} />
+                Full Analytics <IconArrowUpRight size={14} />
               </Link>
             </div>
 
@@ -222,11 +221,10 @@ export default function Dashboard() {
                         initial={{ height: "0%" }}
                         animate={{ height: d.views > 0 ? `${Math.max(pct, 14)}%` : "6px" }}
                         transition={{ delay: i * 0.05, duration: 0.5, ease: "easeOut" }}
-                        className={`w-full rounded-xl transition-all ${
-                          d.views > 0
-                            ? "bg-blue-600 hover:bg-blue-700"
-                            : "bg-gray-200"
-                        }`}
+                        className={`w-full rounded-xl transition-all ${d.views > 0
+                          ? "bg-blue-600 hover:bg-blue-700"
+                          : "bg-gray-200"
+                          }`}
                       />
                     </div>
 
@@ -252,14 +250,14 @@ export default function Dashboard() {
           <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-200">
             <div className="flex items-center justify-between mb-8">
               <h3 className="text-lg font-black text-gray-900 flex items-center gap-3">
-                <FileText size={18} className="text-indigo-500" />
+                <IconFileText size={18} className="text-indigo-500" />
                 Recent Blogs
               </h3>
               <Link
                 href="/blogs"
                 className="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1"
               >
-                View All <ArrowUpRight size={12} />
+                View All <IconArrowUpRight size={12} />
               </Link>
             </div>
             {(!data?.recentBlogs || data.recentBlogs.length === 0) ? (
@@ -296,14 +294,14 @@ export default function Dashboard() {
           <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-200">
             <div className="flex items-center justify-between mb-8">
               <h3 className="text-lg font-black text-gray-900 flex items-center gap-3">
-                <Calendar size={18} className="text-orange-500" />
+                <IconCalendar size={18} className="text-orange-500" />
                 Upcoming Events
               </h3>
               <Link
                 href="/events"
                 className="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1"
               >
-                View All <ArrowUpRight size={12} />
+                View All <IconArrowUpRight size={12} />
               </Link>
             </div>
             {(!data?.upcomingEvents || data.upcomingEvents.length === 0) ? (

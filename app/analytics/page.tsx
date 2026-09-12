@@ -3,20 +3,20 @@
 import { useState, useEffect, useMemo } from "react";
 import { motion } from "framer-motion";
 import {
-  BarChart3,
-  Eye,
-  Monitor,
-  Smartphone,
-  Tablet,
-  Globe,
-  TrendingUp,
-  Calendar,
-  Loader2,
-  ArrowUpRight,
-  ThumbsUp,
-  RefreshCw,
-  Users,
-} from "lucide-react";
+  IconChartBar,
+  IconEye,
+  IconDeviceDesktop,
+  IconDeviceMobile,
+  IconDeviceTablet,
+  IconWorld,
+  IconTrendingUp,
+  IconCalendar,
+  IconLoader2,
+  IconArrowUpRight,
+  IconThumbUp,
+  IconRefresh,
+  IconUsers,
+} from "@tabler/icons-react";
 import Link from "next/link";
 
 interface AnalyticsData {
@@ -38,9 +38,9 @@ const PERIODS = [
 ];
 
 const DeviceIcon = ({ device }: { device: string }) => {
-  if (device === "mobile") return <Smartphone size={16} />;
-  if (device === "tablet") return <Tablet size={16} />;
-  return <Monitor size={16} />;
+  if (device === "mobile") return <IconDeviceMobile size={16} />;
+  if (device === "tablet") return <IconDeviceTablet size={16} />;
+  return <IconDeviceDesktop size={16} />;
 };
 
 export default function AnalyticsPage() {
@@ -82,7 +82,7 @@ export default function AnalyticsPage() {
   if (loading && !data) {
     return (
       <div className="p-4 sm:p-6 lg:p-12 flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="animate-spin text-blue-600" size={32} />
+        <IconLoader2 className="animate-spin text-blue-600" size={32} />
       </div>
     );
   }
@@ -111,7 +111,7 @@ export default function AnalyticsPage() {
               className={`p-3 rounded-xl border border-gray-200 bg-white transition-all hover:bg-gray-50 active:scale-95 ${loading ? "animate-spin" : ""}`}
               title="Refresh stats"
             >
-              <RefreshCw size={18} className={`text-gray-500 ${loading ? "animate-spin" : ""}`} />
+              <IconRefresh size={18} className={`text-gray-500 ${loading ? "animate-spin" : ""}`} />
             </button>
             <div className="flex gap-2 bg-white p-1.5 rounded-2xl border border-gray-200">
             {PERIODS.map((p) => (
@@ -133,7 +133,7 @@ export default function AnalyticsPage() {
 
         {loading ? (
           <div className="flex items-center justify-center py-32">
-            <Loader2 className="animate-spin text-gray-300" size={32} />
+            <IconLoader2 className="animate-spin text-gray-300" size={32} />
           </div>
         ) : !data ? (
           <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-gray-200">
@@ -146,13 +146,13 @@ export default function AnalyticsPage() {
               <StatCard
                 label="Total Views"
                 value={data.totalViews.toLocaleString()}
-                icon={<Eye size={20} />}
+                icon={<IconEye size={20} />}
                 color="blue"
               />
               <StatCard
                 label="Unique Visitors"
                 value={data.uniqueViews.toLocaleString()}
-                icon={<Users size={20} />}
+                icon={<IconUsers size={20} />}
                 color="purple"
               />
               <StatCard
@@ -162,13 +162,13 @@ export default function AnalyticsPage() {
                     ? `${Math.round(((data.totalViews - data.uniqueViews) / data.totalViews) * 100)}%`
                     : "0%"
                 }
-                icon={<TrendingUp size={20} />}
+                icon={<IconTrendingUp size={20} />}
                 color="green"
               />
               <StatCard
                 label="Total Likes"
                 value={data.totalLikes.toLocaleString()}
-                icon={<ThumbsUp size={20} />}
+                icon={<IconThumbUp size={20} />}
                 color="orange"
               />
               <StatCard
@@ -178,7 +178,7 @@ export default function AnalyticsPage() {
                     ? data.devices.sort((a, b) => b.count - a.count)[0].device
                     : "-"
                 }
-                icon={<Monitor size={20} />}
+                icon={<IconDeviceDesktop size={20} />}
                 color="purple"
               />
               <StatCard
@@ -188,7 +188,7 @@ export default function AnalyticsPage() {
                     ? data.referrers[0].source.replace(/^www\./, "")
                     : "Direct"
                 }
-                icon={<Globe size={20} />}
+                icon={<IconWorld size={20} />}
                 color="blue"
               />
             </div>
@@ -197,7 +197,7 @@ export default function AnalyticsPage() {
             <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-200 mb-10">
               <div className="flex items-center justify-between mb-8">
                 <h3 className="text-xl font-black text-gray-900 flex items-center gap-3">
-                  <Calendar size={20} className="text-blue-500" />
+                  <IconCalendar size={20} className="text-blue-500" />
                   Daily Views
                 </h3>
                 <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">
@@ -260,7 +260,7 @@ export default function AnalyticsPage() {
               {/* Devices */}
               <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-200">
                 <h3 className="text-lg font-black text-gray-900 mb-8 flex items-center gap-3">
-                  <Monitor size={20} className="text-purple-500" />
+                  <IconDeviceDesktop size={20} className="text-purple-500" />
                   Devices
                 </h3>
                 {data.devices.length === 0 ? (
@@ -301,7 +301,7 @@ export default function AnalyticsPage() {
               {/* Referrers */}
               <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-200">
                 <h3 className="text-lg font-black text-gray-900 mb-8 flex items-center gap-3">
-                  <Globe size={20} className="text-orange-500" />
+                  <IconWorld size={20} className="text-orange-500" />
                   Top Referrers
                 </h3>
                 {data.referrers.length === 0 ? (
@@ -334,7 +334,7 @@ export default function AnalyticsPage() {
             {/* Top Blogs */}
             <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-200">
               <h3 className="text-lg font-black text-gray-900 mb-8 flex items-center gap-3">
-                <TrendingUp size={20} className="text-green-500" />
+                <IconTrendingUp size={20} className="text-green-500" />
                 Top Performing Blogs
               </h3>
               {data.topBlogs.length === 0 ? (
@@ -367,6 +367,7 @@ export default function AnalyticsPage() {
                           <p className="text-xs font-medium text-gray-400">/{blog.slug}</p>
                         </div>
                       </div>
+
                       <div className="flex items-center gap-6">
                         <div className="text-right">
                           <p className="text-sm font-black text-gray-900">{blog.views.toLocaleString()}</p>
@@ -381,7 +382,7 @@ export default function AnalyticsPage() {
                           className="p-2 text-gray-300 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all"
                           title="View details"
                         >
-                          <ArrowUpRight size={16} />
+                          <IconArrowUpRight size={16} />
                         </Link>
                       </div>
                     </div>

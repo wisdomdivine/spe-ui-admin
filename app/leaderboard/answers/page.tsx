@@ -1,8 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { motion } from "framer-motion";
-import { Search, ArrowLeft, Smile, Hash } from "lucide-react";
+import { IconSearch, IconArrowLeft, IconMoodSmile, IconHash } from "@tabler/icons-react";
 import Link from "next/link";
 
 /* ── Emoji puzzle data (mirrored from spe-ui) ── */
@@ -253,7 +251,7 @@ export default function AnswersPage() {
             href="/leaderboard"
             className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors"
           >
-            <ArrowLeft size={16} className="text-gray-500" />
+            <IconArrowLeft size={16} className="text-gray-500" />
           </Link>
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Emoji Decode - Answer Key</h1>
@@ -267,7 +265,7 @@ export default function AnswersPage() {
       {/* Search + Category filter */}
       <div className="bg-white rounded-2xl border border-gray-100 p-4 sm:p-5 space-y-4">
         <div className="relative">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <IconSearch size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -310,7 +308,7 @@ export default function AnswersPage() {
 
       {/* Results count */}
       <div className="flex items-center gap-2 text-xs font-bold text-gray-400">
-        <Hash size={12} />
+        <IconHash size={12} />
         {filtered.length} puzzle{filtered.length !== 1 ? "s" : ""} shown
       </div>
 
@@ -325,7 +323,7 @@ export default function AnswersPage() {
             className="bg-white rounded-2xl border border-gray-100 overflow-hidden"
           >
             <div className={`px-5 py-3 border-b ${colors.border} ${colors.bg} flex items-center gap-2`}>
-              <Smile size={14} className={colors.text} />
+              <IconMoodSmile size={14} className={colors.text} />
               <h2 className={`text-xs font-black uppercase tracking-widest ${colors.text}`}>{category}</h2>
               <span className={`ml-auto text-[10px] font-bold ${colors.text} opacity-60`}>{puzzles.length} puzzles</span>
             </div>
@@ -354,7 +352,7 @@ export default function AnswersPage() {
 
       {filtered.length === 0 && (
         <div className="bg-white rounded-2xl border border-gray-100 p-12 text-center">
-          <Smile size={32} className="text-gray-200 mx-auto mb-3" />
+          <IconMoodSmile size={32} className="text-gray-200 mx-auto mb-3" />
           <p className="text-sm font-bold text-gray-400">No puzzles match your search.</p>
         </div>
       )}

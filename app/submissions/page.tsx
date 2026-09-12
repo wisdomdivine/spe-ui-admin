@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Inbox, Search, Trash2, Mail, Calendar, CheckCircle2, Clock, Loader2 } from "lucide-react";
+import { IconInbox, IconSearch, IconTrash, IconMail, IconCalendar, IconCircleCheck, IconClock, IconLoader2 } from "@tabler/icons-react";
 import { useState, useEffect } from "react";
 
 interface Submission {
@@ -55,7 +55,7 @@ export default function SubmissionsPage() {
 
   if (loading) return (
     <div className="p-4 sm:p-6 lg:p-12 flex items-center justify-center min-h-[60vh]">
-      <Loader2 className="animate-spin text-blue-600" size={32} />
+      <IconLoader2 className="animate-spin text-blue-600" size={32} />
     </div>
   );
 
@@ -76,7 +76,7 @@ export default function SubmissionsPage() {
         {/* Search */}
         <div className="flex flex-col md:flex-row gap-4 mb-10">
           <div className="flex-1 bg-white border border-gray-100 rounded-2xl px-6 py-4 flex items-center gap-4 text-gray-400 focus-within:border-blue-200 transition-colors">
-            <Search size={18} />
+            <IconSearch size={18} />
             <input type="text" placeholder="Search by email..." className="bg-transparent border-0 outline-none text-sm font-bold text-gray-900 w-full placeholder:text-gray-200" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
           </div>
         </div>
@@ -105,14 +105,14 @@ export default function SubmissionsPage() {
               By Clicking Submit, you acknowledge that we are trust worthy
             </p>
           </div>
-          <Mail className="absolute right-[-5%] bottom-[-10%] w-96 h-96 text-white/5 rotate-12" />
+          <IconMail className="absolute right-[-5%] bottom-[-10%] w-96 h-96 text-white/5 rotate-12" />
         </div>
 
         {/* Submission List */}
         {filteredSubmissions.length === 0 ? (
           <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-gray-100">
             <div className="w-20 h-20 bg-gray-50 rounded-3xl flex items-center justify-center text-gray-300 mx-auto mb-6">
-              <Inbox size={40} />
+              <IconInbox size={40} />
             </div>
             <h3 className="text-xl font-black text-gray-950">No submissions yet</h3>
             <p className="text-gray-400 font-medium mt-1">
@@ -137,14 +137,14 @@ export default function SubmissionsPage() {
                     <td className="px-10 py-6">
                       <div className="flex items-center gap-3 font-bold text-gray-900">
                         <div className="w-8 h-8 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600">
-                           <Mail size={14} />
+                           <IconMail size={14} />
                         </div>
                         {sub.email}
                       </div>
                     </td>
                     <td className="px-10 py-6">
                        <div className="flex items-center gap-2 text-xs font-bold text-gray-400">
-                         <Clock size={14} className="text-gray-200" />
+                         <IconClock size={14} className="text-gray-200" />
                          {formatDate(sub.created_at)}
                        </div>
                     </td>
@@ -157,8 +157,8 @@ export default function SubmissionsPage() {
                     </td>
                     <td className="px-10 py-6">
                        <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                         <button onClick={() => handleMarkRead(sub.id)} className="p-2 text-gray-300 hover:text-blue-600 transition-colors"><CheckCircle2 size={16} /></button>
-                         <button onClick={() => handleDelete(sub.id)} className="p-2 text-gray-300 hover:text-red-600 transition-colors"><Trash2 size={16} /></button>
+                         <button onClick={() => handleMarkRead(sub.id)} className="p-2 text-gray-300 hover:text-blue-600 transition-colors"><IconCircleCheck size={16} /></button>
+                         <button onClick={() => handleDelete(sub.id)} className="p-2 text-gray-300 hover:text-red-600 transition-colors"><IconTrash size={16} /></button>
                        </div>
                     </td>
                   </tr>

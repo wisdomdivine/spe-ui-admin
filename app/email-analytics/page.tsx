@@ -1,26 +1,24 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import {
-  Mail,
-  Eye,
-  MousePointerClick,
-  AlertTriangle,
-  TrendingUp,
-  Clock,
-  CheckCircle2,
-  XCircle,
-  Loader2,
-  BarChart3,
-  ExternalLink,
-  ChevronDown,
-  ChevronUp,
-  Filter,
-  RefreshCw,
-  RotateCcw,
-  Send,
-} from "lucide-react";
+  IconMail,
+  IconEye,
+  IconPointer,
+  IconAlertTriangle,
+  IconTrendingUp,
+  IconClock,
+  IconCircleCheck,
+  IconCircleX,
+  IconLoader2,
+  IconChartBar,
+  IconExternalLink,
+  IconChevronDown,
+  IconChevronUp,
+  IconFilter,
+  IconRefresh,
+  IconRotate2,
+  IconSend,
+} from "@tabler/icons-react";
 
 /* ═══════════════════════════════════════════════════════
    TYPES
@@ -174,7 +172,7 @@ export default function EmailAnalyticsPage() {
               disabled={loading}
               className="flex items-center gap-2 bg-blue-50 text-blue-600 px-5 py-3 rounded-2xl font-bold text-sm hover:bg-blue-100 transition-colors"
             >
-              <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
+              <IconRefresh size={16} className={loading ? "animate-spin" : ""} />
               Refresh
             </button>
           </div>
@@ -182,7 +180,7 @@ export default function EmailAnalyticsPage() {
 
         {loading && !totals ? (
           <div className="flex justify-center py-32">
-            <Loader2 className="animate-spin text-blue-600" size={36} />
+            <IconLoader2 className="animate-spin text-blue-600" size={36} />
           </div>
         ) : (
           <>
@@ -238,13 +236,13 @@ export default function EmailAnalyticsPage() {
             <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden">
               <div className="p-6 pb-4 border-b border-gray-50">
                 <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest flex items-center gap-2">
-                  <Mail size={14} className="text-blue-500" /> Campaigns
+                  <IconMail size={14} className="text-blue-500" /> Campaigns
                 </h3>
               </div>
 
               {campaigns.length === 0 ? (
                 <div className="text-center py-20">
-                  <Mail size={48} className="mx-auto text-gray-200 mb-4" />
+                  <IconMail size={48} className="mx-auto text-gray-200 mb-4" />
                   <p className="text-gray-400 font-bold">No campaigns found</p>
                   <p className="text-gray-300 text-sm mt-1">
                     Send your first email campaign to see analytics here.
@@ -363,7 +361,7 @@ function CampaignRow({
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-400">
               <span className="flex items-center gap-1">
-                <Clock size={11} />
+                <IconClock size={11} />
                 {new Date(c.created_at).toLocaleDateString("en-US", {
                   month: "short",
                   day: "numeric",
@@ -373,18 +371,18 @@ function CampaignRow({
                 })}
               </span>
               <span className="flex items-center gap-1">
-                <Send size={11} />
+                <IconSend size={11} />
                 {c.sent}/{c.total} delivered
               </span>
               {c.failed > 0 && (
                 <span className="flex items-center gap-1 text-red-500 font-bold">
-                  <XCircle size={11} />
+                  <IconCircleX size={11} />
                   {c.failed} failed
                 </span>
               )}
               {c.pending > 0 && (
                 <span className="flex items-center gap-1 text-amber-400">
-                  <Loader2 size={11} />
+                  <IconLoader2 size={11} />
                   {c.pending} pending
                 </span>
               )}
@@ -411,7 +409,7 @@ function CampaignRow({
               disabled={retrying}
               className="flex items-center gap-1.5 rounded-xl bg-red-50 text-red-700 px-3 py-2 text-xs font-black uppercase tracking-wide hover:bg-red-100 disabled:opacity-60 transition-colors"
             >
-              {retrying ? <Loader2 size={14} className="animate-spin" /> : <RotateCcw size={14} />}
+              {retrying ? <IconLoader2 size={14} className="animate-spin" /> : <IconRotate2 size={14} />}
               Retry failed
             </button>
           )}
@@ -421,7 +419,7 @@ function CampaignRow({
             className="text-gray-300 hover:text-gray-500 p-1 rounded-lg"
             aria-expanded={expanded}
           >
-            {expanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+            {expanded ? <IconChevronUp size={18} /> : <IconChevronDown size={18} />}
           </button>
         </div>
       </div>
@@ -445,7 +443,7 @@ function CampaignRow({
               {failures.length > 0 && (
                 <div className="mb-6">
                   <h5 className="text-[10px] font-black text-red-600 uppercase tracking-widest mb-3 flex items-center gap-2">
-                    <AlertTriangle size={12} />
+                    <IconAlertTriangle size={12} />
                     Delivery failures (SMTP / recipient)
                   </h5>
                   <p className="text-xs text-gray-500 mb-3">
@@ -481,7 +479,7 @@ function CampaignRow({
                         className="flex items-center justify-between bg-gray-50 rounded-xl px-4 py-2.5"
                       >
                         <div className="flex items-center gap-2 min-w-0 flex-1">
-                          <ExternalLink size={12} className="text-gray-300 shrink-0" />
+                          <IconExternalLink size={12} className="text-gray-300 shrink-0" />
                           <span className="text-sm text-gray-600 truncate">{link.url}</span>
                         </div>
                         <span className="text-sm font-bold text-gray-900 ml-4">{link.count}</span>
