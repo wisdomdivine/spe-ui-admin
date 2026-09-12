@@ -20,6 +20,7 @@ interface Blog {
 export default function BlogsPage() {
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"All" | "Published" | "Draft">("All");
   const [showFilters, setShowFilters] = useState(false);
@@ -37,21 +38,36 @@ export default function BlogsPage() {
       const res = await fetch("/api/analytics?period=all");
       if (res.ok) {
         const data = await res.json();
-        setViewCounts(data.blogViewCounts || {});
-        setLikeCounts(data.blogLikeCounts || {});
+        if (data && typeof data === "object") {
+          setViewCounts(data.blogViewCounts || {});
+          setLikeCounts(data.blogLikeCounts || {});
+        }
       }
-    } catch {}
+    } catch (err) {
+      console.error("Failed to fetch view counts:", err);
+    }
   };
 
   const fetchBlogs = async () => {
     try {
+      setError(null);
       const res = await fetch("/api/blogs");
       if (res.ok) {
         const data = await res.json();
-        setBlogs(data);
+        if (Array.isArray(data)) {
+          setBlogs(data);
+        } else {
+          setBlogs([]);
+        }
+      } else {
+        const errData = await res.json().catch(() => null);
+        console.error("Failed to fetch blogs:", errData);
+        setBlogs([]);
       }
-    } catch {
-      console.error("Failed to fetch blogs");
+    } catch (err) {
+      console.error("Failed to fetch blogs:", err);
+      setError("Unable to load blogs. Please refresh.");
+      setBlogs([]);
     } finally {
       setLoading(false);
     }
@@ -62,24 +78,51 @@ export default function BlogsPage() {
     try {
       const res = await fetch(`/api/blogs/${id}`, { method: "DELETE" });
       if (res.ok) {
-        setBlogs(blogs.filter(b => b.id !== id));
+        setBlogs((prev) => (Array.isArray(prev) ? prev.filter((b) => b.id !== id) : []));
       }
     } catch {
       console.error("Failed to delete blog");
     }
   };
 
-  const filtered = blogs.filter(b => {
-    const matchesSearch = b.title.toLowerCase().includes(search.toLowerCase()) ||
-      b.category.toLowerCase().includes(search.toLowerCase());
+  const safeBlogs = Array.isArray(blogs) ? blogs : [];
+
+  const filtered = safeBlogs.filter((b) => {
+    if (!b) return false;
+    const title = (b.title || "").toLowerCase();
+    const category = (b.category || "").toLowerCase();
+    const query = search.toLowerCase();
+    const matchesSearch = title.includes(query) || category.includes(query);
     const matchesStatus = statusFilter === "All" || b.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
 
-  const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString("en-US", {
-      month: "short", day: "numeric", year: "numeric"
-    });
+  const formatDate = (dateStr?: string) => {
+    if (!dateStr) return "Recent";
+    try {
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return "Recent";
+      return d.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+    } catch {
+      return "Recent";
+    }
+  };
+
+  const getTags = (rawTags: any): string[] => {
+    if (!rawTags) return [];
+    if (Array.isArray(rawTags)) return rawTags.filter((t) => typeof t === "string" && t.trim().length > 0);
+    if (typeof rawTags === "string") {
+      return rawTags
+        .replace(/^\{|\}$/g, "") // strip postgres array braces if present
+        .split(",")
+        .map((t) => t.trim().replace(/^"|"$/g, ""))
+        .filter(Boolean);
+    }
+    return [];
   };
 
   return (
@@ -103,12 +146,12 @@ export default function BlogsPage() {
 
         {/* Search & Filter */}
         <div className="flex flex-col md:flex-row gap-4 mb-10">
-          <div className="flex-1 bg-white border border-gray-100 rounded-2xl px-6 py-4 flex items-center gap-4 text-gray-400 focus-within:border-blue-200 transition-colors">
+          <div className="flex-1 bg-white border border-gray-200 rounded-2xl px-6 py-4 flex items-center gap-4 text-gray-400 focus-within:border-blue-300 transition-colors">
             <Search size={18} />
             <input 
               type="text" 
               placeholder="Search stories..." 
-              className="bg-transparent border-0 outline-none text-sm font-bold text-gray-900 w-full placeholder:text-gray-200"
+              className="bg-transparent border-0 outline-none text-sm font-bold text-gray-900 w-full placeholder:text-gray-300"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -117,7 +160,7 @@ export default function BlogsPage() {
             <button 
               onClick={() => setShowFilters(!showFilters)}
               className={`bg-white border px-6 py-4 rounded-2xl transition-colors flex items-center gap-3 font-bold text-sm ${
-                statusFilter !== "All" ? "border-blue-200 text-blue-600" : "border-gray-100 text-gray-400 hover:text-gray-900"
+                statusFilter !== "All" ? "border-blue-300 text-blue-600" : "border-gray-200 text-gray-400 hover:text-gray-900"
               }`}
             >
               <Filter size={18} />
@@ -129,7 +172,7 @@ export default function BlogsPage() {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 8 }}
-                  className="absolute right-0 top-full mt-2 w-44 bg-white border border-gray-100 rounded-2xl shadow-xl z-50 overflow-hidden"
+                  className="absolute right-0 top-full mt-2 w-44 bg-white border border-gray-200 rounded-2xl shadow-xl z-50 overflow-hidden"
                 >
                   {(["All", "Published", "Draft"] as const).map((status) => (
                     <button
@@ -152,8 +195,18 @@ export default function BlogsPage() {
           <div className="flex items-center justify-center py-32">
             <Loader2 className="animate-spin text-gray-300" size={32} />
           </div>
+        ) : error ? (
+          <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-red-100">
+            <p className="text-red-500 font-bold mb-4">{error}</p>
+            <button
+              onClick={fetchBlogs}
+              className="px-6 py-2.5 bg-blue-600 text-white rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-blue-700 transition-colors"
+            >
+              Retry
+            </button>
+          </div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-gray-100">
+          <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-gray-200">
             <div className="w-20 h-20 bg-gray-50 rounded-3xl flex items-center justify-center text-gray-300 mx-auto mb-6">
               <FileText size={40} />
             </div>
@@ -164,76 +217,87 @@ export default function BlogsPage() {
           </div>
         ) : (
         <div className="space-y-6">
-          {filtered.map((blog, i) => (
-            <motion.div 
-              key={blog.id}
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: i * 0.1 }}
-              className="bg-white p-5 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] border border-gray-50 shadow-sm hover:shadow-xl hover:shadow-blue-100/20 transition-all group flex flex-col md:flex-row md:items-center justify-between gap-6 sm:gap-8"
-            >
-              <div className="space-y-4 flex-1">
-                <div className="flex items-center gap-4">
-                  <span className={`text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-xl border ${
-                    blog.status === 'Published' ? 'text-green-600 border-green-100 bg-green-50' : 'text-orange-600 border-orange-100 bg-orange-50'
-                  }`}>
-                    {blog.status}
-                  </span>
-                  <span className="text-[10px] font-black text-blue-500 uppercase tracking-widest">{blog.category}</span>
-                </div>
-                
-                <h3 className="text-2xl font-black text-gray-900 group-hover:text-blue-600 transition-colors max-w-2xl leading-tight">{blog.title}</h3>
-                
-                <div className="flex flex-wrap items-center gap-8 text-xs font-black text-gray-400 uppercase tracking-widest">
-                  <span className="flex items-center gap-2">{blog.author}</span>
-                  <span className="flex items-center gap-2">{formatDate(blog.created_at)}</span>
-                  <span className="flex items-center gap-2 text-blue-500/50">{blog.read_time}</span>
-                  <span className="flex items-center gap-1.5 text-green-600">
-                    <Eye size={12} />
-                    {(viewCounts[blog.id] || 0).toLocaleString()} view{viewCounts[blog.id] !== 1 ? "s" : ""}
-                  </span>
-                  <span className="flex items-center gap-1.5 text-pink-500">
-                    <ThumbsUp size={12} />
-                    {(likeCounts[blog.id] || 0).toLocaleString()} like{likeCounts[blog.id] !== 1 ? "s" : ""}
-                  </span>
-                </div>
+          {filtered.map((blog, i) => {
+            const tags = getTags(blog.tags);
+            const views = (viewCounts && typeof viewCounts[blog.id] === "number") ? viewCounts[blog.id] : 0;
+            const likes = (likeCounts && typeof likeCounts[blog.id] === "number") ? likeCounts[blog.id] : 0;
 
-                {blog.tags && blog.tags.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 mt-1">
-                    {blog.tags.map((tag) => (
-                      <span key={tag} className="inline-block bg-blue-50 text-blue-500 rounded-lg px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider">
-                        {tag}
-                      </span>
-                    ))}
+            return (
+              <motion.div 
+                key={blog.id}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: i * 0.05 }}
+                className="bg-white p-5 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] border border-gray-200 hover:border-blue-200 transition-all group flex flex-col md:flex-row md:items-center justify-between gap-6 sm:gap-8"
+              >
+                <div className="space-y-4 flex-1 min-w-0">
+                  <div className="flex items-center gap-4">
+                    <span className={`text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-xl border ${
+                      blog.status === 'Published' ? 'text-green-600 border-green-200 bg-green-50' : 'text-orange-600 border-orange-200 bg-orange-50'
+                    }`}>
+                      {blog.status || "Draft"}
+                    </span>
+                    <span className="text-[10px] font-black text-blue-500 uppercase tracking-widest">{blog.category || "General"}</span>
                   </div>
-                )}
-              </div>
+                  
+                  <h3 className="text-2xl font-black text-gray-900 group-hover:text-blue-600 transition-colors max-w-2xl leading-tight truncate">
+                    {blog.title || "Untitled Story"}
+                  </h3>
+                  
+                  <div className="flex flex-wrap items-center gap-6 sm:gap-8 text-xs font-black text-gray-400 uppercase tracking-widest">
+                    <span className="flex items-center gap-2">{blog.author || "Unknown"}</span>
+                    <span className="flex items-center gap-2">{formatDate(blog.created_at)}</span>
+                    <span className="flex items-center gap-2 text-blue-500/50">{blog.read_time || "1 min read"}</span>
+                    <span className="flex items-center gap-1.5 text-green-600">
+                      <Eye size={12} />
+                      {views.toLocaleString()} view{views !== 1 ? "s" : ""}
+                    </span>
+                    <span className="flex items-center gap-1.5 text-pink-500">
+                      <ThumbsUp size={12} />
+                      {likes.toLocaleString()} like{likes !== 1 ? "s" : ""}
+                    </span>
+                  </div>
 
-              <div className="flex items-center gap-3 md:border-l md:border-gray-50 md:pl-8">
-                <Link href={`/analytics/${blog.id}`} className="p-4 text-gray-300 hover:text-green-600 hover:bg-green-50 transition-all rounded-2xl" title="Analytics">
-                  <BarChart3 size={20} />
-                </Link>
-                <Link href={`/blogs/new?edit=${blog.id}`} className="p-4 text-gray-300 hover:text-blue-600 hover:bg-blue-50 transition-all rounded-2xl" title="Edit">
-                  <Edit2 size={20} />
-                </Link>
-                <button 
-                  onClick={() => {
-                    const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://spe-ui.vercel.app').replace(/\/$/, '');
-                    navigator.clipboard.writeText(`${siteUrl}/blog/${blog.slug}`);
-                    setCopiedId(blog.id);
-                    setTimeout(() => setCopiedId(null), 2000);
-                  }} 
-                  className={`p-4 transition-all rounded-2xl ${copiedId === blog.id ? 'text-green-600 bg-green-50' : 'text-gray-300 hover:text-blue-600 hover:bg-blue-50'}`} 
-                  title="Copy Link"
-                >
-                  {copiedId === blog.id ? <Check size={20} /> : <Link2 size={20} />}
-                </button>
-                <button onClick={() => handleDelete(blog.id)} className="p-4 text-gray-300 hover:text-red-600 hover:bg-red-50 transition-all rounded-2xl" title="Delete">
-                  <Trash2 size={20} />
-                </button>
-              </div>
-            </motion.div>
-          ))}
+                  {tags.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mt-1">
+                      {tags.map((tag, tagIndex) => (
+                        <span key={`${tag}-${tagIndex}`} className="inline-block bg-blue-50 text-blue-500 rounded-lg px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-3 md:border-l md:border-gray-100 md:pl-8 shrink-0">
+                  <Link href={`/analytics/${blog.id}`} className="p-4 text-gray-300 hover:text-green-600 hover:bg-green-50 transition-all rounded-2xl" title="Analytics">
+                    <BarChart3 size={20} />
+                  </Link>
+                  <Link href={`/blogs/new?edit=${blog.id}`} className="p-4 text-gray-300 hover:text-blue-600 hover:bg-blue-50 transition-all rounded-2xl" title="Edit">
+                    <Edit2 size={20} />
+                  </Link>
+                  <button 
+                    onClick={() => {
+                      const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://speui.org').replace(/\/$/, '');
+                      const url = `${siteUrl}/blog/${blog.slug || blog.id}`;
+                      if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+                        navigator.clipboard.writeText(url).catch(() => {});
+                      }
+                      setCopiedId(blog.id);
+                      setTimeout(() => setCopiedId(null), 2000);
+                    }} 
+                    className={`p-4 transition-all rounded-2xl ${copiedId === blog.id ? 'text-green-600 bg-green-50' : 'text-gray-300 hover:text-blue-600 hover:bg-blue-50'}`} 
+                    title="Copy Link"
+                  >
+                    {copiedId === blog.id ? <Check size={20} /> : <Link2 size={20} />}
+                  </button>
+                  <button onClick={() => handleDelete(blog.id)} className="p-4 text-gray-300 hover:text-red-600 hover:bg-red-50 transition-all rounded-2xl" title="Delete">
+                    <Trash2 size={20} />
+                  </button>
+                </div>
+              </motion.div>
+            );
+          })}
         </div>
         )}
       </motion.div>

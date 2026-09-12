@@ -17,9 +17,13 @@ export async function GET() {
       .select("*")
       .order("created_at", { ascending: false });
 
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-    return NextResponse.json(data);
-  } catch {
+    if (error) {
+      console.error("Supabase error fetching blog posts:", error);
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+    return NextResponse.json(data || []);
+  } catch (err) {
+    console.error("Server error in GET /api/blogs:", err);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

@@ -99,33 +99,42 @@ export async function GET(req: NextRequest) {
     const { data: topRaw } = await topQuery;
 
     const blogMap: Record<string, { slug: string; count: number }> = {};
-    (topRaw || []).forEach((row: { blog_id: string; slug: string }) => {
-      if (!blogMap[row.blog_id]) blogMap[row.blog_id] = { slug: row.slug, count: 0 };
+    (topRaw || []).forEach((row: { blog_id?: string | null; slug?: string | null }) => {
+      if (!row || !row.blog_id) return;
+      if (!blogMap[row.blog_id]) blogMap[row.blog_id] = { slug: row.slug || "", count: 0 };
       blogMap[row.blog_id].count++;
     });
 
-    // Fetch blog titles for the top blogs
+    // Validate UUID format before querying blog_posts to avoid Postgres syntax errors
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     const topBlogIds = Object.entries(blogMap)
       .sort((a, b) => b[1].count - a[1].count)
       .slice(0, 10)
-      .map(([id]) => id);
+      .map(([id]) => id)
+      .filter((id) => uuidRegex.test(id));
 
     let topBlogs: { blog_id: string; slug: string; title: string; views: number }[] = [];
     if (topBlogIds.length > 0) {
-      const { data: blogData } = await supabase
-        .from("blog_posts")
-        .select("id, title")
-        .in("id", topBlogIds);
+      try {
+        const { data: blogData } = await supabase
+          .from("blog_posts")
+          .select("id, title")
+          .in("id", topBlogIds);
 
-      const titleMap: Record<string, string> = {};
-      (blogData || []).forEach((b: { id: string; title: string }) => { titleMap[b.id] = b.title; });
+        const titleMap: Record<string, string> = {};
+        (blogData || []).forEach((b: { id: string; title: string }) => {
+          if (b && b.id) titleMap[b.id] = b.title || "";
+        });
 
-      topBlogs = topBlogIds.map((id) => ({
-        blog_id: id,
-        slug: blogMap[id].slug,
-        title: titleMap[id] || blogMap[id].slug,
-        views: blogMap[id].count,
-      }));
+        topBlogs = topBlogIds.map((id) => ({
+          blog_id: id,
+          slug: blogMap[id]?.slug || "",
+          title: titleMap[id] || blogMap[id]?.slug || "Blog Post",
+          views: blogMap[id]?.count || 0,
+        }));
+      } catch (e) {
+        console.error("Error querying blog titles:", e);
+      }
     }
 
     // ── Per-blog view counts (for blog list page) ──
@@ -145,8 +154,10 @@ export async function GET(req: NextRequest) {
     const { data: likesRaw } = await likesQuery;
 
     const blogLikeCounts: Record<string, number> = {};
-    (likesRaw || []).forEach((row: { blog_id: string }) => {
-      blogLikeCounts[row.blog_id] = (blogLikeCounts[row.blog_id] || 0) + 1;
+    (likesRaw || []).forEach((row: { blog_id?: string | null }) => {
+      if (row && row.blog_id) {
+        blogLikeCounts[row.blog_id] = (blogLikeCounts[row.blog_id] || 0) + 1;
+      }
     });
 
     // Attach likes to topBlogs
