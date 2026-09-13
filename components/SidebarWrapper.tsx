@@ -15,24 +15,30 @@ export default function SidebarWrapper({ children }: { children: React.ReactNode
   const isLoginPage = pathname === "/login";
   const isDevPage = pathname.startsWith("/dev");
 
-  // Restore collapsed state from localStorage
+  // Restore collapsed state from localStorage or auto-collapse on host page
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(COLLAPSED_KEY);
-      if (saved === "true") setCollapsed(true);
-      else setCollapsed(false);
-    } catch {}
-  }, [pathname]);
+    if (isHostPage) {
+      setCollapsed(true);
+    } else {
+      try {
+        const saved = localStorage.getItem(COLLAPSED_KEY);
+        if (saved === "true") setCollapsed(true);
+        else setCollapsed(false);
+      } catch {}
+    }
+  }, [pathname, isHostPage]);
 
   const toggleCollapsed = () => {
     setCollapsed((prev) => {
       const next = !prev;
-      try { localStorage.setItem(COLLAPSED_KEY, String(next)); } catch {}
+      if (!isHostPage) {
+        try { localStorage.setItem(COLLAPSED_KEY, String(next)); } catch {}
+      }
       return next;
     });
   };
 
-  if (isLoginPage || isDevPage || isHostPage) {
+  if (isLoginPage || isDevPage) {
     return <>{children}</>;
   }
 
@@ -46,22 +52,24 @@ export default function SidebarWrapper({ children }: { children: React.ReactNode
       />
 
       {/* Mobile header bar */}
-      <div className="fixed top-0 left-0 right-0 z-30 flex items-center justify-between bg-white/80 backdrop-blur-xl px-4 py-3 lg:hidden">
-        <button
-          onClick={() => setMobileOpen(true)}
-          className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-colors"
-        >
-          <IconMenu2 size={22} />
-        </button>
-        <div className="text-center">
-          <h1 className="text-sm font-black text-gray-900 tracking-tight leading-none">SPEUI</h1>
-          <p className="text-[8px] font-black text-blue-600 uppercase tracking-widest leading-none">Admin</p>
+      {!isHostPage && (
+        <div className="fixed top-0 left-0 right-0 z-30 flex items-center justify-between bg-white/80 backdrop-blur-xl px-4 py-3 lg:hidden">
+          <button
+            onClick={() => setMobileOpen(true)}
+            className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-colors"
+          >
+            <IconMenu2 size={22} />
+          </button>
+          <div className="text-center">
+            <h1 className="text-sm font-black text-gray-900 tracking-tight leading-none">SPEUI</h1>
+            <p className="text-[8px] font-black text-blue-600 uppercase tracking-widest leading-none">Admin</p>
+          </div>
+          <div className="w-10" /> {/* Spacer for centering */}
         </div>
-        <div className="w-10" /> {/* Spacer for centering */}
-      </div>
+      )}
 
       <main
-        className="flex-1 min-h-screen pt-14 lg:pt-0 transition-[margin] duration-300 w-full max-w-full overflow-x-hidden"
+        className={`flex-1 min-h-screen ${isHostPage ? "pt-0" : "pt-14 lg:pt-0"} transition-[margin] duration-300 w-full max-w-full overflow-x-hidden`}
         style={{ marginLeft: undefined }}
       >
         {/* Use CSS classes for responsive margin that matches sidebar width */}
