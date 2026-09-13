@@ -22,6 +22,7 @@ import {
   IconUserCheck,
   IconNews,
   IconMailCheck,
+  IconDeviceGamepad2,
 } from "@tabler/icons-react";
 import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
 import LogoutButton from "./LogoutButton";
@@ -98,7 +99,7 @@ const SidebarItem = ({
   </Link>
 );
 
-/* ── Role → visible sidebar links ────────────── */
+// Role -> visible sidebar links
 const ALL_ROLES = ["admin", "programs", "membership", "editorial", "dni", "overall", "partnership", "electoral"];
 
 const ALL_MENU_ITEMS = [
@@ -116,6 +117,7 @@ const ALL_MENU_ITEMS = [
   { href: "/sponsors", icon: IconBriefcase, label: "Sponsors", roles: ["admin", "partnership"] },
   { href: "/elections", icon: IconChecklist, label: "Elections", roles: ["admin", "electoral"] },
   { href: "/voters", icon: IconUserCheck, label: "Voters", roles: ["admin", "electoral"] },
+  { href: "/showdown", icon: IconDeviceGamepad2, label: "Showdown", roles: ["admin", "overall"] },
 ];
 
 interface SidebarProps {
@@ -146,7 +148,7 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
     ? ALL_MENU_ITEMS.filter(item => item.roles.includes(role))
     : [];
 
-  /* ── Desktop sidebar content (supports collapsed) ── */
+  // Desktop sidebar content (supports collapsed)
   const desktopContent = (
     <>
       {/* Logo Area & Collapse Toggle */}
@@ -190,7 +192,7 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
     </>
   );
 
-  /* ── Mobile sidebar content (always expanded) ── */
+  // Mobile sidebar content (always expanded)
   const mobileContent = (
     <>
       <div className="p-8 lg:p-10 mb-4 lg:mb-6 flex items-center justify-between">

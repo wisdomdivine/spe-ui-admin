@@ -11,6 +11,7 @@ export default function SidebarWrapper({ children }: { children: React.ReactNode
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const isHostPage = pathname.includes("/showdown/") && pathname.endsWith("/host");
   const isLoginPage = pathname === "/login";
   const isDevPage = pathname.startsWith("/dev");
 
@@ -19,8 +20,9 @@ export default function SidebarWrapper({ children }: { children: React.ReactNode
     try {
       const saved = localStorage.getItem(COLLAPSED_KEY);
       if (saved === "true") setCollapsed(true);
+      else setCollapsed(false);
     } catch {}
-  }, []);
+  }, [pathname]);
 
   const toggleCollapsed = () => {
     setCollapsed((prev) => {
@@ -30,7 +32,7 @@ export default function SidebarWrapper({ children }: { children: React.ReactNode
     });
   };
 
-  if (isLoginPage || isDevPage) {
+  if (isLoginPage || isDevPage || isHostPage) {
     return <>{children}</>;
   }
 
