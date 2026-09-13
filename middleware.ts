@@ -10,9 +10,9 @@ import { getSessionFromRequest } from "@/lib/auth";
 const ROLE_PAGES: Record<string, string[]> = {
   programs:    ["/events"],
   membership:  ["/events"],
-  editorial:   ["/analytics", "/email-analytics", "/submissions", "/blogs", "/newsletter", "/showdown"],
+  editorial:   ["/analytics", "/email-analytics", "/submissions", "/blogs", "/newsletter"],
   dni:         ["/spotlight"],
-  overall:     ["/team", "/showdown"],
+  overall:     ["/team"],
   partnership: ["/sponsors"],
   electoral:   ["/elections", "/voters", "/email-analytics"],
 };
@@ -67,14 +67,16 @@ export async function middleware(req: NextRequest) {
       return NextResponse.redirect(new URL("/login", req.url));
     }
 
-    // Role check (never redirect from /, /media, /leaderboard)
+    // Role check (never redirect from /, /media, /leaderboard, /showdown)
     const role = session.role;
     if (
       role !== "admin" &&
       role !== "dev" &&
       path !== "/" &&
       path !== "/media" &&
-      path !== "/leaderboard"
+      path !== "/leaderboard" &&
+      path !== "/showdown" &&
+      !path.startsWith("/showdown/")
     ) {
       const allowed = ROLE_PAGES[role];
       const ok = allowed?.some(

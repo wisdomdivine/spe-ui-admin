@@ -3,7 +3,7 @@ import { getSession } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 
 function isAuthorized(role?: string) {
-  return role === "admin" || role === "overall" || role === "editorial";
+  return !!role;
 }
 
 /**
@@ -17,7 +17,7 @@ export async function GET(
   try {
     const session = await getSession();
     if (!session || !isAuthorized(session.role)) {
-      return NextResponse.json({ error: "Forbidden: Super Admin or President only" }, { status: 403 });
+      return NextResponse.json({ error: "Forbidden: Admin access required" }, { status: 403 });
     }
 
     const { id } = await params;
@@ -70,7 +70,7 @@ export async function PUT(
   try {
     const session = await getSession();
     if (!session || !isAuthorized(session.role)) {
-      return NextResponse.json({ error: "Forbidden: Super Admin or President only" }, { status: 403 });
+      return NextResponse.json({ error: "Forbidden: Admin access required" }, { status: 403 });
     }
 
     const { id } = await params;
@@ -134,7 +134,7 @@ export async function DELETE(
   try {
     const session = await getSession();
     if (!session || !isAuthorized(session.role)) {
-      return NextResponse.json({ error: "Forbidden: Super Admin or President only" }, { status: 403 });
+      return NextResponse.json({ error: "Forbidden: Admin access required" }, { status: 403 });
     }
 
     const { id } = await params;

@@ -117,7 +117,7 @@ const ALL_MENU_ITEMS = [
   { href: "/sponsors", icon: IconBriefcase, label: "Sponsors", roles: ["admin", "partnership"] },
   { href: "/elections", icon: IconChecklist, label: "Elections", roles: ["admin", "electoral"] },
   { href: "/voters", icon: IconUserCheck, label: "Voters", roles: ["admin", "electoral"] },
-  { href: "/showdown", icon: IconDeviceGamepad2, label: "Showdown", roles: ["admin", "overall", "editorial"] },
+  { href: "/showdown", icon: IconDeviceGamepad2, label: "Showdown", roles: ALL_ROLES },
 ];
 
 interface SidebarProps {
