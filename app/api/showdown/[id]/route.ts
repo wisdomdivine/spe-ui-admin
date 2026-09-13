@@ -3,7 +3,7 @@ import { getSession } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 
 function isAuthorized(role?: string) {
-  return role === "admin" || role === "overall";
+  return role === "admin" || role === "overall" || role === "editorial";
 }
 
 /**

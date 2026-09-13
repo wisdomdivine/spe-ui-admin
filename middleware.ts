@@ -10,9 +10,9 @@ import { getSessionFromRequest } from "@/lib/auth";
 const ROLE_PAGES: Record<string, string[]> = {
   programs:    ["/events"],
   membership:  ["/events"],
-  editorial:   ["/analytics", "/email-analytics", "/submissions", "/blogs", "/newsletter"],
+  editorial:   ["/analytics", "/email-analytics", "/submissions", "/blogs", "/newsletter", "/showdown"],
   dni:         ["/spotlight"],
-  overall:     ["/team"],
+  overall:     ["/team", "/showdown"],
   partnership: ["/sponsors"],
   electoral:   ["/elections", "/voters", "/email-analytics"],
 };
@@ -21,7 +21,7 @@ export async function middleware(req: NextRequest) {
   try {
     const path = req.nextUrl.pathname;
 
-    /* ── Always skip these ── */
+    // Always skip these
     if (
       path === "/login" ||
       path === "/login/" ||
@@ -34,7 +34,7 @@ export async function middleware(req: NextRequest) {
       return NextResponse.next();
     }
 
-    /* ── Session check ── */
+    // Session check
     let session;
     try {
       session = await getSessionFromRequest(req);
@@ -42,7 +42,7 @@ export async function middleware(req: NextRequest) {
       session = null;
     }
 
-    /* ── API routes: 401, never redirect ── */
+    // API routes: 401, never redirect
     if (path.startsWith("/api/") || path.startsWith("/api")) {
       // Allow cron processor endpoint with valid cron secret (no session cookie needed)
       if (path.startsWith("/api/email-queue/process")) {
@@ -62,12 +62,12 @@ export async function middleware(req: NextRequest) {
       return NextResponse.next();
     }
 
-    /* ── No session → login ── */
+    // No session -> login
     if (!session) {
       return NextResponse.redirect(new URL("/login", req.url));
     }
 
-    /* ── Role check (never redirect from /, /media, /leaderboard) ── */
+    // Role check (never redirect from /, /media, /leaderboard)
     const role = session.role;
     if (
       role !== "admin" &&
