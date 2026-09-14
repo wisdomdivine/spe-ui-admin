@@ -14,6 +14,7 @@ const SITE_DESCRIPTION =
   "Administrative Panel for SPE Student Chapter, University of Ibadan";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://admin.speui.org"),
   title: {
     default: SITE_NAME,
     template: `%s | ${SITE_NAME}`,
