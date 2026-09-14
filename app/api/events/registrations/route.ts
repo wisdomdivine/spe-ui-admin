@@ -32,9 +32,10 @@ export async function GET(req: NextRequest) {
 }
 
 /**
- * PUT /api/events/registrations - update attendance / day claiming checkboxes
+ * Handle updating attendance / day claiming checkboxes.
+ * Enforces one-way transition: once checked (true), a day can never be unchecked.
  */
-export async function PUT(req: NextRequest) {
+async function handleUpdate(req: NextRequest) {
   try {
     const session = await getSession();
     if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -46,15 +47,29 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: "Missing registration ID" }, { status: 400 });
     }
 
+    // Fetch existing record to guarantee checked states are strictly permanent
+    const { data: existing, error: fetchErr } = await supabase
+      .from("event_registrations")
+      .select("day1_claimed, day2_claimed, day3_claimed, day4_claimed, day5_claimed")
+      .eq("id", id)
+      .single();
+
+    if (fetchErr || !existing) {
+      return NextResponse.json({ error: "Registration not found" }, { status: 404 });
+    }
+
+    // Enforce strictly one-way check: existing true remains true forever
+    const updatePayload = {
+      day1_claimed: Boolean(existing.day1_claimed || day1_claimed === true),
+      day2_claimed: Boolean(existing.day2_claimed || day2_claimed === true),
+      day3_claimed: Boolean(existing.day3_claimed || day3_claimed === true),
+      day4_claimed: Boolean(existing.day4_claimed || day4_claimed === true),
+      day5_claimed: Boolean(existing.day5_claimed || day5_claimed === true),
+    };
+
     const { data, error } = await supabase
       .from("event_registrations")
-      .update({
-        day1_claimed: day1_claimed ?? false,
-        day2_claimed: day2_claimed ?? false,
-        day3_claimed: day3_claimed ?? false,
-        day4_claimed: day4_claimed ?? false,
-        day5_claimed: day5_claimed ?? false,
-      })
+      .update(updatePayload)
       .eq("id", id)
       .select()
       .single();
@@ -64,4 +79,12 @@ export async function PUT(req: NextRequest) {
   } catch {
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
+}
+
+export async function PATCH(req: NextRequest) {
+  return handleUpdate(req);
+}
+
+export async function PUT(req: NextRequest) {
+  return handleUpdate(req);
 }

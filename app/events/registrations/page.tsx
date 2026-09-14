@@ -75,6 +75,16 @@ function RegistrationsContent() {
   };
 
   const handleClaimChange = async (reg: Registration, dayNum: number) => {
+    // Once checked, a day can never be unchecked
+    const isAlreadyClaimed =
+      (dayNum === 1 && reg.day1_claimed) ||
+      (dayNum === 2 && reg.day2_claimed) ||
+      (dayNum === 3 && reg.day3_claimed) ||
+      (dayNum === 4 && reg.day4_claimed) ||
+      (dayNum === 5 && reg.day5_claimed);
+
+    if (isAlreadyClaimed) return;
+
     const updatedFields = {
       id: reg.id,
       day1_claimed: dayNum === 1 ? true : reg.day1_claimed,
@@ -470,7 +480,7 @@ function RegistrationsContent() {
                             </div>
                           ) : (
                             <span className="text-xs font-bold text-gray-300">
-                              —
+                              -
                             </span>
                           )}
                         </td>
@@ -479,63 +489,63 @@ function RegistrationsContent() {
                         <td className="px-8 py-6">
                           <div className="flex gap-4 items-center">
                             {/* Day 1 */}
-                            <label className="flex items-center gap-1.5 cursor-pointer">
+                            <label className={`flex items-center gap-1.5 ${reg.day1_claimed ? 'cursor-not-allowed opacity-90' : 'cursor-pointer'}`}>
                               <input
                                 type="checkbox"
                                 checked={reg.day1_claimed}
                                 disabled={reg.day1_claimed}
-                                onChange={() => handleClaimChange(reg, 1)}
+                                onChange={() => !reg.day1_claimed && handleClaimChange(reg, 1)}
                                 className="rounded border-gray-200 text-blue-600 focus:ring-blue-500 w-4 h-4 cursor-pointer disabled:cursor-not-allowed"
                               />
                               <span className={`text-[10px] font-black uppercase tracking-wider ${reg.day1_claimed ? 'text-green-600 font-black' : 'text-gray-400 font-bold'}`}>D1</span>
                             </label>
 
                             {/* Day 2 */}
-                            <label className={`flex items-center gap-1.5 ${(!reg.day1_claimed || reg.day2_claimed) ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
+                            <label className={`flex items-center gap-1.5 ${reg.day2_claimed ? 'cursor-not-allowed opacity-90' : 'cursor-pointer'}`}>
                               <input
                                 type="checkbox"
                                 checked={reg.day2_claimed}
-                                disabled={!reg.day1_claimed || reg.day2_claimed}
-                                onChange={() => handleClaimChange(reg, 2)}
+                                disabled={reg.day2_claimed}
+                                onChange={() => !reg.day2_claimed && handleClaimChange(reg, 2)}
                                 className="rounded border-gray-200 text-blue-600 focus:ring-blue-500 w-4 h-4 cursor-pointer disabled:cursor-not-allowed"
                               />
-                              <span className={`text-[10px] font-black uppercase tracking-wider ${(reg.day2_claimed) ? 'text-green-600 font-black' : 'text-gray-400 font-bold'}`}>D2</span>
+                              <span className={`text-[10px] font-black uppercase tracking-wider ${reg.day2_claimed ? 'text-green-600 font-black' : 'text-gray-400 font-bold'}`}>D2</span>
                             </label>
 
                             {/* Day 3 */}
-                            <label className={`flex items-center gap-1.5 ${(!reg.day2_claimed || reg.day3_claimed) ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
+                            <label className={`flex items-center gap-1.5 ${reg.day3_claimed ? 'cursor-not-allowed opacity-90' : 'cursor-pointer'}`}>
                               <input
                                 type="checkbox"
                                 checked={reg.day3_claimed}
-                                disabled={!reg.day2_claimed || reg.day3_claimed}
-                                onChange={() => handleClaimChange(reg, 3)}
+                                disabled={reg.day3_claimed}
+                                onChange={() => !reg.day3_claimed && handleClaimChange(reg, 3)}
                                 className="rounded border-gray-200 text-blue-600 focus:ring-blue-500 w-4 h-4 cursor-pointer disabled:cursor-not-allowed"
                               />
-                              <span className={`text-[10px] font-black uppercase tracking-wider ${(reg.day3_claimed) ? 'text-green-600 font-black' : 'text-gray-400 font-bold'}`}>D3</span>
+                              <span className={`text-[10px] font-black uppercase tracking-wider ${reg.day3_claimed ? 'text-green-600 font-black' : 'text-gray-400 font-bold'}`}>D3</span>
                             </label>
 
                             {/* Day 4 */}
-                            <label className={`flex items-center gap-1.5 ${(!reg.day3_claimed || reg.day4_claimed) ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
+                            <label className={`flex items-center gap-1.5 ${reg.day4_claimed ? 'cursor-not-allowed opacity-90' : 'cursor-pointer'}`}>
                               <input
                                 type="checkbox"
                                 checked={reg.day4_claimed}
-                                disabled={!reg.day3_claimed || reg.day4_claimed}
-                                onChange={() => handleClaimChange(reg, 4)}
+                                disabled={reg.day4_claimed}
+                                onChange={() => !reg.day4_claimed && handleClaimChange(reg, 4)}
                                 className="rounded border-gray-200 text-blue-600 focus:ring-blue-500 w-4 h-4 cursor-pointer disabled:cursor-not-allowed"
                               />
-                              <span className={`text-[10px] font-black uppercase tracking-wider ${(reg.day4_claimed) ? 'text-green-600 font-black' : 'text-gray-400 font-bold'}`}>D4</span>
+                              <span className={`text-[10px] font-black uppercase tracking-wider ${reg.day4_claimed ? 'text-green-600 font-black' : 'text-gray-400 font-bold'}`}>D4</span>
                             </label>
 
                             {/* Day 5 */}
-                            <label className={`flex items-center gap-1.5 ${(!reg.day4_claimed || reg.day5_claimed) ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
+                            <label className={`flex items-center gap-1.5 ${reg.day5_claimed ? 'cursor-not-allowed opacity-90' : 'cursor-pointer'}`}>
                               <input
                                 type="checkbox"
                                 checked={reg.day5_claimed}
-                                disabled={!reg.day4_claimed || reg.day5_claimed}
-                                onChange={() => handleClaimChange(reg, 5)}
+                                disabled={reg.day5_claimed}
+                                onChange={() => !reg.day5_claimed && handleClaimChange(reg, 5)}
                                 className="rounded border-gray-200 text-blue-600 focus:ring-blue-500 w-4 h-4 cursor-pointer disabled:cursor-not-allowed"
                               />
-                              <span className={`text-[10px] font-black uppercase tracking-wider ${(reg.day5_claimed) ? 'text-green-600 font-black' : 'text-gray-400 font-bold'}`}>D5</span>
+                              <span className={`text-[10px] font-black uppercase tracking-wider ${reg.day5_claimed ? 'text-green-600 font-black' : 'text-gray-400 font-bold'}`}>D5</span>
                             </label>
                           </div>
                         </td>
@@ -586,7 +596,7 @@ function RegistrationsContent() {
                             </div>
                           ) : (
                             <span className="text-xs font-bold text-gray-300">
-                              —
+                              -
                             </span>
                           )}
                         </td>
