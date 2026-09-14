@@ -60,6 +60,7 @@ function RegistrationsContent() {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedEvent, setSelectedEvent] = useState<string>(initialEventFilter);
+  const [selectedStatsDay, setSelectedStatsDay] = useState<number>(1);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(25);
@@ -205,6 +206,43 @@ function RegistrationsContent() {
       waitlist: targetList.filter((r) => !r.is_spe_member).length,
     };
   }, [registrations, selectedEvent]);
+
+  // Daily check-in stats calculation for selected day
+  const dayStats = useMemo(() => {
+    const targetList =
+      selectedEvent === "All"
+        ? registrations
+        : registrations.filter(
+            (r) => r.event_name.toLowerCase() === selectedEvent.toLowerCase()
+          );
+
+    const daySelectedAttendees = targetList.filter((r) =>
+      isDaySelected(r.selected_days, selectedStatsDay)
+    );
+
+    const checkedInCount = daySelectedAttendees.filter((r) => {
+      if (selectedStatsDay === 1) return r.day1_claimed;
+      if (selectedStatsDay === 2) return r.day2_claimed;
+      if (selectedStatsDay === 3) return r.day3_claimed;
+      if (selectedStatsDay === 4) return r.day4_claimed;
+      if (selectedStatsDay === 5) return r.day5_claimed;
+      return false;
+    }).length;
+
+    const notCheckedInCount = Math.max(0, daySelectedAttendees.length - checkedInCount);
+    const checkInRate =
+      daySelectedAttendees.length > 0
+        ? Math.round((checkedInCount / daySelectedAttendees.length) * 100)
+        : 0;
+
+    return {
+      day: selectedStatsDay,
+      totalExpected: daySelectedAttendees.length,
+      checkedIn: checkedInCount,
+      notCheckedIn: notCheckedInCount,
+      checkInRate,
+    };
+  }, [registrations, selectedEvent, selectedStatsDay]);
 
   const formatDate = (isoString: string) => {
     try {
@@ -352,7 +390,7 @@ function RegistrationsContent() {
         </div>
 
         {/* Overview Stat Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-6">
           <div className="bg-white p-6 rounded-[2rem] border border-gray-100 flex items-center gap-5">
             <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-black">
               <IconUsers size={24} />
@@ -392,6 +430,80 @@ function RegistrationsContent() {
               <h4 className="text-2xl font-black text-gray-950 mt-1">
                 {stats.waitlist}
               </h4>
+            </div>
+          </div>
+        </div>
+
+        {/* Daily Check-In Attendance Tracker */}
+        <div className="bg-white p-6 rounded-[2.5rem] border border-gray-100 mb-10">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <span className="text-[10px] font-black uppercase tracking-widest text-blue-600">
+                Daily Check-In Tracker
+              </span>
+              <h3 className="text-base font-black text-gray-950 mt-0.5">
+                Day {selectedStatsDay} Attendance Breakdown
+              </h3>
+            </div>
+
+            {/* Day Toggles */}
+            <div className="flex items-center gap-1.5 bg-gray-50 p-1.5 rounded-2xl border border-gray-100 self-start sm:self-auto overflow-x-auto">
+              {[1, 2, 3, 4, 5].map((d) => (
+                <button
+                  key={d}
+                  onClick={() => setSelectedStatsDay(d)}
+                  className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap ${
+                    selectedStatsDay === d
+                      ? "bg-white text-gray-950 shadow-sm border border-gray-100"
+                      : "text-gray-400 hover:text-gray-700 hover:bg-gray-100/60"
+                  }`}
+                >
+                  Day {d}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* 2 Cards Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            {/* Card 1: Checked In */}
+            <div className="p-6 rounded-[2rem] bg-emerald-50/50 border border-emerald-100 flex items-center justify-between">
+              <div className="flex items-center gap-5">
+                <div className="w-14 h-14 rounded-2xl bg-emerald-100/80 text-emerald-700 flex items-center justify-center font-black shrink-0">
+                  <IconCircleCheck size={26} />
+                </div>
+                <div>
+                  <p className="text-[10px] font-black uppercase text-emerald-700/80 tracking-widest">
+                    Day {selectedStatsDay} Checked In
+                  </p>
+                  <h4 className="text-3xl font-black text-emerald-950 mt-0.5">
+                    {dayStats.checkedIn}
+                  </h4>
+                  <p className="text-[11px] font-bold text-emerald-700 mt-1">
+                    {dayStats.checkInRate}% of {dayStats.totalExpected} registered attendees
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Card 2: Not Checked In */}
+            <div className="p-6 rounded-[2rem] bg-amber-50/40 border border-amber-100 flex items-center justify-between">
+              <div className="flex items-center gap-5">
+                <div className="w-14 h-14 rounded-2xl bg-amber-100/80 text-amber-700 flex items-center justify-center font-black shrink-0">
+                  <IconClock size={26} />
+                </div>
+                <div>
+                  <p className="text-[10px] font-black uppercase text-amber-700/80 tracking-widest">
+                    Day {selectedStatsDay} Not Checked In
+                  </p>
+                  <h4 className="text-3xl font-black text-amber-950 mt-0.5">
+                    {dayStats.notCheckedIn}
+                  </h4>
+                  <p className="text-[11px] font-bold text-amber-700 mt-1">
+                    Pending check-in out of {dayStats.totalExpected} expected
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
