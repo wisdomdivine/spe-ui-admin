@@ -41,6 +41,17 @@ interface Registration {
   selected_days: string | null;
 }
 
+function isDaySelected(selectedDaysStr: string | null | undefined, dayNum: number): boolean {
+  if (!selectedDaysStr || !selectedDaysStr.trim()) return true;
+  const str = selectedDaysStr.toLowerCase();
+  return (
+    str.includes(`day ${dayNum}`) ||
+    str.includes(`day${dayNum}`) ||
+    str.includes(`d${dayNum}`) ||
+    str.split(/[\s,]+/).includes(String(dayNum))
+  );
+}
+
 function RegistrationsContent() {
   const searchParams = useSearchParams();
   const initialEventFilter = searchParams.get("event") || "All";
@@ -75,6 +86,9 @@ function RegistrationsContent() {
   };
 
   const handleClaimChange = async (reg: Registration, dayNum: number) => {
+    // If attendee did not select this day, ignore
+    if (!isDaySelected(reg.selected_days, dayNum)) return;
+
     // Once checked, a day can never be unchecked
     const isAlreadyClaimed =
       (dayNum === 1 && reg.day1_claimed) ||
@@ -488,65 +502,50 @@ function RegistrationsContent() {
                         {/* Day Claims */}
                         <td className="px-8 py-6">
                           <div className="flex gap-4 items-center">
-                            {/* Day 1 */}
-                            <label className={`flex items-center gap-1.5 ${reg.day1_claimed ? 'cursor-not-allowed opacity-90' : 'cursor-pointer'}`}>
-                              <input
-                                type="checkbox"
-                                checked={reg.day1_claimed}
-                                disabled={reg.day1_claimed}
-                                onChange={() => !reg.day1_claimed && handleClaimChange(reg, 1)}
-                                className="rounded border-gray-200 text-blue-600 focus:ring-blue-500 w-4 h-4 cursor-pointer disabled:cursor-not-allowed"
-                              />
-                              <span className={`text-[10px] font-black uppercase tracking-wider ${reg.day1_claimed ? 'text-green-600 font-black' : 'text-gray-400 font-bold'}`}>D1</span>
-                            </label>
+                            {[1, 2, 3, 4, 5].map((dayNum) => {
+                              const isSelected = isDaySelected(reg.selected_days, dayNum);
+                              const isClaimed = !!reg[`day${dayNum}_claimed` as keyof Registration];
+                              const dayLabel = `D${dayNum}`;
 
-                            {/* Day 2 */}
-                            <label className={`flex items-center gap-1.5 ${reg.day2_claimed ? 'cursor-not-allowed opacity-90' : 'cursor-pointer'}`}>
-                              <input
-                                type="checkbox"
-                                checked={reg.day2_claimed}
-                                disabled={reg.day2_claimed}
-                                onChange={() => !reg.day2_claimed && handleClaimChange(reg, 2)}
-                                className="rounded border-gray-200 text-blue-600 focus:ring-blue-500 w-4 h-4 cursor-pointer disabled:cursor-not-allowed"
-                              />
-                              <span className={`text-[10px] font-black uppercase tracking-wider ${reg.day2_claimed ? 'text-green-600 font-black' : 'text-gray-400 font-bold'}`}>D2</span>
-                            </label>
+                              if (!isSelected) {
+                                return (
+                                  <div
+                                    key={dayNum}
+                                    className="flex items-center gap-1.5 cursor-not-allowed opacity-50 select-none"
+                                    title={`Day ${dayNum} not selected`}
+                                  >
+                                    <div className="w-4 h-4 rounded-[4px] bg-black border border-black shadow-xs flex items-center justify-center shrink-0" />
+                                    <span className="text-[10px] font-black uppercase tracking-wider text-gray-400">
+                                      {dayLabel}
+                                    </span>
+                                  </div>
+                                );
+                              }
 
-                            {/* Day 3 */}
-                            <label className={`flex items-center gap-1.5 ${reg.day3_claimed ? 'cursor-not-allowed opacity-90' : 'cursor-pointer'}`}>
-                              <input
-                                type="checkbox"
-                                checked={reg.day3_claimed}
-                                disabled={reg.day3_claimed}
-                                onChange={() => !reg.day3_claimed && handleClaimChange(reg, 3)}
-                                className="rounded border-gray-200 text-blue-600 focus:ring-blue-500 w-4 h-4 cursor-pointer disabled:cursor-not-allowed"
-                              />
-                              <span className={`text-[10px] font-black uppercase tracking-wider ${reg.day3_claimed ? 'text-green-600 font-black' : 'text-gray-400 font-bold'}`}>D3</span>
-                            </label>
-
-                            {/* Day 4 */}
-                            <label className={`flex items-center gap-1.5 ${reg.day4_claimed ? 'cursor-not-allowed opacity-90' : 'cursor-pointer'}`}>
-                              <input
-                                type="checkbox"
-                                checked={reg.day4_claimed}
-                                disabled={reg.day4_claimed}
-                                onChange={() => !reg.day4_claimed && handleClaimChange(reg, 4)}
-                                className="rounded border-gray-200 text-blue-600 focus:ring-blue-500 w-4 h-4 cursor-pointer disabled:cursor-not-allowed"
-                              />
-                              <span className={`text-[10px] font-black uppercase tracking-wider ${reg.day4_claimed ? 'text-green-600 font-black' : 'text-gray-400 font-bold'}`}>D4</span>
-                            </label>
-
-                            {/* Day 5 */}
-                            <label className={`flex items-center gap-1.5 ${reg.day5_claimed ? 'cursor-not-allowed opacity-90' : 'cursor-pointer'}`}>
-                              <input
-                                type="checkbox"
-                                checked={reg.day5_claimed}
-                                disabled={reg.day5_claimed}
-                                onChange={() => !reg.day5_claimed && handleClaimChange(reg, 5)}
-                                className="rounded border-gray-200 text-blue-600 focus:ring-blue-500 w-4 h-4 cursor-pointer disabled:cursor-not-allowed"
-                              />
-                              <span className={`text-[10px] font-black uppercase tracking-wider ${reg.day5_claimed ? 'text-green-600 font-black' : 'text-gray-400 font-bold'}`}>D5</span>
-                            </label>
+                              return (
+                                <label
+                                  key={dayNum}
+                                  className={`flex items-center gap-1.5 ${
+                                    isClaimed ? "cursor-not-allowed opacity-90" : "cursor-pointer"
+                                  }`}
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={isClaimed}
+                                    disabled={isClaimed}
+                                    onChange={() => !isClaimed && handleClaimChange(reg, dayNum)}
+                                    className="rounded border-gray-200 text-blue-600 focus:ring-blue-500 w-4 h-4 cursor-pointer disabled:cursor-not-allowed"
+                                  />
+                                  <span
+                                    className={`text-[10px] font-black uppercase tracking-wider ${
+                                      isClaimed ? "text-green-600 font-black" : "text-gray-400 font-bold"
+                                    }`}
+                                  >
+                                    {dayLabel}
+                                  </span>
+                                </label>
+                              );
+                            })}
                           </div>
                         </td>
 
