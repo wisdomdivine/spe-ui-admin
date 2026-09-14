@@ -1,4 +1,5 @@
 import SidebarWrapper from "../components/SidebarWrapper";
+import ScreenshotProtection from "../components/ScreenshotProtection";
 import type { Metadata } from "next";
 import { Host_Grotesk } from "next/font/google";
 import "./globals.css";
@@ -66,6 +67,7 @@ export default function RootLayout({
   return (
     <html lang="en" translate="no" className="notranslate">
       <body className={`${hostGrotesk.variable} font-sans antialiased text-gray-900 bg-[#f8faff]`}>
+        <ScreenshotProtection />
         <SidebarWrapper>
           {children}
         </SidebarWrapper>
