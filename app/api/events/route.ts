@@ -44,6 +44,7 @@ export async function POST(req: NextRequest) {
         event_link: body.event_link || null,
         status: body.status || "Draft",
         description: body.description || "",
+        is_registration_open: body.is_registration_open ?? true,
       })
       .select()
       .single();

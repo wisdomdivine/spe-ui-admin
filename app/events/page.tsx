@@ -36,12 +36,14 @@ interface Event {
   event_link?: string | null;
   status: "Upcoming" | "Ongoing" | "Draft" | "Completed";
   description: string;
+  is_registration_open?: boolean;
 }
 
 export default function EventsPage() {
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showMediaPicker, setShowMediaPicker] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -56,11 +58,12 @@ export default function EventsPage() {
     youtube_url: "",
     event_link: "",
     status: "Upcoming" as "Upcoming" | "Ongoing" | "Draft" | "Completed",
-    description: ""
+    description: "",
+    is_registration_open: true,
   });
 
   const resetForm = () => {
-    setFormData({ title: "", date: "", time: "", location: "", image_url: "", youtube_url: "", event_link: "", status: "Upcoming", description: "" });
+    setFormData({ title: "", date: "", time: "", location: "", image_url: "", youtube_url: "", event_link: "", status: "Upcoming", description: "", is_registration_open: true });
     setEditingId(null);
   };
 
@@ -73,6 +76,32 @@ export default function EventsPage() {
       const res = await fetch("/api/events");
       if (res.ok) setEvents(await res.json());
     } catch {} finally { setLoading(false); }
+  };
+
+  const handleToggleRegistration = async (event: Event) => {
+    const current = event.is_registration_open !== false;
+    const next = !current;
+    setTogglingId(event.id);
+    
+    // Optimistic UI update
+    setEvents(prev => prev.map(e => e.id === event.id ? { ...e, is_registration_open: next } : e));
+
+    try {
+      const res = await fetch(`/api/events/${event.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ is_registration_open: next }),
+      });
+      if (!res.ok) {
+        // Revert on error
+        setEvents(prev => prev.map(e => e.id === event.id ? { ...e, is_registration_open: current } : e));
+      }
+    } catch {
+      // Revert on error
+      setEvents(prev => prev.map(e => e.id === event.id ? { ...e, is_registration_open: current } : e));
+    } finally {
+      setTogglingId(null);
+    }
   };
 
   const handleMediaSelect = (file: any) => {
@@ -127,6 +156,7 @@ export default function EventsPage() {
       event_link: event.event_link || "",
       status: event.status,
       description: event.description || "",
+      is_registration_open: event.is_registration_open !== false,
     });
     setEditingId(event.id);
     setShowCreateModal(true);
@@ -252,6 +282,44 @@ export default function EventsPage() {
                   </div>
 
                   <div className="flex flex-col gap-3 pt-6 mt-6 border-t border-gray-50">
+                    {/* Registration Status & Instant Toggle */}
+                    <div className="bg-gray-50/90 rounded-2xl p-3.5 border border-gray-100 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                          event.is_registration_open !== false ? "bg-emerald-500 animate-pulse" : "bg-amber-500"
+                        }`} />
+                        <div className="min-w-0">
+                          <p className="text-[10px] font-black uppercase tracking-wider text-gray-900 truncate">
+                            Registration: {event.is_registration_open !== false ? "Open" : "Closed"}
+                          </p>
+                          <p className="text-[9px] font-medium text-gray-400 truncate">
+                            {event.is_registration_open !== false ? "Accepting form signups" : "Registration form closed"}
+                          </p>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={togglingId === event.id}
+                        onClick={() => handleToggleRegistration(event)}
+                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none disabled:opacity-50 ${
+                          event.is_registration_open !== false ? "bg-emerald-500" : "bg-gray-300"
+                        }`}
+                        title={event.is_registration_open !== false ? "Click to close registration" : "Click to open registration"}
+                      >
+                        <span className="sr-only">Toggle registration</span>
+                        <span
+                          className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out flex items-center justify-center ${
+                            event.is_registration_open !== false ? "translate-x-5" : "translate-x-0"
+                          }`}
+                        >
+                          {togglingId === event.id && (
+                            <IconLoader2 size={10} className="animate-spin text-gray-500" />
+                          )}
+                        </span>
+                      </button>
+                    </div>
+
                     <Link
                       href={`/events/registrations?event=${encodeURIComponent(event.title)}`}
                       className="w-full bg-blue-50 hover:bg-blue-100 text-blue-600 font-black text-[10px] uppercase tracking-widest py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition-all"
@@ -405,6 +473,31 @@ export default function EventsPage() {
                       </button>
                     ))}
                   </div>
+                </div>
+
+                {/* Registration Open/Closed Toggle */}
+                <div className="p-5 bg-gray-50 rounded-2xl border border-gray-100 flex items-center justify-between gap-4">
+                  <div>
+                    <label className="text-[10px] font-black uppercase text-gray-900 tracking-widest block">
+                      Registration Form
+                    </label>
+                    <p className="text-xs font-medium text-gray-500 mt-1">
+                      {formData.is_registration_open ? "Registration is open and accepting new attendees." : "Registration is closed (closed screen will be displayed to visitors)."}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setFormData({ ...formData, is_registration_open: !formData.is_registration_open })}
+                    className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
+                      formData.is_registration_open ? "bg-emerald-500" : "bg-gray-300"
+                    }`}
+                  >
+                    <span
+                      className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
+                        formData.is_registration_open ? "translate-x-5" : "translate-x-0"
+                      }`}
+                    />
+                  </button>
                 </div>
 
                 <div className="space-y-3">
