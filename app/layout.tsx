@@ -1,7 +1,5 @@
 import SidebarWrapper from "../components/SidebarWrapper";
 import ScreenshotProtection from "../components/ScreenshotProtection";
-import { ThemeProvider } from "../components/ThemeProvider";
-import ThemeToggle from "../components/ThemeToggle";
 import type { Metadata } from "next";
 import { Host_Grotesk } from "next/font/google";
 import "./globals.css";
@@ -68,33 +66,25 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" translate="no" className="notranslate" suppressHydrationWarning>
+    <html lang="en" translate="no" className="notranslate">
       <head>
         <script
           dangerouslySetInnerHTML={{
             __html: `
               try {
-                var t = localStorage.getItem('spe_admin_theme');
-                if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                  document.documentElement.classList.add('dark');
-                  document.documentElement.setAttribute('data-theme', 'dark');
-                } else {
-                  document.documentElement.classList.remove('dark');
-                  document.documentElement.setAttribute('data-theme', 'light');
-                }
+                localStorage.removeItem('spe_admin_theme');
+                document.documentElement.classList.remove('dark');
+                document.documentElement.setAttribute('data-theme', 'light');
               } catch(e) {}
             `,
           }}
         />
       </head>
-      <body className={`${hostGrotesk.variable} font-sans antialiased text-gray-900 bg-[#f8faff] transition-colors duration-300`}>
-        <ThemeProvider>
-          <ScreenshotProtection />
-          <ThemeToggle />
-          <SidebarWrapper>
-            {children}
-          </SidebarWrapper>
-        </ThemeProvider>
+      <body className={`${hostGrotesk.variable} font-sans antialiased text-gray-900 bg-[#f8faff]`}>
+        <ScreenshotProtection />
+        <SidebarWrapper>
+          {children}
+        </SidebarWrapper>
       </body>
     </html>
   );
