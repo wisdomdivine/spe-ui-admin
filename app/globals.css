@@ -1,13 +1,26 @@
 /* Relative path: Turbopack resolves bare "tailwindcss" from $HOME when a parent lockfile exists */
 @import "../node_modules/tailwindcss/index.css";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
+  --background: #f8faff;
   --foreground: #171717;
   --blue-600: #2563eb;
   --blue-500: #3b82f6;
   --blue-50: #eff6ff;
   --f8faff: #f8faff;
+  color-scheme: light;
+}
+
+.dark, [data-theme="dark"] {
+  --background: #090a10;
+  --foreground: #f4f4f6;
+  --blue-600: #3b82f6;
+  --blue-500: #60a5fa;
+  --blue-50: #171a2b;
+  --f8faff: #090a10;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -18,6 +31,94 @@
   --color-blue-500: var(--blue-500);
   --color-blue-50: var(--blue-50);
   --color-f8faff: var(--f8faff);
+}
+
+/* ── Universal Admin Dark Mode Theme ── */
+.dark body {
+  background-color: #090a10 !important;
+  color: #f4f4f6 !important;
+}
+
+.dark .bg-\[\#f8faff\],
+.dark .bg-\[\#F9FAFB\] {
+  background-color: #090a10 !important;
+}
+
+.dark .bg-white {
+  background-color: #121420 !important;
+}
+
+.dark .bg-gray-50 {
+  background-color: #171a2b !important;
+}
+
+.dark .bg-gray-100 {
+  background-color: #1e2238 !important;
+}
+
+.dark .text-gray-950,
+.dark .text-gray-900,
+.dark .text-neutral-900,
+.dark .text-black {
+  color: #f8fafc !important;
+}
+
+.dark .text-gray-800 {
+  color: #e2e8f0 !important;
+}
+
+.dark .text-gray-700 {
+  color: #cbd5e1 !important;
+}
+
+.dark .text-gray-600 {
+  color: #94a3b8 !important;
+}
+
+.dark .text-gray-500,
+.dark .text-gray-400 {
+  color: #64748b !important;
+}
+
+.dark .border-gray-50,
+.dark .border-gray-100 {
+  border-color: #1e2238 !important;
+}
+
+.dark .border-gray-200 {
+  border-color: #2b3252 !important;
+}
+
+.dark .border-gray-300 {
+  border-color: #3b456e !important;
+}
+
+/* Sidebar & Navigation in Dark Mode */
+.dark aside {
+  background-color: #0d0f18 !important;
+  border-color: transparent !important;
+}
+
+.dark .bg-white\/80 {
+  background-color: rgba(18, 20, 32, 0.85) !important;
+}
+
+/* Inputs, Textareas, and Dropdowns in Dark Mode */
+.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.dark textarea,
+.dark select {
+  background-color: #171a2b !important;
+  color: #ffffff !important;
+  border-color: #2b3252 !important;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #64748b !important;
+}
+
+.dark .ProseMirror {
+  color: #f8fafc !important;
 }
 
 /* ── Remove all shadows across the entire website ── */
