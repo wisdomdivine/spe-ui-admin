@@ -98,23 +98,5 @@ body {
   text-align: center;
 }
 
-/* ── Image caption in editor ── */
-.resizable-image-wrapper input[type="text"] {
-  font-family: inherit;
-}
 
-/* ── Anti-Screenshot & Screen Capture Protection ── */
-@media print {
-  html, body {
-    display: none !important;
-    visibility: hidden !important;
-    opacity: 0 !important;
-  }
-}
-
-img, svg, video, canvas {
-  -webkit-touch-callout: none !important;
-  -webkit-user-drag: none !important;
-  user-drag: none !important;
-}
 
