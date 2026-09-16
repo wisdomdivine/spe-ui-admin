@@ -96,6 +96,12 @@ export async function DELETE(
 
     const { id } = await params;
 
+    // Delete dependent tables first to avoid any foreign key constraints
+    await supabase.from("guest_election_ballots").delete().eq("election_id", id);
+    await supabase.from("guest_election_voter_assignments").delete().eq("election_id", id);
+    await supabase.from("guest_election_candidates").delete().eq("election_id", id);
+    await supabase.from("guest_election_positions").delete().eq("election_id", id);
+
     const { error } = await supabase
       .from("guest_elections")
       .delete()
