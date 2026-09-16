@@ -19,6 +19,7 @@ import {
 import Link from "next/link";
 import MediaPickerModal from "@/components/cms/MediaPickerModal";
 import ExcelQuestionUploadModal from "@/components/ExcelQuestionUploadModal";
+import CustomDropdown from "@/components/CustomDropdown";
 import { OPTION_COLORS } from "@/lib/showdown";
 
 export interface QuestionDraft {
@@ -109,90 +110,6 @@ function InfoTooltip({ text }: { text: string }) {
             className="absolute left-1/2 -translate-x-1/2 top-full mt-1.5 z-50 w-56 p-3 bg-gray-950 text-white text-[11px] font-medium leading-relaxed rounded-2xl border border-gray-800 pointer-events-none"
           >
             {text}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-}
-
-/** Custom Reusable Dropdown adhering strictly to SPEUI Admin minimalism */
-function CustomDropdown<T extends string | number>({
-  value,
-  options,
-  onChange,
-  icon,
-  className = "",
-}: {
-  value: T;
-  options: { value: T; label: string }[];
-  onChange: (val: T) => void;
-  icon?: React.ReactNode;
-  className?: string;
-}) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  const selectedOption =
-    options.find((o) => String(o.value) === String(value)) || options[0];
-
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  return (
-    <div ref={ref} className={`relative ${className}`}>
-      <button
-        type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        className="w-full bg-gray-50 border-none rounded-2xl px-5 py-3.5 font-bold text-sm text-gray-900 flex items-center justify-between gap-3 focus:ring-2 focus:ring-blue-500/10 outline-none transition-all hover:bg-gray-100/80 cursor-pointer"
-      >
-        <div className="flex items-center gap-2 truncate">
-          {icon}
-          <span className="truncate">{selectedOption?.label}</span>
-        </div>
-        <IconChevronDown
-          size={16}
-          className={`text-gray-400 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
-        />
-      </button>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: 4, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 4, scale: 0.98 }}
-            transition={{ duration: 0.15 }}
-            className="absolute z-50 left-0 right-0 mt-2 bg-white border border-gray-100 rounded-2xl p-1.5 shadow-none space-y-0.5 max-h-60 overflow-y-auto"
-          >
-            {options.map((opt) => {
-              const isSelected = String(opt.value) === String(value);
-              return (
-                <button
-                  key={String(opt.value)}
-                  type="button"
-                  onClick={() => {
-                    onChange(opt.value);
-                    setOpen(false);
-                  }}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-                    isSelected
-                      ? "bg-blue-50 text-blue-700"
-                      : "text-gray-700 hover:bg-gray-50 hover:text-gray-950"
-                  }`}
-                >
-                  <span>{opt.label}</span>
-                  {isSelected && <IconCheck size={14} className="text-blue-600" />}
-                </button>
-              );
-            })}
           </motion.div>
         )}
       </AnimatePresence>

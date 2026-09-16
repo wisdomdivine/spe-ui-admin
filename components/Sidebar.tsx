@@ -159,9 +159,11 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
       {/* Logo Area & Collapse Toggle */}
       <div className={`${collapsed ? "p-4 mb-2 flex items-center justify-center" : "p-8 lg:p-10 mb-4 lg:mb-6 flex items-center justify-between"}`}>
         {!collapsed && (
-          <Link href="/" className="block">
+          <Link href={role === "guest" ? "/guest/media" : "/"} className="block">
             <h1 className="text-xl font-black text-gray-900 tracking-tight leading-none mb-1">SPEUI</h1>
-            <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest leading-none">Admin Panel</p>
+            <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest leading-none">
+              {role === "guest" ? "Guest Admin" : "Admin Panel"}
+            </p>
           </Link>
         )}
         <button
@@ -201,9 +203,11 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
   const mobileContent = (
     <>
       <div className="p-8 lg:p-10 mb-4 lg:mb-6 flex items-center justify-between">
-        <Link href="/" className="block">
+        <Link href={role === "guest" ? "/guest/media" : "/"} onClick={onMobileClose} className="block">
           <h1 className="text-xl font-black text-gray-900 tracking-tight leading-none mb-1">SPEUI</h1>
-          <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest leading-none">Admin Panel</p>
+          <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest leading-none">
+            {role === "guest" ? "Guest Admin" : "Admin Panel"}
+          </p>
         </Link>
         <button
           onClick={onMobileClose}

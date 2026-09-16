@@ -21,6 +21,7 @@ import {
   IconRotate2,
   IconSend,
 } from "@tabler/icons-react";
+import CustomDropdown from "@/components/CustomDropdown";
 
 /* ═══════════════════════════════════════════════════════
    TYPES
@@ -145,34 +146,36 @@ export default function EmailAnalyticsPage() {
               Track open rates, click rates, and delivery metrics across campaigns.
             </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {/* Source filter */}
-            <select
+            <CustomDropdown
               value={source}
-              onChange={(e) => setSource(e.target.value)}
-              className="px-4 py-3 rounded-2xl border border-gray-200 text-sm font-bold text-gray-600 focus:border-blue-500 outline-none"
-            >
-              <option value="">All Sources</option>
-              <option value="newsletter">Newsletter</option>
-              <option value="voters">Voters</option>
-            </select>
+              onChange={(val) => setSource(val)}
+              options={[
+                { value: "", label: "All Sources" },
+                { value: "newsletter", label: "Newsletter" },
+                { value: "voters", label: "Voters" },
+              ]}
+              className="w-40"
+            />
 
             {/* Days filter */}
-            <select
+            <CustomDropdown
               value={days}
-              onChange={(e) => setDays(Number(e.target.value))}
-              className="px-4 py-3 rounded-2xl border border-gray-200 text-sm font-bold text-gray-600 focus:border-blue-500 outline-none"
-            >
-              <option value={7}>Last 7 days</option>
-              <option value={30}>Last 30 days</option>
-              <option value={90}>Last 90 days</option>
-              <option value={365}>Last 365 days</option>
-            </select>
+              onChange={(val) => setDays(Number(val))}
+              options={[
+                { value: 7, label: "Last 7 days" },
+                { value: 30, label: "Last 30 days" },
+                { value: 90, label: "Last 90 days" },
+                { value: 365, label: "Last 365 days" },
+              ]}
+              className="w-44"
+            />
 
             <button
               onClick={fetchAnalytics}
               disabled={loading}
-              className="flex items-center gap-2 bg-blue-50 text-blue-600 px-5 py-3 rounded-2xl font-bold text-sm hover:bg-blue-100 transition-colors"
+              className="flex items-center gap-2 bg-blue-50 text-blue-600 px-5 py-3 rounded-2xl font-bold text-sm hover:bg-blue-100 transition-colors cursor-pointer"
             >
               <IconRefresh size={16} className={loading ? "animate-spin" : ""} />
               Refresh
