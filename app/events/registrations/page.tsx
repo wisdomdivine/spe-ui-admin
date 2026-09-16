@@ -363,11 +363,11 @@ function RegistrationsContent() {
               </p>
             </div>
 
-            <div className="flex gap-4 self-start md:self-auto">
+            <div className="flex flex-wrap sm:flex-nowrap gap-3 sm:gap-4 w-full sm:w-auto">
               <button
                 onClick={fetchRegistrations}
                 disabled={isRefreshing}
-                className="group bg-gray-100 hover:bg-gray-200 active:scale-[0.98] text-gray-800 px-8 py-4 rounded-[2rem] font-black text-xs uppercase tracking-widest transition-all flex items-center gap-3 disabled:opacity-75"
+                className="group flex-1 sm:flex-none justify-center bg-gray-100 hover:bg-gray-200 active:scale-[0.98] text-gray-800 px-5 sm:px-8 py-3.5 sm:py-4 rounded-xl sm:rounded-[2rem] font-black text-xs uppercase tracking-widest transition-all flex items-center gap-3 disabled:opacity-75"
               >
                 <IconRotateClockwise
                   size={16}
@@ -380,7 +380,7 @@ function RegistrationsContent() {
               <button
                 onClick={exportToCSV}
                 disabled={filteredRegistrations.length === 0}
-                className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white px-8 py-4 rounded-[2rem] font-black text-xs uppercase tracking-widest transition-all flex items-center gap-3"
+                className="flex-1 sm:flex-none justify-center bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white px-5 sm:px-8 py-3.5 sm:py-4 rounded-xl sm:rounded-[2rem] font-black text-xs uppercase tracking-widest transition-all flex items-center gap-3"
               >
                 <IconDownload size={16} />
                 Export CSV
@@ -390,44 +390,44 @@ function RegistrationsContent() {
         </div>
 
         {/* Overview Stat Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-6">
-          <div className="bg-white p-6 rounded-[2rem] border border-gray-100 flex items-center gap-5">
-            <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-black">
-              <IconUsers size={24} />
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mb-6">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-[2rem] border border-gray-100 flex items-center gap-4 sm:gap-5">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-black shrink-0">
+              <IconUsers size={22} />
             </div>
             <div>
               <p className="text-[10px] font-black uppercase text-gray-400 tracking-widest">
                 Total Registrations
               </p>
-              <h4 className="text-2xl font-black text-gray-950 mt-1">
+              <h4 className="text-xl sm:text-2xl font-black text-gray-950 mt-1">
                 {stats.total}
               </h4>
             </div>
           </div>
 
-          <div className="bg-white p-6 rounded-[2rem] border border-gray-100 flex items-center gap-5">
-            <div className="w-14 h-14 rounded-2xl bg-green-50 text-green-600 flex items-center justify-center font-black">
-              <IconCircleCheck size={24} />
+          <div className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-[2rem] border border-gray-100 flex items-center gap-4 sm:gap-5">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-green-50 text-green-600 flex items-center justify-center font-black shrink-0">
+              <IconCircleCheck size={22} />
             </div>
             <div>
               <p className="text-[10px] font-black uppercase text-gray-400 tracking-widest">
                 Active SPE Members
               </p>
-              <h4 className="text-2xl font-black text-gray-950 mt-1">
+              <h4 className="text-xl sm:text-2xl font-black text-gray-950 mt-1">
                 {stats.activeMembers}
               </h4>
             </div>
           </div>
 
-          <div className="bg-white p-6 rounded-[2rem] border border-gray-100 flex items-center gap-5">
-            <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center font-black">
-              <IconClock size={24} />
+          <div className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-[2rem] border border-gray-100 flex items-center gap-4 sm:gap-5">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center font-black shrink-0">
+              <IconClock size={22} />
             </div>
             <div>
               <p className="text-[10px] font-black uppercase text-gray-400 tracking-widest">
                 Guest Waitlist
               </p>
-              <h4 className="text-2xl font-black text-gray-950 mt-1">
+              <h4 className="text-xl sm:text-2xl font-black text-gray-950 mt-1">
                 {stats.waitlist}
               </h4>
             </div>
@@ -435,7 +435,7 @@ function RegistrationsContent() {
         </div>
 
         {/* Daily Check-In Attendance Tracker */}
-        <div className="bg-white p-6 rounded-[2.5rem] border border-gray-100 mb-10">
+        <div className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-[2.5rem] border border-gray-100 mb-8 sm:mb-10">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
               <span className="text-[10px] font-black uppercase tracking-widest text-blue-600">
@@ -447,12 +447,12 @@ function RegistrationsContent() {
             </div>
 
             {/* Day Toggles */}
-            <div className="flex items-center gap-1.5 bg-gray-50 p-1.5 rounded-2xl border border-gray-100 self-start sm:self-auto overflow-x-auto">
+            <div className="flex items-center gap-1.5 bg-gray-50 p-1.5 rounded-xl sm:rounded-2xl border border-gray-100 self-start sm:self-auto overflow-x-auto max-w-full">
               {[1, 2, 3, 4, 5].map((d) => (
                 <button
                   key={d}
                   onClick={() => setSelectedStatsDay(d)}
-                  className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap ${
+                  className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap ${
                     selectedStatsDay === d
                       ? "bg-white text-gray-950 shadow-sm border border-gray-100"
                       : "text-gray-400 hover:text-gray-700 hover:bg-gray-100/60"
@@ -465,18 +465,18 @@ function RegistrationsContent() {
           </div>
 
           {/* 2 Cards Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
             {/* Card 1: Checked In */}
-            <div className="p-6 rounded-[2rem] bg-emerald-50/50 border border-emerald-100 flex items-center justify-between">
-              <div className="flex items-center gap-5">
-                <div className="w-14 h-14 rounded-2xl bg-emerald-100/80 text-emerald-700 flex items-center justify-center font-black shrink-0">
-                  <IconCircleCheck size={26} />
+            <div className="p-4 sm:p-6 rounded-xl sm:rounded-[2rem] bg-emerald-50/50 border border-emerald-100 flex items-center justify-between">
+              <div className="flex items-center gap-4 sm:gap-5">
+                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-emerald-100/80 text-emerald-700 flex items-center justify-center font-black shrink-0">
+                  <IconCircleCheck size={24} />
                 </div>
                 <div>
                   <p className="text-[10px] font-black uppercase text-emerald-700/80 tracking-widest">
                     Day {selectedStatsDay} Checked In
                   </p>
-                  <h4 className="text-3xl font-black text-emerald-950 mt-0.5">
+                  <h4 className="text-2xl sm:text-3xl font-black text-emerald-950 mt-0.5">
                     {dayStats.checkedIn}
                   </h4>
                   <p className="text-[11px] font-bold text-emerald-700 mt-1">
@@ -487,16 +487,16 @@ function RegistrationsContent() {
             </div>
 
             {/* Card 2: Not Checked In */}
-            <div className="p-6 rounded-[2rem] bg-amber-50/40 border border-amber-100 flex items-center justify-between">
-              <div className="flex items-center gap-5">
-                <div className="w-14 h-14 rounded-2xl bg-amber-100/80 text-amber-700 flex items-center justify-center font-black shrink-0">
-                  <IconClock size={26} />
+            <div className="p-4 sm:p-6 rounded-xl sm:rounded-[2rem] bg-amber-50/40 border border-amber-100 flex items-center justify-between">
+              <div className="flex items-center gap-4 sm:gap-5">
+                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-amber-100/80 text-amber-700 flex items-center justify-center font-black shrink-0">
+                  <IconClock size={24} />
                 </div>
                 <div>
                   <p className="text-[10px] font-black uppercase text-amber-700/80 tracking-widest">
                     Day {selectedStatsDay} Not Checked In
                   </p>
-                  <h4 className="text-3xl font-black text-amber-950 mt-0.5">
+                  <h4 className="text-2xl sm:text-3xl font-black text-amber-950 mt-0.5">
                     {dayStats.notCheckedIn}
                   </h4>
                   <p className="text-[11px] font-bold text-amber-700 mt-1">
@@ -509,16 +509,16 @@ function RegistrationsContent() {
         </div>
 
         {/* Filter Controls & Search */}
-        <div className="bg-white p-6 rounded-[2.5rem] border border-gray-100 mb-10 flex flex-col md:flex-row gap-6 items-center">
+        <div className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-[2.5rem] border border-gray-100 mb-8 sm:mb-10 flex flex-col md:flex-row gap-4 sm:gap-6 items-center">
           <div className="flex-1 relative w-full">
             <IconSearch
-              className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-300"
+              className="absolute left-5 sm:left-6 top-1/2 -translate-y-1/2 text-gray-300"
               size={18}
             />
             <input
               type="text"
               placeholder="Search attendees by name, email, code, ticket ID, department..."
-              className="w-full bg-gray-50 border-none rounded-3xl pl-14 pr-6 py-4 font-bold text-sm focus:ring-2 focus:ring-blue-500/10 placeholder-gray-300 outline-none"
+              className="w-full bg-gray-50 border-none rounded-2xl sm:rounded-3xl pl-12 sm:pl-14 pr-4 sm:pr-6 py-3.5 sm:py-4 font-bold text-sm focus:ring-2 focus:ring-blue-500/10 placeholder-gray-300 outline-none"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -533,7 +533,7 @@ function RegistrationsContent() {
               <button
                 key={evt}
                 onClick={() => setSelectedEvent(evt)}
-                className={`px-5 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest whitespace-nowrap transition-all ${
+                className={`px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl text-[10px] font-black uppercase tracking-widest whitespace-nowrap transition-all ${
                   selectedEvent.toLowerCase() === evt.toLowerCase()
                     ? "bg-gray-950 text-white"
                     : "bg-gray-50 text-gray-400 hover:bg-gray-100"
@@ -547,32 +547,32 @@ function RegistrationsContent() {
 
         {/* Table of Registrations */}
         {filteredRegistrations.length === 0 ? (
-          <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-gray-100">
-            <div className="w-20 h-20 bg-gray-50 rounded-3xl flex items-center justify-center text-gray-300 mx-auto mb-6">
-              <IconUsers size={40} />
+          <div className="text-center py-16 sm:py-24 bg-white rounded-2xl sm:rounded-[3rem] border-2 border-dashed border-gray-100">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gray-50 rounded-2xl sm:rounded-3xl flex items-center justify-center text-gray-300 mx-auto mb-4 sm:mb-6">
+              <IconUsers size={32} />
             </div>
-            <h3 className="text-xl font-black text-gray-950">
+            <h3 className="text-lg sm:text-xl font-black text-gray-950">
               No registrations found
             </h3>
-            <p className="text-gray-400 font-medium mt-1">
+            <p className="text-gray-400 font-medium text-xs sm:text-sm mt-1 px-4">
               {searchQuery
                 ? "No attendees match your search query."
                 : "Registrations will appear here once attendees sign up."}
             </p>
           </div>
         ) : (
-          <div className="bg-white rounded-[3rem] border border-gray-50 overflow-hidden w-full max-w-full">
+          <div className="bg-white rounded-2xl sm:rounded-[3rem] border border-gray-50 overflow-hidden w-full max-w-full">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-gray-50 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] whitespace-nowrap">
-                    <th className="px-8 py-7">Attendee</th>
-                    <th className="px-8 py-7">Access Code</th>
-                    <th className="px-8 py-7">Day Claims</th>
-                    <th className="px-8 py-7">Department</th>
-                    <th className="px-8 py-7">Membership Status</th>
-                    <th className="px-8 py-7">WhatsApp / Contact</th>
-                    <th className="px-8 py-7">Registered Date & Time</th>
+                    <th className="px-4 sm:px-8 py-4 sm:py-7">Attendee</th>
+                    <th className="px-4 sm:px-8 py-4 sm:py-7">Access Code</th>
+                    <th className="px-4 sm:px-8 py-4 sm:py-7">Day Claims</th>
+                    <th className="px-4 sm:px-8 py-4 sm:py-7">Department</th>
+                    <th className="px-4 sm:px-8 py-4 sm:py-7">Membership Status</th>
+                    <th className="px-4 sm:px-8 py-4 sm:py-7">WhatsApp / Contact</th>
+                    <th className="px-4 sm:px-8 py-4 sm:py-7">Registered Date & Time</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
@@ -584,7 +584,7 @@ function RegistrationsContent() {
                         className="group hover:bg-gray-50/50 transition-colors whitespace-nowrap"
                       >
                         {/* Name & Email */}
-                        <td className="px-8 py-6">
+                        <td className="px-4 sm:px-8 py-4 sm:py-6">
                           <div className="space-y-1">
                             <div className="font-black text-gray-950 text-sm">
                               {reg.name}
@@ -599,9 +599,9 @@ function RegistrationsContent() {
                         </td>
 
                         {/* Access Code */}
-                        <td className="px-8 py-6">
+                        <td className="px-4 sm:px-8 py-4 sm:py-6">
                           {reg.access_code ? (
-                            <div className="text-base font-black font-mono text-blue-600 tracking-wider">
+                            <div className="text-sm sm:text-base font-black font-mono text-blue-600 tracking-wider">
                               {reg.access_code}
                             </div>
                           ) : (
@@ -612,8 +612,8 @@ function RegistrationsContent() {
                         </td>
 
                         {/* Day Claims */}
-                        <td className="px-8 py-6">
-                          <div className="flex gap-4 items-center">
+                        <td className="px-4 sm:px-8 py-4 sm:py-6">
+                          <div className="flex gap-3 sm:gap-4 items-center">
                             {[1, 2, 3, 4, 5].map((dayNum) => {
                               const isSelected = isDaySelected(reg.selected_days, dayNum);
                               const isClaimed = !!reg[`day${dayNum}_claimed` as keyof Registration];
@@ -623,7 +623,7 @@ function RegistrationsContent() {
                                 return (
                                   <div
                                     key={dayNum}
-                                    className="flex items-center gap-1.5 cursor-not-allowed opacity-50 select-none"
+                                    className="flex items-center gap-1 sm:gap-1.5 cursor-not-allowed opacity-50 select-none"
                                     title={`Day ${dayNum} not selected`}
                                   >
                                     <div className="w-4 h-4 rounded-[4px] bg-black border border-black shadow-xs flex items-center justify-center shrink-0" />
@@ -637,7 +637,7 @@ function RegistrationsContent() {
                               return (
                                 <label
                                   key={dayNum}
-                                  className={`flex items-center gap-1.5 ${
+                                  className={`flex items-center gap-1 sm:gap-1.5 ${
                                     isClaimed ? "cursor-not-allowed opacity-90" : "cursor-pointer"
                                   }`}
                                 >
@@ -662,7 +662,7 @@ function RegistrationsContent() {
                         </td>
 
                         {/* Department */}
-                        <td className="px-8 py-6">
+                        <td className="px-4 sm:px-8 py-4 sm:py-6">
                           <div className="flex flex-col gap-1">
                             <div className="flex items-center gap-2 text-xs font-bold text-gray-700">
                               <IconBuilding size={14} className="text-gray-300" />
@@ -677,21 +677,21 @@ function RegistrationsContent() {
                         </td>
 
                         {/* Membership Status Badge */}
-                        <td className="px-8 py-6">
+                        <td className="px-4 sm:px-8 py-4 sm:py-6">
                           {reg.is_spe_member ? (
                             reg.is_membership_active ? (
-                              <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest px-3.5 py-1.5 rounded-full border text-green-700 border-green-200 bg-green-50">
+                              <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full border text-green-700 border-green-200 bg-green-50">
                                 <IconCircleCheck size={13} />
                                 Active
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest px-3.5 py-1.5 rounded-full border text-amber-700 border-amber-200 bg-amber-50">
+                              <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full border text-amber-700 border-amber-200 bg-amber-50">
                                 <IconCircleX size={13} />
                                 Inactive
                               </span>
                             )
                           ) : (
-                            <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest px-3.5 py-1.5 rounded-full border text-blue-700 border-blue-200 bg-blue-50">
+                            <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full border text-blue-700 border-blue-200 bg-blue-50">
                               <IconClock size={13} />
                               Waitlist Guest
                             </span>
@@ -699,9 +699,9 @@ function RegistrationsContent() {
                         </td>
 
                         {/* WhatsApp Number or N/A */}
-                        <td className="px-8 py-6">
+                        <td className="px-4 sm:px-8 py-4 sm:py-6">
                           {reg.whatsapp_number ? (
-                            <div className="flex items-center gap-2 text-xs font-bold text-green-700 bg-green-50/60 px-3 py-1.5 rounded-xl border border-green-100 w-fit">
+                            <div className="flex items-center gap-2 text-xs font-bold text-green-700 bg-green-50/60 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl border border-green-100 w-fit">
                               <IconPhone size={13} />
                               {reg.whatsapp_number}
                             </div>
@@ -713,7 +713,7 @@ function RegistrationsContent() {
                         </td>
 
                         {/* Date & Time */}
-                        <td className="px-8 py-6">
+                        <td className="px-4 sm:px-8 py-4 sm:py-6">
                           <div className="space-y-1">
                             <div className="flex items-center gap-2 text-xs font-bold text-gray-700">
                               <IconCalendar size={13} className="text-blue-500" />
@@ -734,15 +734,15 @@ function RegistrationsContent() {
 
             {/* Pagination Controls */}
             {filteredRegistrations.length > 0 && (
-              <div className="border-t border-gray-100 px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white">
+              <div className="border-t border-gray-100 px-4 sm:px-8 py-4 sm:py-5 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white">
                 {/* Left: Showing Range & Per Page Selector */}
-                <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500 font-medium">
+                <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs text-gray-500 font-medium">
                   <span>
                     Showing <strong className="text-gray-950 font-black">{showingStart}</strong> to{" "}
                     <strong className="text-gray-950 font-black">{showingEnd}</strong> of{" "}
                     <strong className="text-gray-950 font-black">{filteredRegistrations.length}</strong> attendees
                   </span>
-                  <div className="flex items-center gap-2 border-l border-gray-100 pl-4">
+                  <div className="flex items-center gap-2 border-l border-gray-100 pl-3 sm:pl-4">
                     <span className="text-[10px] font-black uppercase tracking-wider text-gray-400">Per page:</span>
                     <div className="flex items-center gap-1">
                       {[25, 50, 100].map((size) => (

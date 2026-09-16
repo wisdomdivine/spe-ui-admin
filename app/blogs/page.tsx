@@ -132,21 +132,21 @@ export default function BlogsPage() {
         animate={{ opacity: 1, y: 0 }}
         className="max-w-6xl mx-auto"
       >
-        <header className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16">
+        <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-16">
           <div className="space-y-2">
-            <h2 className="text-4xl font-black text-gray-900 tracking-tight">Blogs</h2>
-            <p className="text-gray-500 font-medium">Manage, edit, and publish your narratives.</p>
+            <h2 className="text-3xl sm:text-4xl font-black text-gray-900 tracking-tight">Blogs</h2>
+            <p className="text-gray-500 font-medium text-sm sm:text-base">Manage, edit, and publish your narratives.</p>
           </div>
           
-          <Link href="/blogs/new" className="flex items-center gap-3 bg-blue-600 text-white px-8 py-4 rounded-2xl font-black text-sm uppercase tracking-widest shadow-xl shadow-blue-200 hover:scale-105 active:scale-95 transition-all">
+          <Link href="/blogs/new" className="flex items-center justify-center gap-3 bg-blue-600 text-white px-6 sm:px-8 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl font-black text-xs sm:text-sm uppercase tracking-widest shadow-xl shadow-blue-200 hover:scale-105 active:scale-95 transition-all w-full sm:w-auto">
             <IconPlus size={18} />
             Create Story
           </Link>
         </header>
 
         {/* Search & Filter */}
-        <div className="flex flex-col md:flex-row gap-4 mb-10">
-          <div className="flex-1 bg-white border border-gray-200 rounded-2xl px-6 py-4 flex items-center gap-4 text-gray-400 focus-within:border-blue-300 transition-colors">
+        <div className="flex flex-col md:flex-row gap-4 mb-8 sm:mb-10">
+          <div className="flex-1 bg-white border border-gray-200 rounded-xl sm:rounded-2xl px-5 sm:px-6 py-3.5 sm:py-4 flex items-center gap-3 sm:gap-4 text-gray-400 focus-within:border-blue-300 transition-colors">
             <IconSearch size={18} />
             <input 
               type="text" 
@@ -159,12 +159,14 @@ export default function BlogsPage() {
           <div className="relative">
             <button 
               onClick={() => setShowFilters(!showFilters)}
-              className={`bg-white border px-6 py-4 rounded-2xl transition-colors flex items-center gap-3 font-bold text-sm ${
+              className={`w-full sm:w-auto bg-white border px-5 sm:px-6 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl transition-colors flex items-center justify-between sm:justify-start gap-3 font-bold text-sm ${
                 statusFilter !== "All" ? "border-blue-300 text-blue-600" : "border-gray-200 text-gray-400 hover:text-gray-900"
               }`}
             >
-              <IconFilter size={18} />
-              {statusFilter === "All" ? "Filters" : statusFilter}
+              <div className="flex items-center gap-3">
+                <IconFilter size={18} />
+                <span>{statusFilter === "All" ? "Filters" : statusFilter}</span>
+              </div>
             </button>
             <AnimatePresence>
               {showFilters && (
@@ -172,7 +174,7 @@ export default function BlogsPage() {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 8 }}
-                  className="absolute right-0 top-full mt-2 w-44 bg-white border border-gray-200 rounded-2xl shadow-xl z-50 overflow-hidden"
+                  className="absolute right-0 top-full mt-2 w-full sm:w-44 bg-white border border-gray-200 rounded-2xl shadow-xl z-50 overflow-hidden"
                 >
                   {(["All", "Published", "Draft"] as const).map((status) => (
                     <button
@@ -206,17 +208,17 @@ export default function BlogsPage() {
             </button>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-gray-200">
-            <div className="w-20 h-20 bg-gray-50 rounded-3xl flex items-center justify-center text-gray-300 mx-auto mb-6">
-              <IconFileText size={40} />
+          <div className="text-center py-16 sm:py-24 bg-white rounded-2xl sm:rounded-[3rem] border-2 border-dashed border-gray-200">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gray-50 rounded-2xl sm:rounded-3xl flex items-center justify-center text-gray-300 mx-auto mb-4 sm:mb-6">
+              <IconFileText size={36} />
             </div>
-            <h3 className="text-xl font-black text-gray-950">No stories found</h3>
-            <p className="text-gray-400 font-medium mt-1">
+            <h3 className="text-lg sm:text-xl font-black text-gray-950">No stories found</h3>
+            <p className="text-gray-400 font-medium text-xs sm:text-sm mt-1 px-4">
               {search || statusFilter !== "All" ? "Try adjusting your search or filters." : "Create your first post to get started."}
             </p>
           </div>
         ) : (
-        <div className="space-y-6">
+        <div className="space-y-4 sm:space-y-6">
           {filtered.map((blog, i) => {
             const tags = getTags(blog.tags);
             const views = (viewCounts && typeof viewCounts[blog.id] === "number") ? viewCounts[blog.id] : 0;
@@ -228,23 +230,23 @@ export default function BlogsPage() {
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: i * 0.05 }}
-                className="bg-white p-5 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] border border-gray-200 hover:border-blue-200 transition-all group flex flex-col md:flex-row md:items-center justify-between gap-6 sm:gap-8"
+                className="bg-white p-4 sm:p-8 rounded-2xl sm:rounded-[2.5rem] border border-gray-200 hover:border-blue-200 transition-all group flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-8"
               >
-                <div className="space-y-4 flex-1 min-w-0">
-                  <div className="flex items-center gap-4">
-                    <span className={`text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-xl border ${
+                <div className="space-y-3 sm:space-y-4 flex-1 min-w-0">
+                  <div className="flex items-center gap-3 sm:gap-4">
+                    <span className={`text-[9px] sm:text-[10px] font-black uppercase tracking-widest px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl border ${
                       blog.status === 'Published' ? 'text-green-600 border-green-200 bg-green-50' : 'text-orange-600 border-orange-200 bg-orange-50'
                     }`}>
                       {blog.status || "Draft"}
                     </span>
-                    <span className="text-[10px] font-black text-blue-500 uppercase tracking-widest">{blog.category || "General"}</span>
+                    <span className="text-[9px] sm:text-[10px] font-black text-blue-500 uppercase tracking-widest">{blog.category || "General"}</span>
                   </div>
                   
-                  <h3 className="text-2xl font-black text-gray-900 group-hover:text-blue-600 transition-colors max-w-2xl leading-tight truncate">
+                  <h3 className="text-xl sm:text-2xl font-black text-gray-900 group-hover:text-blue-600 transition-colors max-w-2xl leading-tight truncate">
                     {blog.title || "Untitled Story"}
                   </h3>
                   
-                  <div className="flex flex-wrap items-center gap-6 sm:gap-8 text-xs font-black text-gray-400 uppercase tracking-widest">
+                  <div className="flex flex-wrap items-center gap-4 sm:gap-8 text-xs font-black text-gray-400 uppercase tracking-widest">
                     <span className="flex items-center gap-2">{blog.author || "Unknown"}</span>
                     <span className="flex items-center gap-2">{formatDate(blog.created_at)}</span>
                     <span className="flex items-center gap-2 text-blue-500/50">{blog.read_time || "1 min read"}</span>
@@ -269,11 +271,11 @@ export default function BlogsPage() {
                   )}
                 </div>
 
-                <div className="flex items-center gap-3 md:border-l md:border-gray-100 md:pl-8 shrink-0">
-                  <Link href={`/analytics/${blog.id}`} className="p-4 text-gray-300 hover:text-green-600 hover:bg-green-50 transition-all rounded-2xl" title="Analytics">
+                <div className="flex items-center gap-2 sm:gap-3 border-t pt-4 md:border-t-0 md:pt-0 md:border-l md:border-gray-100 md:pl-8 shrink-0">
+                  <Link href={`/analytics/${blog.id}`} className="p-2.5 sm:p-4 text-gray-400 hover:text-green-600 hover:bg-green-50 transition-all rounded-xl sm:rounded-2xl" title="Analytics">
                     <IconChartBar size={20} />
                   </Link>
-                  <Link href={`/blogs/new?edit=${blog.id}`} className="p-4 text-gray-300 hover:text-blue-600 hover:bg-blue-50 transition-all rounded-2xl" title="Edit">
+                  <Link href={`/blogs/new?edit=${blog.id}`} className="p-2.5 sm:p-4 text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-all rounded-xl sm:rounded-2xl" title="Edit">
                     <IconEdit size={20} />
                   </Link>
                   <button 
@@ -286,12 +288,12 @@ export default function BlogsPage() {
                       setCopiedId(blog.id);
                       setTimeout(() => setCopiedId(null), 2000);
                     }} 
-                    className={`p-4 transition-all rounded-2xl ${copiedId === blog.id ? 'text-green-600 bg-green-50' : 'text-gray-300 hover:text-blue-600 hover:bg-blue-50'}`} 
+                    className={`p-2.5 sm:p-4 transition-all rounded-xl sm:rounded-2xl ${copiedId === blog.id ? 'text-green-600 bg-green-50' : 'text-gray-400 hover:text-blue-600 hover:bg-blue-50'}`} 
                     title="Copy Link"
                   >
                     {copiedId === blog.id ? <IconCheck size={20} /> : <IconLink size={20} />}
                   </button>
-                  <button onClick={() => handleDelete(blog.id)} className="p-4 text-gray-300 hover:text-red-600 hover:bg-red-50 transition-all rounded-2xl" title="Delete">
+                  <button onClick={() => handleDelete(blog.id)} className="p-2.5 sm:p-4 text-gray-400 hover:text-red-600 hover:bg-red-50 transition-all rounded-xl sm:rounded-2xl" title="Delete">
                     <IconTrash size={20} />
                   </button>
                 </div>

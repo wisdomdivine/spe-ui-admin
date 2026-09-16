@@ -119,29 +119,29 @@ export default function BlogAnalyticsPage() {
         className="max-w-7xl mx-auto"
       >
         {/* Header */}
-        <header className="mb-12">
+        <header className="mb-8 sm:mb-12">
           <Link
             href="/analytics"
-            className="inline-flex items-center gap-2 text-xs font-bold text-gray-400 hover:text-blue-600 transition-colors mb-6 uppercase tracking-widest"
+            className="inline-flex items-center gap-2 text-xs font-bold text-gray-400 hover:text-blue-600 transition-colors mb-4 sm:mb-6 uppercase tracking-widest"
           >
             <IconArrowLeft size={16} />
             Back to All Analytics
           </Link>
 
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 sm:gap-6">
             <div className="space-y-2">
               <div className="flex items-center gap-3">
-                <div className="p-3 bg-blue-50 text-blue-600 rounded-2xl">
-                  <IconChartBar size={28} />
+                <div className="p-2.5 sm:p-3 bg-blue-50 text-blue-600 rounded-2xl shrink-0">
+                  <IconChartBar size={24} className="sm:w-7 sm:h-7" />
                 </div>
                 <div>
-                  <div className="flex items-center gap-3">
-                    <h2 className="text-3xl font-black text-gray-900 tracking-tight">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <h2 className="text-xl sm:text-3xl font-black text-gray-900 tracking-tight">
                       {blog?.title || "Blog Analytics"}
                     </h2>
                     {blog && (
                       <span
-                        className={`px-3 py-1 rounded-lg border text-xs font-bold ${
+                        className={`px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg border text-[10px] sm:text-xs font-bold ${
                           blog.status === "Published"
                             ? "text-green-600 border-green-200 bg-green-50"
                             : "text-orange-600 border-orange-200 bg-orange-50"
@@ -157,12 +157,12 @@ export default function BlogAnalyticsPage() {
             </div>
 
             {/* Period Selector */}
-            <div className="flex gap-2 bg-white p-1.5 rounded-2xl border border-gray-200">
+            <div className="flex flex-wrap gap-1 sm:gap-2 bg-white p-1 sm:p-1.5 rounded-2xl border border-gray-200">
               {PERIODS.map((p) => (
                 <button
                   key={p.value}
                   onClick={() => setPeriod(p.value)}
-                  className={`px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${
+                  className={`px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${
                     period === p.value
                       ? "bg-blue-600 text-white shadow-lg shadow-blue-200"
                       : "text-gray-400 hover:text-gray-900 hover:bg-gray-50"
@@ -180,57 +180,57 @@ export default function BlogAnalyticsPage() {
             <IconLoader2 className="animate-spin text-gray-300" size={32} />
           </div>
         ) : !data ? (
-          <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-gray-200">
+          <div className="text-center py-20 bg-white rounded-3xl border-2 border-dashed border-gray-200 p-6">
             <p className="text-gray-400 font-medium">Failed to load analytics data.</p>
           </div>
         ) : (
           <>
             {/* Stat Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
-              <div className="bg-white p-8 rounded-[2.5rem] border border-gray-200 flex items-center gap-6">
-                <div className="p-4 bg-blue-50 rounded-2xl text-blue-600">
-                  <IconEye size={28} />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mb-8 sm:mb-10">
+              <div className="bg-white p-5 sm:p-8 rounded-2xl sm:rounded-[2.5rem] border border-gray-200 flex items-center gap-4 sm:gap-6">
+                <div className="p-3 sm:p-4 bg-blue-50 rounded-2xl text-blue-600 shrink-0">
+                  <IconEye size={24} className="sm:w-7 sm:h-7" />
                 </div>
-                <div>
-                  <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1">
+                <div className="min-w-0">
+                  <p className="text-[10px] font-black text-gray-400 uppercase tracking-wider sm:tracking-[0.2em] mb-1 truncate">
                     Total Views ({PERIODS.find((p) => p.value === period)?.label})
                   </p>
-                  <p className="text-4xl font-black text-gray-900">{data.totalViews.toLocaleString()}</p>
+                  <p className="text-2xl sm:text-4xl font-black text-gray-900">{data.totalViews.toLocaleString()}</p>
                   <p className="text-xs font-bold text-gray-400 mt-1">
                     {data.uniqueViews.toLocaleString()} unique visitor{data.uniqueViews !== 1 ? "s" : ""}
                   </p>
                 </div>
               </div>
-              <div className="bg-white p-8 rounded-[2.5rem] border border-gray-200 flex items-center gap-6">
-                <div className="p-4 bg-purple-50 rounded-2xl text-purple-600">
-                  <IconUsers size={28} />
+              <div className="bg-white p-5 sm:p-8 rounded-2xl sm:rounded-[2.5rem] border border-gray-200 flex items-center gap-4 sm:gap-6">
+                <div className="p-3 sm:p-4 bg-purple-50 rounded-2xl text-purple-600 shrink-0">
+                  <IconUsers size={24} className="sm:w-7 sm:h-7" />
                 </div>
-                <div>
-                  <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1">
+                <div className="min-w-0">
+                  <p className="text-[10px] font-black text-gray-400 uppercase tracking-wider sm:tracking-[0.2em] mb-1">
                     Revisit Rate
                   </p>
-                  <p className="text-4xl font-black text-gray-900">
+                  <p className="text-2xl sm:text-4xl font-black text-gray-900">
                     {data.uniqueViews > 0 ? Math.round(((data.totalViews - data.uniqueViews) / data.totalViews) * 100) : 0}%
                   </p>
                 </div>
               </div>
-              <div className="bg-white p-8 rounded-[2.5rem] border border-gray-200 flex items-center gap-6">
-                <div className="p-4 bg-pink-50 rounded-2xl text-pink-500">
-                  <IconThumbUp size={28} />
+              <div className="bg-white p-5 sm:p-8 rounded-2xl sm:rounded-[2.5rem] border border-gray-200 flex items-center gap-4 sm:gap-6">
+                <div className="p-3 sm:p-4 bg-pink-50 rounded-2xl text-pink-500 shrink-0">
+                  <IconThumbUp size={24} className="sm:w-7 sm:h-7" />
                 </div>
-                <div>
-                  <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1">
+                <div className="min-w-0">
+                  <p className="text-[10px] font-black text-gray-400 uppercase tracking-wider sm:tracking-[0.2em] mb-1">
                     Total Likes
                   </p>
-                  <p className="text-4xl font-black text-gray-900">{data.totalLikes.toLocaleString()}</p>
+                  <p className="text-2xl sm:text-4xl font-black text-gray-900">{data.totalLikes.toLocaleString()}</p>
                 </div>
               </div>
             </div>
 
             {/* Chart */}
-            <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-200 mb-10">
-              <div className="flex items-center justify-between mb-8">
-                <h3 className="text-lg font-black text-gray-900 flex items-center gap-3">
+            <div className="bg-white p-4 sm:p-8 lg:p-10 rounded-2xl sm:rounded-[2.5rem] border border-gray-200 mb-8 sm:mb-10">
+              <div className="flex items-center justify-between mb-6 sm:mb-8">
+                <h3 className="text-base sm:text-lg font-black text-gray-900 flex items-center gap-2 sm:gap-3">
                   <IconCalendar size={18} className="text-blue-500" />
                   Daily Views
                 </h3>
@@ -241,73 +241,75 @@ export default function BlogAnalyticsPage() {
                   No views recorded yet for this period.
                 </div>
               ) : (
-                <div className="flex items-end gap-1 sm:gap-2 h-56 sm:h-64 pt-6 pb-2">
-                  {data.dailyViews.map((d, i) => {
-                    const pct = maxDaily > 0 ? (d.views / maxDaily) * 100 : 0;
-                    const dayLabel = new Date(d.date + "T00:00:00").toLocaleDateString("en-US", {
-                      weekday: "short",
-                    });
-                    const dateLabel = new Date(d.date + "T00:00:00").toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                    });
-                    return (
-                      <div
-                        key={d.date}
-                        className="flex-1 h-full flex flex-col items-center justify-end gap-1.5 group relative"
-                      >
-                        {/* Tooltip */}
-                        <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-[10px] font-bold py-1.5 px-3 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-20 border border-gray-800">
-                          {d.views} view{d.views !== 1 ? "s" : ""} &bull; {dateLabel}
-                        </div>
+                <div className="overflow-x-auto pb-2">
+                  <div className="flex items-end gap-1 sm:gap-2 h-52 sm:h-64 pt-6 pb-2 min-w-[320px]">
+                    {data.dailyViews.map((d, i) => {
+                      const pct = maxDaily > 0 ? (d.views / maxDaily) * 100 : 0;
+                      const dayLabel = new Date(d.date + "T00:00:00").toLocaleDateString("en-US", {
+                        weekday: "short",
+                      });
+                      const dateLabel = new Date(d.date + "T00:00:00").toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                      });
+                      return (
+                        <div
+                          key={d.date}
+                          className="flex-1 h-full flex flex-col items-center justify-end gap-1.5 group relative"
+                        >
+                          {/* Tooltip */}
+                          <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-[10px] font-bold py-1.5 px-3 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-20 border border-gray-800">
+                            {d.views} view{d.views !== 1 ? "s" : ""} &bull; {dateLabel}
+                          </div>
 
-                        {/* Bar Track & Fill */}
-                        <div className="w-full flex-1 max-h-40 sm:max-h-48 flex items-end justify-center rounded-xl bg-gray-50 border border-gray-200 p-0.5 sm:p-1">
-                          <motion.div
-                            initial={{ height: "0%" }}
-                            animate={{ height: d.views > 0 ? `${Math.max(pct, 10)}%` : "4px" }}
-                            transition={{ delay: i * 0.02, duration: 0.4, ease: "easeOut" }}
-                            className={`w-full rounded-lg transition-all ${
-                              d.views > 0
-                                ? "bg-blue-600 hover:bg-blue-700"
-                                : "bg-gray-200"
-                            }`}
-                          />
-                        </div>
+                          {/* Bar Track & Fill */}
+                          <div className="w-full flex-1 max-h-40 sm:max-h-48 flex items-end justify-center rounded-xl bg-gray-50 border border-gray-200 p-0.5 sm:p-1">
+                            <motion.div
+                              initial={{ height: "0%" }}
+                              animate={{ height: d.views > 0 ? `${Math.max(pct, 10)}%` : "4px" }}
+                              transition={{ delay: i * 0.02, duration: 0.4, ease: "easeOut" }}
+                              className={`w-full rounded-lg transition-all ${
+                                d.views > 0
+                                  ? "bg-blue-600 hover:bg-blue-700"
+                                  : "bg-gray-200"
+                              }`}
+                            />
+                          </div>
 
-                        {/* Date Label */}
-                        <span className="text-[9px] font-bold text-gray-400 truncate max-w-full">
-                          {dateLabel}
-                        </span>
-                      </div>
-                    );
-                  })}
+                          {/* Date Label */}
+                          <span className="text-[9px] font-bold text-gray-400 truncate max-w-full">
+                            {dateLabel}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
             </div>
 
             {/* Devices + Referrers */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
               {/* Devices */}
-              <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-200">
-                <h3 className="text-lg font-black text-gray-900 mb-8 flex items-center gap-3">
+              <div className="bg-white p-5 sm:p-8 lg:p-10 rounded-2xl sm:rounded-[2.5rem] border border-gray-200">
+                <h3 className="text-base sm:text-lg font-black text-gray-900 mb-6 sm:mb-8 flex items-center gap-3">
                   <IconDeviceDesktop size={18} className="text-purple-500" />
                   Devices
                 </h3>
                 {data.devices.length === 0 ? (
                   <p className="text-gray-300 font-medium text-sm">No data yet.</p>
                 ) : (
-                  <div className="space-y-5">
+                  <div className="space-y-4 sm:space-y-5">
                     {data.devices
                       .sort((a, b) => b.count - a.count)
                       .map((d) => (
                         <div key={d.device} className="space-y-2">
                           <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-3 text-sm font-bold text-gray-700 capitalize">
+                            <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm font-bold text-gray-700 capitalize">
                               <DeviceIcon device={d.device} />
                               {d.device}
                             </div>
-                            <span className="text-sm font-black text-gray-900">
+                            <span className="text-xs sm:text-sm font-black text-gray-900">
                               {d.count}{" "}
                               <span className="text-gray-400 font-bold text-xs">
                                 ({Math.round((d.count / totalDeviceViews) * 100)}%)
@@ -329,25 +331,25 @@ export default function BlogAnalyticsPage() {
               </div>
 
               {/* Referrers */}
-              <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-200">
-                <h3 className="text-lg font-black text-gray-900 mb-8 flex items-center gap-3">
+              <div className="bg-white p-5 sm:p-8 lg:p-10 rounded-2xl sm:rounded-[2.5rem] border border-gray-200">
+                <h3 className="text-base sm:text-lg font-black text-gray-900 mb-6 sm:mb-8 flex items-center gap-3">
                   <IconWorld size={18} className="text-orange-500" />
                   Top Referrers
                 </h3>
                 {data.referrers.length === 0 ? (
                   <p className="text-gray-300 font-medium text-sm">No referrer data yet.</p>
                 ) : (
-                  <div className="space-y-4">
+                  <div className="space-y-3 sm:space-y-4">
                     {data.referrers.map((r, i) => (
                       <div
                         key={r.source}
-                        className="flex items-center justify-between py-3 px-4 rounded-2xl hover:bg-gray-50 transition-colors"
+                        className="flex items-center justify-between py-2.5 sm:py-3 px-3.5 sm:px-4 rounded-xl sm:rounded-2xl hover:bg-gray-50 transition-colors"
                       >
                         <div className="flex items-center gap-3">
                           <span className="text-xs font-black text-gray-300 w-6">{String(i + 1).padStart(2, "0")}</span>
-                          <span className="text-sm font-bold text-gray-700">{r.source.replace(/^www\./, "")}</span>
+                          <span className="text-xs sm:text-sm font-bold text-gray-700">{r.source.replace(/^www\./, "")}</span>
                         </div>
-                        <span className="text-sm font-black text-gray-900">{r.count.toLocaleString()}</span>
+                        <span className="text-xs sm:text-sm font-black text-gray-900">{r.count.toLocaleString()}</span>
                       </div>
                     ))}
                   </div>

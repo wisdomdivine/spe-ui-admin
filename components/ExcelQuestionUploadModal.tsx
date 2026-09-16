@@ -295,12 +295,12 @@ export default function ExcelQuestionUploadModal({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/40 backdrop-blur-sm">
         <motion.div
           initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.96 }}
-          className="relative w-full max-w-2xl bg-white rounded-3xl border border-gray-100 p-6 sm:p-8 flex flex-col max-h-[90vh] overflow-hidden"
+          className="relative w-full max-w-2xl bg-white rounded-2xl sm:rounded-3xl border border-gray-100 p-4 sm:p-8 flex flex-col max-h-[90vh] overflow-hidden"
         >
           {/* Header */}
           <div className="flex items-center justify-between pb-4 border-b border-gray-100">
@@ -308,7 +308,7 @@ export default function ExcelQuestionUploadModal({
               <span className="text-[10px] font-black uppercase tracking-widest text-blue-600">
                 Bulk Question Upload
               </span>
-              <h2 className="text-xl font-black text-gray-950 tracking-tight">
+              <h2 className="text-lg sm:text-xl font-black text-gray-950 tracking-tight">
                 Import Questions from Spreadsheet
               </h2>
             </div>
@@ -321,7 +321,7 @@ export default function ExcelQuestionUploadModal({
           </div>
 
           {/* Body Content */}
-          <div className="flex-1 overflow-y-auto py-6 space-y-6">
+          <div className="flex-1 overflow-y-auto py-4 sm:py-6 space-y-4 sm:space-y-6">
             {/* Step 1: Download Template Helper */}
             <div className="p-4 rounded-2xl bg-gray-50 border border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
@@ -333,7 +333,7 @@ export default function ExcelQuestionUploadModal({
               <button
                 type="button"
                 onClick={downloadSampleExcelTemplate}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-gray-200 text-xs font-bold text-gray-800 hover:bg-gray-100 hover:border-gray-300 transition-colors shrink-0 cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-gray-200 text-xs font-bold text-gray-800 hover:bg-gray-100 hover:border-gray-300 transition-colors shrink-0 cursor-pointer"
               >
                 <IconDownload size={14} className="text-blue-600" />
                 <span>Download Template (.xlsx)</span>
@@ -359,7 +359,7 @@ export default function ExcelQuestionUploadModal({
               onDragOver={onDrag}
               onDrop={onDrop}
               onClick={() => fileInputRef.current?.click()}
-              className={`p-8 rounded-2xl border-2 border-dashed transition-all flex flex-col items-center justify-center text-center cursor-pointer ${
+              className={`p-5 sm:p-8 rounded-2xl border-2 border-dashed transition-all flex flex-col items-center justify-center text-center cursor-pointer ${
                 dragActive
                   ? "border-blue-600 bg-blue-50/50"
                   : "border-gray-200 bg-gray-50/50 hover:bg-gray-50 hover:border-gray-300"
@@ -423,13 +423,13 @@ export default function ExcelQuestionUploadModal({
 
                 {/* Import Mode Option */}
                 {existingCount > 0 && (
-                  <div className="grid grid-cols-2 gap-3 p-1 rounded-2xl bg-gray-50 border border-gray-100">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 p-1.5 rounded-2xl bg-gray-50 border border-gray-100">
                     <button
                       type="button"
                       onClick={() => setImportMode("append")}
                       className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                         importMode === "append"
-                          ? "bg-white text-blue-700 border border-blue-100"
+                          ? "bg-white text-blue-700 border border-blue-100 shadow-xs"
                           : "text-gray-500 hover:text-gray-900"
                       }`}
                     >
@@ -440,7 +440,7 @@ export default function ExcelQuestionUploadModal({
                       onClick={() => setImportMode("replace")}
                       className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                         importMode === "replace"
-                          ? "bg-white text-red-600 border border-red-100"
+                          ? "bg-white text-red-600 border border-red-100 shadow-xs"
                           : "text-gray-500 hover:text-gray-900"
                       }`}
                     >
@@ -492,7 +492,7 @@ export default function ExcelQuestionUploadModal({
             <button
               type="button"
               onClick={handleClose}
-              className="px-5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-bold text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer"
+              className="px-4 sm:px-5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-bold text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer"
             >
               Cancel
             </button>
@@ -501,7 +501,7 @@ export default function ExcelQuestionUploadModal({
               type="button"
               onClick={handleImportClick}
               disabled={parsedQuestions.length === 0}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <span>Import {parsedQuestions.length > 0 ? `${parsedQuestions.length} Questions` : "Questions"}</span>
               <IconArrowRight size={14} />

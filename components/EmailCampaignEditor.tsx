@@ -199,15 +199,15 @@ export default function EmailCampaignEditor({
         className="max-w-6xl mx-auto"
       >
         {/* Header */}
-        <header className="mb-10">
-          <div className="space-y-2">
-            <h2 className="text-4xl font-black text-gray-900 tracking-tight">{title}</h2>
-            <p className="text-gray-500 font-medium">{subtitle}</p>
+        <header className="mb-6 sm:mb-10">
+          <div className="space-y-1 sm:space-y-2">
+            <h2 className="text-2xl sm:text-4xl font-black text-gray-900 tracking-tight">{title}</h2>
+            <p className="text-xs sm:text-sm text-gray-500 font-medium">{subtitle}</p>
           </div>
         </header>
 
         {/* Step Indicator */}
-        <div className="flex items-center gap-2 mb-8">
+        <div className="flex items-center gap-2 mb-6 sm:mb-8 overflow-x-auto pb-1 sm:pb-0">
           {(["compose", "recipients", "review"] as CampaignStep[]).map((s, i) => {
             const labels = ["Compose", "Recipients", "Review & Send"];
             const icons = [IconLetterT, IconUsers, IconSend];
@@ -224,7 +224,7 @@ export default function EmailCampaignEditor({
                   if (s === "recipients" && canProceedToRecipients) setStep(s);
                   if (s === "review" && canProceedToRecipients && canProceedToReview) setStep(s);
                 }}
-                className={`flex items-center gap-2 px-5 py-3 rounded-2xl text-xs font-black uppercase tracking-widest transition-all ${
+                className={`flex items-center gap-2 px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-2xl text-xs font-black uppercase tracking-widest transition-all shrink-0 cursor-pointer ${
                   isActive
                     ? "bg-blue-600 text-white shadow-lg shadow-blue-200"
                     : isPast
@@ -263,7 +263,7 @@ export default function EmailCampaignEditor({
                 <button
                   onClick={() => { syncFromEditor(); setStep("recipients"); }}
                   disabled={!canProceedToRecipients}
-                  className="flex items-center gap-2 bg-blue-600 text-white px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="flex items-center gap-2 bg-blue-600 text-white px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                 >
                   Next: Pick Recipients
                   <IconUsers size={16} />
@@ -294,14 +294,14 @@ export default function EmailCampaignEditor({
               <div className="flex justify-between mt-6">
                 <button
                   onClick={() => setStep("compose")}
-                  className="flex items-center gap-2 bg-gray-100 text-gray-600 px-6 py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-gray-200 transition-all"
+                  className="flex items-center gap-2 bg-gray-100 text-gray-600 px-5 sm:px-6 py-3.5 sm:py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-gray-200 transition-all cursor-pointer"
                 >
                   Back
                 </button>
                 <button
                   onClick={() => setStep("review")}
                   disabled={!canProceedToReview}
-                  className="flex items-center gap-2 bg-blue-600 text-white px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="flex items-center gap-2 bg-blue-600 text-white px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                 >
                   Next: Review
                   <IconSend size={16} />
@@ -331,7 +331,7 @@ export default function EmailCampaignEditor({
                   <button
                     onClick={() => setStep("recipients")}
                     disabled={sending}
-                    className="flex items-center gap-2 bg-gray-100 text-gray-600 px-6 py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-gray-200 transition-all disabled:opacity-50"
+                    className="flex items-center gap-2 bg-gray-100 text-gray-600 px-5 sm:px-6 py-3.5 sm:py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-gray-200 transition-all disabled:opacity-50 cursor-pointer"
                   >
                     Back
                   </button>
@@ -347,7 +347,7 @@ export default function EmailCampaignEditor({
                       setStep("compose");
                       if (editorRef.current) editorRef.current.innerHTML = "";
                     }}
-                    className="flex items-center gap-2 bg-blue-600 text-white px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all"
+                    className="flex items-center gap-2 bg-blue-600 text-white px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all cursor-pointer"
                   >
                     New Campaign
                   </button>
@@ -454,7 +454,7 @@ function ComposeStep({
   return (
     <div className="space-y-6">
       {/* Subject */}
-      <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-6 sm:p-8">
+      <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm p-4 sm:p-8">
         <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-3">
           Email Subject
         </label>
@@ -463,14 +463,14 @@ function ComposeStep({
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
           placeholder="e.g. SPE-UI Monthly Update"
-          className="w-full bg-gray-50 border-none rounded-xl px-5 py-4 font-bold text-gray-900 text-lg outline-none focus:ring-2 focus:ring-blue-500/10 placeholder-gray-300"
+          className="w-full bg-gray-50 border-none rounded-xl px-4 sm:px-5 py-3.5 sm:py-4 font-bold text-gray-900 text-base sm:text-lg outline-none focus:ring-2 focus:ring-blue-500/10 placeholder-gray-300"
         />
       </div>
 
       {/* Editor */}
-      <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden">
         {/* Mode Tabs */}
-        <div className="flex items-center justify-between border-b border-gray-100 px-6 py-3">
+        <div className="flex items-center justify-between border-b border-gray-100 px-4 sm:px-6 py-3 overflow-x-auto">
           <div className="flex items-center gap-1">
             {([
               { key: "visual", label: "Editor", icon: IconLetterT },
@@ -480,7 +480,7 @@ function ComposeStep({
               <button
                 key={tab.key}
                 onClick={() => handleModeSwitch(tab.key)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${
+                className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all shrink-0 cursor-pointer ${
                   editorMode === tab.key
                     ? "bg-blue-600 text-white"
                     : "text-gray-400 hover:bg-gray-50 hover:text-gray-600"
@@ -495,7 +495,7 @@ function ComposeStep({
 
         {/* Toolbar (visual mode only) */}
         {editorMode === "visual" && (
-          <div className="border-b border-gray-100 px-4 py-2 flex flex-wrap items-center gap-1">
+          <div className="border-b border-gray-100 px-3 sm:px-4 py-2 flex flex-wrap items-center gap-1">
             <ToolbarGroup>
               <ToolbarBtn icon={IconArrowBackUp} title="Undo" onClick={() => exec("undo")} />
               <ToolbarBtn icon={IconArrowForwardUp} title="Redo" onClick={() => exec("redo")} />
@@ -553,7 +553,7 @@ function ComposeStep({
                       <button
                         key={c}
                         onClick={() => { restoreSelection(); exec("foreColor", c); setShowColorPicker(false); }}
-                        className="w-6 h-6 rounded-lg border border-gray-100 hover:scale-110 transition-transform"
+                        className="w-6 h-6 rounded-lg border border-gray-100 hover:scale-110 transition-transform cursor-pointer"
                         style={{ backgroundColor: c }}
                         title={c}
                       />
@@ -566,7 +566,7 @@ function ComposeStep({
         )}
 
         {/* Editor Content */}
-        <div className="min-h-[400px]">
+        <div className="min-h-[350px] sm:min-h-[400px]">
           {editorMode === "visual" && (
             <div
               ref={editorRef}
@@ -574,7 +574,7 @@ function ComposeStep({
               suppressContentEditableWarning
               onInput={syncFromEditor}
               onBlur={syncFromEditor}
-              className="p-6 sm:p-8 min-h-[400px] outline-none prose prose-sm max-w-none text-gray-800 leading-relaxed
+              className="p-4 sm:p-8 min-h-[350px] sm:min-h-[400px] outline-none prose prose-sm max-w-none text-gray-800 leading-relaxed
                 [&_h1]:text-2xl [&_h1]:font-black [&_h1]:text-gray-900 [&_h1]:mb-3
                 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-gray-900 [&_h2]:mb-2
                 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-gray-900 [&_h3]:mb-2
@@ -593,26 +593,26 @@ function ComposeStep({
             <textarea
               value={htmlContent}
               onChange={(e) => setHtmlContent(e.target.value)}
-              className="w-full min-h-[400px] p-6 sm:p-8 font-mono text-sm text-gray-800 bg-gray-50 outline-none resize-y"
+              className="w-full min-h-[350px] sm:min-h-[400px] p-4 sm:p-8 font-mono text-sm text-gray-800 bg-gray-50 outline-none resize-y"
               placeholder="<p>Write your HTML here...</p>"
             />
           )}
 
           {editorMode === "preview" && (
-            <div className="p-6 sm:p-8 min-h-[400px]">
+            <div className="p-4 sm:p-8 min-h-[350px] sm:min-h-[400px]">
               {htmlContent ? (
                 <div className="max-w-lg mx-auto bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
-                  <div className="bg-gray-900 px-6 py-4">
+                  <div className="bg-gray-900 px-4 sm:px-6 py-3 sm:py-4">
                     <p className="text-white font-bold text-sm">{subject || "No subject"}</p>
                     <p className="text-gray-400 text-xs mt-1">From: SPE-UI &lt;info@speui.org&gt;</p>
                   </div>
                   <div
-                    className="p-6 prose prose-sm max-w-none"
+                    className="p-4 sm:p-6 prose prose-sm max-w-none"
                     dangerouslySetInnerHTML={{ __html: htmlContent }}
                   />
                 </div>
               ) : (
-                <div className="flex items-center justify-center h-[300px] text-gray-300 font-bold text-sm">
+                <div className="flex items-center justify-center h-[250px] sm:h-[300px] text-gray-300 font-bold text-sm">
                   Nothing to preview yet. Start composing your email.
                 </div>
               )}
@@ -653,7 +653,7 @@ function ComposeStep({
               <button
                 onClick={insertLink}
                 disabled={!linkUrl.trim()}
-                className="w-full bg-blue-600 text-white rounded-xl py-3 font-black text-xs uppercase tracking-widest hover:bg-blue-700 disabled:opacity-40 transition-all"
+                className="w-full bg-blue-600 text-white rounded-xl py-3 font-black text-xs uppercase tracking-widest hover:bg-blue-700 disabled:opacity-40 transition-all cursor-pointer"
               >
                 Insert Link
               </button>
@@ -703,8 +703,8 @@ function RecipientStep({
     <div className="space-y-6">
       {/* Selected chips */}
       {selectedIds.size > 0 && (
-        <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-6 sm:p-8">
-          <div className="flex items-center justify-between mb-4">
+        <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm p-4 sm:p-8">
+          <div className="flex items-center justify-between mb-3 sm:mb-4">
             <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
               Selected Recipients
             </label>
@@ -723,7 +723,7 @@ function RecipientStep({
                   {r.email}
                   <button
                     onClick={() => toggleRecipient(r.id)}
-                    className="p-0.5 rounded-full hover:bg-blue-200 transition-colors"
+                    className="p-0.5 rounded-full hover:bg-blue-200 transition-colors cursor-pointer"
                   >
                     <IconX size={12} />
                   </button>
@@ -734,9 +734,9 @@ function RecipientStep({
       )}
 
       {/* Recipient List */}
-      <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden">
-        <div className="p-6 sm:p-8 border-b border-gray-100">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden">
+        <div className="p-4 sm:p-8 border-b border-gray-100">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
             <div>
               <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">
                 Recipients
@@ -748,7 +748,7 @@ function RecipientStep({
             <div className="flex items-center gap-3">
               <button
                 onClick={toggleAll}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
+                className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer ${
                   allFilteredSelected
                     ? "bg-blue-600 text-white"
                     : "bg-gray-50 text-gray-500 hover:bg-gray-100"
@@ -773,7 +773,7 @@ function RecipientStep({
             {recipientSearch && (
               <button
                 onClick={() => setRecipientSearch("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-300 hover:text-gray-600 transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-300 hover:text-gray-600 transition-colors cursor-pointer"
               >
                 <IconX size={14} />
               </button>
@@ -806,7 +806,7 @@ function RecipientStep({
                 <button
                   key={r.id}
                   onClick={() => toggleRecipient(r.id)}
-                  className={`w-full flex items-center gap-4 px-6 sm:px-8 py-4 text-left transition-all ${
+                  className={`w-full flex items-center gap-3 sm:gap-4 px-4 sm:px-8 py-3.5 sm:py-4 text-left transition-all cursor-pointer ${
                     isSelected ? "bg-blue-50/50" : "hover:bg-gray-50/50"
                   }`}
                 >
@@ -851,7 +851,7 @@ function RecipientStep({
 
         {/* Footer */}
         {recipients.length > 0 && (
-          <div className="px-6 sm:px-8 py-3 border-t border-gray-100 bg-gray-50/30">
+          <div className="px-4 sm:px-8 py-3 border-t border-gray-100 bg-gray-50/30">
             <p className="text-[10px] text-gray-400 font-bold">
               Showing {recipients.length} of {totalCount} recipients
             </p>
@@ -885,35 +885,35 @@ function ReviewStep({
   return (
     <div className="space-y-6">
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-6">
-          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Subject</p>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+        <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm p-4 sm:p-6">
+          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1 sm:mb-2">Subject</p>
           <p className="font-bold text-gray-900 text-sm truncate">{subject}</p>
         </div>
-        <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-6">
-          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Recipients</p>
+        <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm p-4 sm:p-6">
+          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1 sm:mb-2">Recipients</p>
           <p className="font-bold text-gray-900 text-sm">{selectedCount} recipient{selectedCount !== 1 ? "s" : ""}</p>
         </div>
-        <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-6">
-          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">From</p>
+        <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm p-4 sm:p-6">
+          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1 sm:mb-2">From</p>
           <p className="font-bold text-gray-900 text-sm truncate">SPE-UI &lt;info@speui.org&gt;</p>
         </div>
       </div>
 
       {/* Email Preview */}
-      <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden">
-        <div className="px-6 sm:px-8 py-4 border-b border-gray-100 flex items-center gap-2">
+      <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden">
+        <div className="px-4 sm:px-8 py-3.5 sm:py-4 border-b border-gray-100 flex items-center gap-2">
           <IconEye size={14} className="text-gray-400" />
           <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Email Preview</p>
         </div>
-        <div className="p-6 sm:p-8">
+        <div className="p-4 sm:p-8">
           <div className="max-w-lg mx-auto bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
-            <div className="bg-gray-900 px-6 py-4">
+            <div className="bg-gray-900 px-4 sm:px-6 py-3 sm:py-4">
               <p className="text-white font-bold text-sm">{subject}</p>
               <p className="text-gray-400 text-xs mt-1">From: SPE-UI &lt;info@speui.org&gt;</p>
             </div>
             <div
-              className="p-6 prose prose-sm max-w-none"
+              className="p-4 sm:p-6 prose prose-sm max-w-none"
               dangerouslySetInnerHTML={{ __html: htmlContent }}
             />
           </div>
@@ -922,8 +922,8 @@ function ReviewStep({
 
       {/* Send Button / Result */}
       {!sendResult ? (
-        <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-6 sm:p-8">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm p-4 sm:p-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <p className="font-bold text-gray-900 text-sm">Ready to send?</p>
               <p className="text-gray-500 text-xs mt-1">
@@ -933,7 +933,7 @@ function ReviewStep({
             <button
               onClick={onSend}
               disabled={sending}
-              className="flex items-center gap-3 bg-blue-600 text-white px-10 py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all disabled:opacity-50"
+              className="flex items-center justify-center gap-3 bg-blue-600 text-white px-8 sm:px-10 py-3.5 sm:py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all disabled:opacity-50 cursor-pointer w-full sm:w-auto"
             >
               {sending ? (
                 <>

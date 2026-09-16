@@ -185,9 +185,9 @@ export default function Dashboard() {
 
         {/* Views Chart (last 7 days) */}
         {data?.dailyViews && data.dailyViews.length > 0 && (
-          <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-200 mb-10">
-            <div className="flex items-center justify-between mb-8">
-              <h3 className="text-xl font-black text-gray-900">
+          <div className="bg-white p-5 sm:p-8 sm:p-10 rounded-2xl sm:rounded-[2.5rem] border border-gray-200 mb-8 sm:mb-10">
+            <div className="flex items-center justify-between mb-6 sm:mb-8">
+              <h3 className="text-lg sm:text-xl font-black text-gray-900">
                 Views This Week
               </h3>
               <Link
@@ -198,7 +198,7 @@ export default function Dashboard() {
               </Link>
             </div>
 
-            <div className="flex items-end gap-2 sm:gap-3 h-48 sm:h-56 pt-6 pb-2">
+            <div className="flex items-end gap-1.5 sm:gap-3 h-48 sm:h-56 pt-6 pb-2">
               {data.dailyViews.map((d, i) => {
                 const pct = maxDaily > 0 ? (d.views / maxDaily) * 100 : 0;
                 const dayLabel = new Date(d.date + "T00:00:00").toLocaleDateString("en-US", {
@@ -211,7 +211,7 @@ export default function Dashboard() {
                 return (
                   <div
                     key={d.date}
-                    className="flex-1 h-full flex flex-col items-center justify-end gap-2 group relative"
+                    className="flex-1 h-full flex flex-col items-center justify-end gap-1.5 sm:gap-2 group relative"
                   >
                     {/* Tooltip */}
                     <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-[10px] font-bold py-1.5 px-3 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-20 border border-gray-800">
@@ -219,17 +219,17 @@ export default function Dashboard() {
                     </div>
 
                     {/* View count indicator */}
-                    <span className={`text-[11px] font-black transition-colors ${d.views > 0 ? "text-blue-600" : "text-gray-300"}`}>
+                    <span className={`text-[10px] sm:text-[11px] font-black transition-colors ${d.views > 0 ? "text-blue-600" : "text-gray-300"}`}>
                       {d.views}
                     </span>
 
                     {/* Bar track and animated fill */}
-                    <div className="w-full flex-1 max-h-32 sm:max-h-36 flex items-end justify-center rounded-2xl bg-gray-50 border border-gray-200 p-1">
+                    <div className="w-full flex-1 max-h-32 sm:max-h-36 flex items-end justify-center rounded-xl sm:rounded-2xl bg-gray-50 border border-gray-200 p-0.5 sm:p-1">
                       <motion.div
                         initial={{ height: "0%" }}
                         animate={{ height: d.views > 0 ? `${Math.max(pct, 14)}%` : "6px" }}
                         transition={{ delay: i * 0.05, duration: 0.5, ease: "easeOut" }}
-                        className={`w-full rounded-xl transition-all ${d.views > 0
+                        className={`w-full rounded-lg sm:rounded-xl transition-all ${d.views > 0
                           ? "bg-blue-600 hover:bg-blue-700"
                           : "bg-gray-200"
                           }`}
@@ -238,10 +238,10 @@ export default function Dashboard() {
 
                     {/* Day & Date Labels */}
                     <div className="text-center mt-1">
-                      <span className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider">
+                      <span className="block text-[10px] sm:text-[11px] font-bold text-gray-700 uppercase tracking-wider">
                         {dayLabel}
                       </span>
-                      <span className="block text-[9px] font-semibold text-gray-400">
+                      <span className="block text-[8px] sm:text-[9px] font-semibold text-gray-400">
                         {dateLabel}
                       </span>
                     </div>
@@ -253,11 +253,11 @@ export default function Dashboard() {
         )}
 
         {/* Three Column: Recent Blogs + Events + Quick Links */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-10">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 mb-8 sm:mb-10">
           {/* Recent Blogs */}
-          <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-200">
-            <div className="flex items-center justify-between mb-8">
-              <h3 className="text-lg font-black text-gray-900 flex items-center gap-3">
+          <div className="bg-white p-5 sm:p-8 sm:p-10 rounded-2xl sm:rounded-[2.5rem] border border-gray-200">
+            <div className="flex items-center justify-between mb-6 sm:mb-8">
+              <h3 className="text-base sm:text-lg font-black text-gray-900 flex items-center gap-3">
                 <IconFileText size={18} className="text-indigo-500" />
                 Recent Blogs
               </h3>
@@ -299,9 +299,9 @@ export default function Dashboard() {
           </div>
 
           {/* Upcoming Events */}
-          <div className="bg-white p-8 sm:p-10 rounded-[2.5rem] border border-gray-200">
-            <div className="flex items-center justify-between mb-8">
-              <h3 className="text-lg font-black text-gray-900 flex items-center gap-3">
+          <div className="bg-white p-5 sm:p-8 sm:p-10 rounded-2xl sm:rounded-[2.5rem] border border-gray-200">
+            <div className="flex items-center justify-between mb-6 sm:mb-8">
+              <h3 className="text-base sm:text-lg font-black text-gray-900 flex items-center gap-3">
                 <IconCalendar size={18} className="text-orange-500" />
                 Upcoming Events
               </h3>
@@ -349,17 +349,17 @@ export default function Dashboard() {
           </div>
 
           {/* Quick Links */}
-          <div className="bg-gradient-to-br from-blue-600 to-indigo-700 p-8 sm:p-10 rounded-[2.5rem] shadow-xl shadow-blue-200 text-white relative overflow-hidden">
+          <div className="bg-gradient-to-br from-blue-600 to-indigo-700 p-5 sm:p-8 sm:p-10 rounded-2xl sm:rounded-[2.5rem] shadow-xl shadow-blue-200 text-white relative overflow-hidden">
             <div className="relative z-10">
               <h3 className="text-lg font-black mb-1 tracking-tight">Quick Actions</h3>
-              <p className="text-blue-200 text-xs font-medium mb-8">Jump to any section</p>
+              <p className="text-blue-200 text-xs font-medium mb-6 sm:mb-8">Jump to any section</p>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                 {QUICK_LINKS.map((link) => (
                   <Link
                     key={link.href}
                     href={link.href}
-                    className="group flex flex-col gap-2 p-4 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/10 transition-all"
+                    className="group flex flex-col gap-2 p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/10 transition-all"
                   >
                     <link.icon size={18} className="text-white/80 group-hover:text-white" />
                     <div>

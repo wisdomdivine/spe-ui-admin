@@ -335,15 +335,15 @@ function NewBlogPageContent() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
-                className="grid grid-cols-1 lg:grid-cols-4 gap-12"
+                className="grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-12"
               >
-                <div className="lg:col-span-3 space-y-12">
-                  <div className="bg-white p-6 sm:p-8 lg:p-12 rounded-[2rem] sm:rounded-[2.5rem] border border-gray-100 shadow-sm shadow-blue-50/20">
+                <div className="lg:col-span-3 space-y-6 sm:space-y-12">
+                  <div className="bg-white p-4 sm:p-8 lg:p-12 rounded-2xl sm:rounded-[2.5rem] border border-gray-100 shadow-sm shadow-blue-50/20">
                     <textarea 
                       placeholder="Enter a compelling title..."
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
-                      className="w-full text-5xl font-black text-gray-950 placeholder-gray-100 focus:outline-none resize-none bg-transparent leading-[1.1] mb-12"
+                      className="w-full text-2xl sm:text-4xl lg:text-5xl font-black text-gray-950 placeholder-gray-200 focus:outline-none resize-none bg-transparent leading-[1.15] mb-6 sm:mb-12"
                       rows={2}
                     />
                     
@@ -354,8 +354,8 @@ function NewBlogPageContent() {
                   </div>
                 </div>
 
-                <aside className="lg:col-span-1 space-y-8 h-fit sticky top-36">
-                  <div className="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm shadow-blue-50/20 space-y-8">
+                <aside className="lg:col-span-1 space-y-6 sm:space-y-8 h-fit lg:sticky lg:top-36">
+                  <div className="bg-white p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-gray-100 shadow-sm shadow-blue-50/20 space-y-6 sm:space-y-8">
                     <header className="pb-4 border-b border-gray-50 flex items-center justify-between">
                       <h3 className="font-black text-xs uppercase tracking-widest text-gray-900">Settings</h3>
                       <IconChevronDown size={14} className="text-gray-400" />
@@ -540,26 +540,26 @@ function NewBlogPageContent() {
                 exit={{ opacity: 0, scale: 0.98 }}
                 className="max-w-4xl mx-auto space-y-12"
               >
-                <div className="bg-white px-6 py-10 sm:px-12 sm:py-16 lg:px-20 lg:py-24 rounded-[2rem] sm:rounded-[3.5rem] shadow-2xl shadow-blue-100/20 border border-gray-100 min-h-[600px] lg:min-h-[800px]">
-                  <div className="flex items-center gap-4 mb-12">
-                    <span className="px-5 py-2 bg-blue-50 text-blue-600 rounded-full text-[10px] font-black uppercase tracking-widest">
+                <div className="bg-white px-4 py-8 sm:px-12 sm:py-16 lg:px-20 lg:py-24 rounded-2xl sm:rounded-[3.5rem] shadow-2xl shadow-blue-100/20 border border-gray-100 min-h-[500px] lg:min-h-[800px]">
+                  <div className="flex items-center gap-4 mb-8 sm:mb-12">
+                    <span className="px-4 sm:px-5 py-1.5 sm:py-2 bg-blue-50 text-blue-600 rounded-full text-[10px] font-black uppercase tracking-widest">
                       {category}
                     </span>
                     <span className="text-xs font-bold text-gray-300">2 min read</span>
                   </div>
 
-                  <h1 className="text-6xl font-black text-gray-950 leading-[1.1] mb-12 tracking-tight">
+                  <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-gray-950 leading-[1.1] mb-8 sm:mb-12 tracking-tight">
                     {title || "Untitled Story"}
                   </h1>
 
                   {slugImage && (
-                    <div className="w-full h-[450px] rounded-[2.5rem] overflow-hidden mb-12 shadow-2xl">
+                    <div className="w-full h-64 sm:h-[450px] rounded-2xl sm:rounded-[2.5rem] overflow-hidden mb-8 sm:mb-12 shadow-2xl">
                       <img src={slugImage} alt="Cover" className="w-full h-full object-cover" />
                     </div>
                   )}
 
                   <div 
-                    className="prose prose-xl prose-blue max-w-none text-gray-800 leading-relaxed font-medium"
+                    className="prose prose-base sm:prose-xl prose-blue max-w-none text-gray-800 leading-relaxed font-medium"
                     dangerouslySetInnerHTML={{ __html: processContent(content) || "<p class='text-gray-200'>Nothing to preview yet...</p>" }}
                   />
                 </div>
@@ -572,7 +572,7 @@ function NewBlogPageContent() {
         {/* Modals */}
         <AnimatePresence>
           {showConsent && (
-            <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
+            <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
               <motion.div 
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -584,15 +584,15 @@ function NewBlogPageContent() {
                 initial={{ opacity: 0, scale: 0.9, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                className="relative bg-white w-full max-w-lg rounded-[40px] p-10 shadow-2xl overflow-hidden"
+                className="relative bg-white w-full max-w-lg rounded-2xl sm:rounded-[40px] p-6 sm:p-10 shadow-2xl overflow-hidden"
               >
                 <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-400 via-blue-600 to-blue-800" />
                 <div className="space-y-6">
-                  <div className="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600">
-                    <IconSend size={32} />
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600">
+                    <IconSend size={28} />
                   </div>
                   <div className="space-y-2">
-                    <h2 className="text-3xl font-black text-gray-950">{editId ? 'Save changes?' : 'Ready to publish?'}</h2>
+                    <h2 className="text-2xl sm:text-3xl font-black text-gray-950">{editId ? 'Save changes?' : 'Ready to publish?'}</h2>
                     <p className="text-gray-500 font-medium leading-relaxed">
                       {editId 
                         ? <>Your updates will be <span className="text-blue-600 font-bold">live immediately</span> on the main site.</>

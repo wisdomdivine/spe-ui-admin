@@ -42,14 +42,14 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6 bg-[#f8faff]">
+    <div className="min-h-screen bg-[#f8faff] flex items-center justify-center p-4 sm:p-6">
       <motion.div 
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md bg-white rounded-[2.5rem] shadow-xl shadow-blue-100/20 p-12 border border-gray-100"
+        className="w-full max-w-md bg-white rounded-2xl sm:rounded-[2.5rem] shadow-xl shadow-blue-100/20 p-6 sm:p-12 border border-gray-100"
       >
-        <div className="text-center mb-10">
-          <h1 className="text-3xl font-black text-gray-900 tracking-tight">Login</h1>
+        <div className="text-center mb-8 sm:mb-10">
+          <h1 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">Login</h1>
           <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-2">Enter your credentials to continue</p>
         </div>
 

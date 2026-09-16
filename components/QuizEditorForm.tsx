@@ -271,7 +271,7 @@ export default function QuizEditorForm({ initialQuiz, isEdit = false }: QuizEdit
     <div className="p-4 sm:p-6 lg:p-12">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
           <div>
             <Link
               href="/showdown"
@@ -280,30 +280,30 @@ export default function QuizEditorForm({ initialQuiz, isEdit = false }: QuizEdit
               <IconArrowLeft size={16} />
               Back to Showdown
             </Link>
-            <h1 className="text-2xl font-black text-gray-950 tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-black text-gray-950 tracking-tight">
               {isEdit ? "Edit Showdown Quiz" : "Create New Showdown Quiz"}
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => setShowExcelModal(true)}
-              className="inline-flex items-center gap-1.5 px-5 py-3 rounded-2xl border border-gray-200 bg-white text-xs font-bold text-gray-800 hover:bg-gray-50 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl border border-gray-200 bg-white text-xs font-bold text-gray-800 hover:bg-gray-50 transition-colors cursor-pointer"
             >
               <IconFileSpreadsheet size={16} className="text-green-600" />
               <span>Import Excel / CSV</span>
             </button>
             <Link
               href="/showdown"
-              className="px-5 py-3 rounded-2xl border border-gray-200 text-xs font-bold text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer"
+              className="px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl border border-gray-200 text-xs font-bold text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer"
             >
               Cancel
             </Link>
             <button
               onClick={handleSubmit}
               disabled={saving}
-              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-6 py-3 rounded-2xl transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-5 sm:px-6 py-2.5 sm:py-3 rounded-2xl transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {saving ? (
                 <>
@@ -324,7 +324,7 @@ export default function QuizEditorForm({ initialQuiz, isEdit = false }: QuizEdit
         )}
 
         {/* General Details Card */}
-        <div className="bg-white rounded-3xl border border-gray-100 p-6 sm:p-8 mb-8 space-y-6">
+        <div className="bg-white rounded-2xl sm:rounded-3xl border border-gray-100 p-4 sm:p-8 mb-6 sm:mb-8 space-y-6">
           <h2 className="text-[10px] font-black uppercase tracking-widest text-gray-400">
             Quiz Details
           </h2>
@@ -466,7 +466,7 @@ export default function QuizEditorForm({ initialQuiz, isEdit = false }: QuizEdit
 
           {/* Right Column: Active Question Workspace */}
           <div className="lg:col-span-3">
-            <div className="bg-white rounded-3xl border border-gray-100 p-6 sm:p-8 space-y-6">
+            <div className="bg-white rounded-2xl sm:rounded-3xl border border-gray-100 p-4 sm:p-8 space-y-6">
               {/* Question Header & Controls */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-5">
                 <div className="flex items-center gap-2">
@@ -607,7 +607,7 @@ export default function QuizEditorForm({ initialQuiz, isEdit = false }: QuizEdit
                       alt="Question Diagram"
                       className="w-full h-full object-contain p-2"
                     />
-                    <div className="absolute inset-0 bg-gray-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
+                    <div className="absolute inset-0 bg-gray-900/40 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
                       <button
                         type="button"
                         onClick={() => setShowMediaPicker(true)}

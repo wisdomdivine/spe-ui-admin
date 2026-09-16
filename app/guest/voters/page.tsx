@@ -254,22 +254,22 @@ export default function GuestVotersPage() {
     <div className="p-4 sm:p-6 lg:p-12">
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-7xl mx-auto">
         {/* Header */}
-        <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-10">
           <div className="space-y-2">
             <div className="flex items-center gap-3">
-              <h2 className="text-4xl font-black text-gray-900 tracking-tight">Voters</h2>
+              <h2 className="text-3xl sm:text-4xl font-black text-gray-900 tracking-tight">Voters</h2>
               <span className="text-sm font-bold text-gray-400 bg-gray-100 px-3 py-1 rounded-full">{total}</span>
             </div>
-            <p className="text-gray-500 font-medium">Manage the global voter pool. Assign voters to elections from here.</p>
+            <p className="text-gray-500 font-medium text-sm sm:text-base">Manage the global voter pool. Assign voters to elections from here.</p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full md:w-auto">
             <button
               onClick={() => setShowEmailEditor(true)}
-              className="flex items-center gap-2 bg-emerald-50 text-emerald-600 px-5 py-3 rounded-2xl font-bold text-sm hover:bg-emerald-100 transition-colors"
+              className="flex-1 sm:flex-none justify-center flex items-center gap-2 bg-emerald-50 text-emerald-600 px-4 sm:px-5 py-3 rounded-xl sm:rounded-2xl font-bold text-xs sm:text-sm hover:bg-emerald-100 transition-colors"
             >
               <IconMail size={16} /> Send Email
             </button>
-            <label className="flex items-center gap-2 cursor-pointer bg-blue-50 text-blue-600 px-5 py-3 rounded-2xl font-bold text-sm hover:bg-blue-100 transition-colors">
+            <label className="flex-1 sm:flex-none justify-center flex items-center gap-2 cursor-pointer bg-blue-50 text-blue-600 px-4 sm:px-5 py-3 rounded-xl sm:rounded-2xl font-bold text-xs sm:text-sm hover:bg-blue-100 transition-colors">
               <IconUpload size={16} />
               {uploading ? "Uploading..." : "Upload Excel"}
               <input
@@ -286,7 +286,7 @@ export default function GuestVotersPage() {
             </label>
             <button
               onClick={() => { setShowAdd(!showAdd); setAddError(""); }}
-              className="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-2xl font-bold text-sm hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200"
+              className="w-full sm:w-auto justify-center flex items-center gap-2 bg-blue-600 text-white px-5 sm:px-6 py-3 rounded-xl sm:rounded-2xl font-bold text-xs sm:text-sm hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200"
             >
               <IconPlus size={18} /> Add Voter
             </button>
@@ -303,7 +303,7 @@ export default function GuestVotersPage() {
               className="mb-6 overflow-hidden"
             >
               {uploadResult.error ? (
-                <div className="flex items-center justify-between gap-2 text-red-600 bg-red-50 p-4 rounded-2xl text-sm font-medium">
+                <div className="flex items-center justify-between gap-2 text-red-600 bg-red-50 p-4 rounded-xl sm:rounded-2xl text-sm font-medium">
                   <div className="flex items-center gap-2">
                     <IconAlertCircle size={16} /> {uploadResult.error}
                   </div>
@@ -312,7 +312,7 @@ export default function GuestVotersPage() {
                   </button>
                 </div>
               ) : (
-                <div className="flex items-center justify-between gap-2 text-green-700 bg-green-50 p-4 rounded-2xl text-sm font-medium">
+                <div className="flex items-center justify-between gap-2 text-green-700 bg-green-50 p-4 rounded-xl sm:rounded-2xl text-sm font-medium">
                   <div className="flex items-center gap-2">
                     <IconCircleCheck size={16} />
                     {uploadResult.imported} voter{uploadResult.imported !== 1 ? "s" : ""} imported
@@ -336,7 +336,7 @@ export default function GuestVotersPage() {
               exit={{ opacity: 0, height: 0 }}
               className="mb-8 overflow-hidden"
             >
-              <div className="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm">
+              <div className="bg-white p-5 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm">
                 <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest mb-4 flex items-center gap-2">
                   <IconUserPlus size={14} className="text-blue-500" /> Add New Voter
                 </h3>
@@ -421,8 +421,8 @@ export default function GuestVotersPage() {
         </AnimatePresence>
 
         {/* Search + Filters + Bulk Actions */}
-        <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden">
-          <div className="p-6 pb-0">
+        <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden">
+          <div className="p-4 sm:p-6 pb-0">
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-4">
               {/* Search */}
               <div className="relative flex-1 w-full">
@@ -524,7 +524,7 @@ export default function GuestVotersPage() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-t border-b border-gray-100">
-                    <th className="px-6 py-3 w-10">
+                    <th className="px-4 sm:px-6 py-3 w-10">
                       <button
                         onClick={toggleSelectAll}
                         className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all ${
@@ -536,18 +536,18 @@ export default function GuestVotersPage() {
                         {selectedIds.size === voters.length && voters.length > 0 && <IconCheck size={12} className="text-white" />}
                       </button>
                     </th>
-                    <th className="text-left px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Name</th>
-                    <th className="text-left px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Matric</th>
-                    <th className="text-left px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Email</th>
-                    <th className="text-left px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Level</th>
-                    <th className="text-left px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Dept</th>
-                    <th className="px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest text-right">Actions</th>
+                    <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest whitespace-nowrap">Name</th>
+                    <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest whitespace-nowrap">Matric</th>
+                    <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest whitespace-nowrap">Email</th>
+                    <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest whitespace-nowrap">Level</th>
+                    <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest whitespace-nowrap">Dept</th>
+                    <th className="px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest text-right whitespace-nowrap">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {voters.map((voter) => (
                     <tr key={voter.id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors group">
-                      <td className="px-6 py-3.5">
+                      <td className="px-4 sm:px-6 py-3.5">
                         <button
                           onClick={() => toggleSelect(voter.id)}
                           className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all ${
@@ -560,7 +560,7 @@ export default function GuestVotersPage() {
 
                       {editingId === voter.id ? (
                         <>
-                          <td className="px-6 py-2">
+                          <td className="px-4 sm:px-6 py-2">
                             <input
                               type="text"
                               value={editData.name}
@@ -568,7 +568,7 @@ export default function GuestVotersPage() {
                               className="w-full px-3 py-1.5 rounded-lg border border-blue-300 text-sm font-medium outline-none focus:ring-1 focus:ring-blue-500"
                             />
                           </td>
-                          <td className="px-6 py-2">
+                          <td className="px-4 sm:px-6 py-2">
                             <input
                               type="text"
                               value={editData.matric_number}
@@ -576,7 +576,7 @@ export default function GuestVotersPage() {
                               className="w-full px-3 py-1.5 rounded-lg border border-blue-300 text-sm font-medium outline-none focus:ring-1 focus:ring-blue-500"
                             />
                           </td>
-                          <td className="px-6 py-2">
+                          <td className="px-4 sm:px-6 py-2">
                             <input
                               type="email"
                               value={editData.email}
@@ -584,7 +584,7 @@ export default function GuestVotersPage() {
                               className="w-full px-3 py-1.5 rounded-lg border border-blue-300 text-sm font-medium outline-none focus:ring-1 focus:ring-blue-500"
                             />
                           </td>
-                          <td className="px-6 py-2">
+                          <td className="px-4 sm:px-6 py-2">
                             <input
                               type="text"
                               value={editData.level}
@@ -592,7 +592,7 @@ export default function GuestVotersPage() {
                               className="w-20 px-3 py-1.5 rounded-lg border border-blue-300 text-sm font-medium outline-none focus:ring-1 focus:ring-blue-500"
                             />
                           </td>
-                          <td className="px-6 py-2">
+                          <td className="px-4 sm:px-6 py-2">
                             <input
                               type="text"
                               value={editData.department}
@@ -600,7 +600,7 @@ export default function GuestVotersPage() {
                               className="w-24 px-3 py-1.5 rounded-lg border border-blue-300 text-sm font-medium outline-none focus:ring-1 focus:ring-blue-500"
                             />
                           </td>
-                          <td className="px-6 py-2">
+                          <td className="px-4 sm:px-6 py-2">
                             {editError && (
                               <p className="text-[11px] font-semibold text-red-600 mb-2 text-right">{editError}</p>
                             )}
@@ -623,23 +623,23 @@ export default function GuestVotersPage() {
                         </>
                       ) : (
                         <>
-                          <td className="px-6 py-3.5 font-bold text-gray-900">{voter.name}</td>
-                          <td className="px-6 py-3.5 font-medium text-gray-600">{voter.matric_number}</td>
-                          <td className="px-6 py-3.5 font-medium text-gray-500">{voter.email}</td>
-                          <td className="px-6 py-3.5 font-medium text-gray-500">{voter.level || "-"}</td>
-                          <td className="px-6 py-3.5 font-medium text-gray-500">{voter.department || "-"}</td>
-                          <td className="px-6 py-3.5">
+                          <td className="px-4 sm:px-6 py-3.5 font-bold text-gray-900 whitespace-nowrap">{voter.name}</td>
+                          <td className="px-4 sm:px-6 py-3.5 font-medium text-gray-600 whitespace-nowrap">{voter.matric_number}</td>
+                          <td className="px-4 sm:px-6 py-3.5 font-medium text-gray-500 whitespace-nowrap">{voter.email}</td>
+                          <td className="px-4 sm:px-6 py-3.5 font-medium text-gray-500 whitespace-nowrap">{voter.level || "-"}</td>
+                          <td className="px-4 sm:px-6 py-3.5 font-medium text-gray-500 whitespace-nowrap">{voter.department || "-"}</td>
+                          <td className="px-4 sm:px-6 py-3.5 whitespace-nowrap">
                             <div className="flex items-center gap-1 justify-end">
                               <button
                                 onClick={() => startEdit(voter)}
-                                className="p-2 rounded-lg text-gray-500 hover:text-blue-700 hover:bg-blue-50 transition-all"
+                                className="p-2 rounded-lg text-gray-400 hover:text-blue-700 hover:bg-blue-50 transition-all"
                                 title="Edit"
                               >
                                 <IconPencil size={14} />
                               </button>
                               <button
                                 onClick={() => handleDeleteSingle(voter.id)}
-                                className="p-2 rounded-lg text-gray-500 hover:text-red-700 hover:bg-red-50 transition-all"
+                                className="p-2 rounded-lg text-gray-400 hover:text-red-700 hover:bg-red-50 transition-all"
                                 title="Delete"
                               >
                                 <IconTrash size={14} />

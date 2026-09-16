@@ -190,7 +190,7 @@ export default function ShowdownAdminPage() {
         className="max-w-7xl mx-auto"
       >
         {/* Top Header */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 sm:mb-8">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className="text-[10px] font-black uppercase tracking-widest text-blue-600">
@@ -208,7 +208,7 @@ export default function ShowdownAdminPage() {
           <div className="flex items-center gap-3">
             <Link
               href="/showdown/new"
-              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-6 py-3.5 rounded-2xl transition-colors shrink-0"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-6 py-3.5 rounded-2xl transition-colors shrink-0"
             >
               <IconPlus size={16} />
               Create Quiz
@@ -217,38 +217,38 @@ export default function ShowdownAdminPage() {
         </div>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-8">
-          <div className="p-6 rounded-3xl bg-white border border-gray-50">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
+          <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white border border-gray-50">
             <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1">
               Total Quizzes
             </p>
-            <p className="text-2xl font-black text-gray-950">{quizzes.length}</p>
+            <p className="text-xl sm:text-2xl font-black text-gray-950">{quizzes.length}</p>
           </div>
-          <div className="p-6 rounded-3xl bg-white border border-gray-50">
+          <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white border border-gray-50">
             <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1">
               Total Questions
             </p>
-            <p className="text-2xl font-black text-gray-950">{totalQuestions}</p>
+            <p className="text-xl sm:text-2xl font-black text-gray-950">{totalQuestions}</p>
           </div>
-          <div className="p-6 rounded-3xl bg-white border border-gray-50">
+          <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white border border-gray-50">
             <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1">
-              Total Games Hosted
+              Total Games
             </p>
-            <p className="text-2xl font-black text-blue-600">{totalPlays}</p>
+            <p className="text-xl sm:text-2xl font-black text-blue-600">{totalPlays}</p>
           </div>
-          <div className="p-6 rounded-3xl bg-white border border-gray-50">
+          <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white border border-gray-50">
             <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1">
               Platform Status
             </p>
-            <p className="text-2xl font-black text-green-600">Active</p>
+            <p className="text-xl sm:text-2xl font-black text-green-600">Active</p>
           </div>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex items-center gap-2 border-b border-gray-100 pb-4 mb-6">
+        <div className="flex items-center gap-2 border-b border-gray-100 pb-4 mb-6 overflow-x-auto">
           <button
             onClick={() => setActiveTab("quizzes")}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${activeTab === "quizzes"
+            className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer shrink-0 ${activeTab === "quizzes"
               ? "bg-gray-950 text-white shadow-sm"
               : "bg-white text-gray-500 hover:text-gray-900 border border-gray-100 hover:bg-gray-50"
               }`}
@@ -258,7 +258,7 @@ export default function ShowdownAdminPage() {
           </button>
           <button
             onClick={() => setActiveTab("sessions")}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${activeTab === "sessions"
+            className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer shrink-0 ${activeTab === "sessions"
               ? "bg-gray-950 text-white shadow-sm"
               : "bg-white text-gray-500 hover:text-gray-900 border border-gray-100 hover:bg-gray-50"
               }`}
@@ -272,7 +272,7 @@ export default function ShowdownAdminPage() {
         {activeTab === "quizzes" && (
           <>
             {/* Search & Category Filter */}
-            <div className="bg-white rounded-3xl border border-gray-50 p-4 mb-6 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="bg-white rounded-2xl sm:rounded-3xl border border-gray-50 p-3 sm:p-4 mb-6 flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4">
               <div className="relative w-full md:w-96">
                 <IconSearch
                   size={18}
@@ -309,7 +309,7 @@ export default function ShowdownAdminPage() {
                 <IconLoader2 className="animate-spin text-blue-600" size={28} />
               </div>
             ) : filteredQuizzes.length === 0 ? (
-              <div className="text-center py-20 bg-white rounded-3xl border border-gray-50 p-8">
+              <div className="text-center py-16 sm:py-20 bg-white rounded-3xl border border-gray-50 p-6 sm:p-8">
                 <div className="w-14 h-14 rounded-2xl bg-gray-50 flex items-center justify-center text-gray-300 mx-auto mb-4">
                   <IconDeviceGamepad2 size={28} />
                 </div>
@@ -328,21 +328,21 @@ export default function ShowdownAdminPage() {
             ) : (
               <div className="bg-white rounded-3xl border border-gray-50 overflow-hidden">
                 <div className="overflow-x-auto w-full">
-                  <table className="w-full text-left border-collapse whitespace-nowrap min-w-[800px]">
+                  <table className="w-full text-left border-collapse whitespace-nowrap min-w-[700px]">
                     <thead>
                       <tr className="border-b border-gray-50 text-[10px] font-black text-gray-400 uppercase tracking-widest whitespace-nowrap">
-                        <th className="px-6 py-5 whitespace-nowrap">Quiz Title</th>
-                        <th className="px-6 py-5 whitespace-nowrap">Category</th>
-                        <th className="px-6 py-5 whitespace-nowrap">Questions</th>
-                        <th className="px-6 py-5 whitespace-nowrap">Times Played</th>
-                        <th className="px-6 py-5 whitespace-nowrap">Created</th>
-                        <th className="px-6 py-5 text-right whitespace-nowrap">Actions</th>
+                        <th className="px-4 sm:px-6 py-4 sm:py-5 whitespace-nowrap">Quiz Title</th>
+                        <th className="px-4 sm:px-6 py-4 sm:py-5 whitespace-nowrap">Category</th>
+                        <th className="px-4 sm:px-6 py-4 sm:py-5 whitespace-nowrap">Questions</th>
+                        <th className="px-4 sm:px-6 py-4 sm:py-5 whitespace-nowrap">Times Played</th>
+                        <th className="px-4 sm:px-6 py-4 sm:py-5 whitespace-nowrap">Created</th>
+                        <th className="px-4 sm:px-6 py-4 sm:py-5 text-right whitespace-nowrap">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-50">
                       {filteredQuizzes.map((quiz) => (
                         <tr key={quiz.id} className="hover:bg-gray-50/50 transition-colors whitespace-nowrap">
-                          <td className="px-6 py-4 whitespace-nowrap">
+                          <td className="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap">
                             <div className="font-bold text-gray-950 text-sm whitespace-nowrap">{quiz.title}</div>
                             {quiz.description && (
                               <div className="text-xs text-gray-400 font-medium whitespace-nowrap truncate max-w-sm mt-0.5">
@@ -350,31 +350,31 @@ export default function ShowdownAdminPage() {
                               </div>
                             )}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
+                          <td className="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap">
                             <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 bg-gray-50 border border-gray-100 rounded-lg px-2.5 py-1 whitespace-nowrap">
                               {quiz.category || "General"}
                             </span>
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
+                          <td className="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap">
                             <span className="text-xs font-bold text-gray-700 whitespace-nowrap">
                               {quiz.question_count} {quiz.question_count === 1 ? "question" : "questions"}
                             </span>
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
+                          <td className="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap">
                             <div className="flex items-center gap-1.5 whitespace-nowrap">
                               <span className="text-xs font-black text-blue-600 bg-blue-50 border border-blue-100 rounded-lg px-2.5 py-1 whitespace-nowrap">
                                 {quiz.times_played || 0} {quiz.times_played === 1 ? "play" : "plays"}
                               </span>
                             </div>
                           </td>
-                          <td className="px-6 py-4 text-xs font-medium text-gray-400 whitespace-nowrap">
+                          <td className="px-4 sm:px-6 py-3.5 sm:py-4 text-xs font-medium text-gray-400 whitespace-nowrap">
                             {formatDate(quiz.created_at)}
                           </td>
-                          <td className="px-6 py-4 text-right whitespace-nowrap">
+                          <td className="px-4 sm:px-6 py-3.5 sm:py-4 text-right whitespace-nowrap">
                             <div className="flex items-center justify-end gap-2 whitespace-nowrap">
                               <Link
                                 href={`/showdown/${quiz.id}/host`}
-                                className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap"
+                                className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 sm:px-4 py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap"
                               >
                                 <IconPlayerPlay size={14} />
                                 Host Live
@@ -409,7 +409,7 @@ export default function ShowdownAdminPage() {
         {activeTab === "sessions" && (
           <>
             {/* Search Bar */}
-            <div className="bg-white rounded-3xl border border-gray-50 p-4 mb-6 flex items-center justify-between gap-4">
+            <div className="bg-white rounded-2xl sm:rounded-3xl border border-gray-50 p-3 sm:p-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
               <div className="relative w-full md:w-96">
                 <IconSearch
                   size={18}
@@ -434,7 +434,7 @@ export default function ShowdownAdminPage() {
                 <IconLoader2 className="animate-spin text-blue-600" size={28} />
               </div>
             ) : filteredSessions.length === 0 ? (
-              <div className="text-center py-20 bg-white rounded-3xl border border-gray-50 p-8">
+              <div className="text-center py-16 sm:py-20 bg-white rounded-3xl border border-gray-50 p-6 sm:p-8">
                 <div className="w-14 h-14 rounded-2xl bg-gray-50 flex items-center justify-center text-gray-300 mx-auto mb-4">
                   <IconTrophy size={28} />
                 </div>
@@ -453,15 +453,15 @@ export default function ShowdownAdminPage() {
             ) : (
               <div className="bg-white rounded-3xl border border-gray-50 overflow-hidden">
                 <div className="overflow-x-auto w-full">
-                  <table className="w-full text-left border-collapse whitespace-nowrap min-w-[800px]">
+                  <table className="w-full text-left border-collapse whitespace-nowrap min-w-[700px]">
                     <thead>
                       <tr className="border-b border-gray-50 text-[10px] font-black text-gray-400 uppercase tracking-widest whitespace-nowrap">
-                        <th className="px-6 py-5 whitespace-nowrap">Date & Time</th>
-                        <th className="px-6 py-5 whitespace-nowrap">Quiz Title</th>
-                        <th className="px-6 py-5 whitespace-nowrap">PIN</th>
-                        <th className="px-6 py-5 whitespace-nowrap">Attendees</th>
-                        <th className="px-6 py-5 whitespace-nowrap">1st Place Winner</th>
-                        <th className="px-6 py-5 text-right whitespace-nowrap">Actions</th>
+                        <th className="px-4 sm:px-6 py-4 sm:py-5 whitespace-nowrap">Date & Time</th>
+                        <th className="px-4 sm:px-6 py-4 sm:py-5 whitespace-nowrap">Quiz Title</th>
+                        <th className="px-4 sm:px-6 py-4 sm:py-5 whitespace-nowrap">PIN</th>
+                        <th className="px-4 sm:px-6 py-4 sm:py-5 whitespace-nowrap">Attendees</th>
+                        <th className="px-4 sm:px-6 py-4 sm:py-5 whitespace-nowrap">1st Place Winner</th>
+                        <th className="px-4 sm:px-6 py-4 sm:py-5 text-right whitespace-nowrap">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-50">
@@ -469,27 +469,27 @@ export default function ShowdownAdminPage() {
                         const winner = session.top_three?.[0];
                         return (
                           <tr key={session.id} className="hover:bg-gray-50/50 transition-colors whitespace-nowrap">
-                            <td className="px-6 py-4 text-xs font-medium text-gray-500 whitespace-nowrap">
+                            <td className="px-4 sm:px-6 py-3.5 sm:py-4 text-xs font-medium text-gray-500 whitespace-nowrap">
                               <div className="flex items-center gap-1.5 whitespace-nowrap">
                                 <IconCalendar size={14} className="text-gray-400" />
                                 <span>{formatDate(session.hosted_at)}</span>
                               </div>
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap">
+                            <td className="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap">
                               <div className="font-bold text-gray-950 text-sm whitespace-nowrap">{session.quiz_title}</div>
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap">
+                            <td className="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap">
                               <span className="font-mono text-xs font-black text-blue-600 bg-blue-50 border border-blue-100 rounded-lg px-2.5 py-1 whitespace-nowrap">
                                 {session.pin}
                               </span>
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap">
+                            <td className="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap">
                               <div className="flex items-center gap-1 text-xs font-bold text-gray-700 whitespace-nowrap">
                                 <IconUsers size={14} className="text-gray-400" />
                                 <span>{session.total_players} players</span>
                               </div>
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap">
+                            <td className="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap">
                               {winner ? (
                                 <div className="flex items-center gap-2 whitespace-nowrap">
                                   <div className="w-6 h-6 rounded-full bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center shrink-0">
@@ -506,17 +506,17 @@ export default function ShowdownAdminPage() {
                                 <span className="text-xs text-gray-400 whitespace-nowrap">-</span>
                               )}
                             </td>
-                            <td className="px-6 py-4 text-right whitespace-nowrap">
+                            <td className="px-4 sm:px-6 py-3.5 sm:py-4 text-right whitespace-nowrap">
                               <div className="flex items-center justify-end gap-2 whitespace-nowrap">
                                 <button
                                   onClick={() => setSelectedSession(session)}
-                                  className="inline-flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold px-3.5 py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap"
+                                  className="inline-flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap"
                                 >
                                   <span>View Leaderboard</span>
                                 </button>
                                 <button
                                   onClick={() => downloadSessionCSV(session)}
-                                  className="inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-100 text-xs font-bold px-3.5 py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap"
+                                  className="inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-100 text-xs font-bold px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap"
                                   title="Download CSV"
                                 >
                                   <IconDownload size={14} />
@@ -538,15 +538,15 @@ export default function ShowdownAdminPage() {
         {/* 3. SESSION LEADERBOARD DETAIL MODAL */}
         <AnimatePresence>
           {selectedSession && (
-            <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
               <motion.div
                 initial={{ opacity: 0, scale: 0.95, y: 10 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                className="w-full max-w-2xl bg-white rounded-3xl border border-gray-100 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
+                className="w-full max-w-2xl bg-white rounded-2xl sm:rounded-3xl border border-gray-100 shadow-2xl overflow-hidden flex flex-col max-h-[88vh]"
               >
                 {/* Modal Header */}
-                <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-[#F8FAFF]">
+                <div className="p-4 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#F8FAFF]">
                   <div>
                     <div className="flex items-center gap-2 mb-1">
                       <span className="text-[10px] font-black uppercase tracking-widest text-blue-600 bg-blue-50 border border-blue-100 rounded-full px-2.5 py-0.5">
@@ -556,15 +556,15 @@ export default function ShowdownAdminPage() {
                         {formatDate(selectedSession.hosted_at)}
                       </span>
                     </div>
-                    <h3 className="text-lg font-black text-gray-950">
+                    <h3 className="text-base sm:text-lg font-black text-gray-950">
                       {selectedSession.quiz_title}
                     </h3>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 self-end sm:self-auto">
                     <button
                       onClick={() => downloadSessionCSV(selectedSession)}
-                      className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 sm:px-4 py-2 rounded-xl transition-colors cursor-pointer"
                     >
                       <IconDownload size={14} />
                       <span>Export CSV</span>
@@ -579,43 +579,43 @@ export default function ShowdownAdminPage() {
                 </div>
 
                 {/* Top 3 Podium Cards */}
-                <div className="p-6 border-b border-gray-100 grid grid-cols-3 gap-3 bg-white">
+                <div className="p-3 sm:p-6 border-b border-gray-100 grid grid-cols-3 gap-2 sm:gap-3 bg-white">
                   {/* 2nd */}
-                  <div className="p-3.5 rounded-2xl bg-gray-50 border border-gray-100 text-center flex flex-col items-center">
-                    <span className="text-[10px] font-black uppercase text-gray-400 mb-1">2nd Place</span>
+                  <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-gray-50 border border-gray-100 text-center flex flex-col items-center">
+                    <span className="text-[9px] sm:text-[10px] font-black uppercase text-gray-400 mb-0.5 sm:mb-1">2nd</span>
                     <span className="text-xs font-black text-gray-900 truncate max-w-full">
                       {selectedSession.top_three?.[1]?.nickname || "-"}
                     </span>
-                    <span className="text-[11px] font-mono font-bold text-gray-500 mt-1">
+                    <span className="text-[10px] sm:text-[11px] font-mono font-bold text-gray-500 mt-0.5 sm:mt-1">
                       {selectedSession.top_three?.[1]?.score?.toLocaleString() || 0} pts
                     </span>
                   </div>
 
                   {/* 1st */}
-                  <div className="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-100 text-center flex flex-col items-center">
-                    <span className="text-[10px] font-black uppercase text-blue-600 mb-1">1st Winner</span>
+                  <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-blue-50/70 border border-blue-100 text-center flex flex-col items-center">
+                    <span className="text-[9px] sm:text-[10px] font-black uppercase text-blue-600 mb-0.5 sm:mb-1">1st Winner</span>
                     <span className="text-xs font-black text-blue-700 truncate max-w-full">
                       {selectedSession.top_three?.[0]?.nickname || "-"}
                     </span>
-                    <span className="text-[11px] font-mono font-black text-blue-600 mt-1">
+                    <span className="text-[10px] sm:text-[11px] font-mono font-black text-blue-600 mt-0.5 sm:mt-1">
                       {selectedSession.top_three?.[0]?.score?.toLocaleString() || 0} pts
                     </span>
                   </div>
 
                   {/* 3rd */}
-                  <div className="p-3.5 rounded-2xl bg-gray-50 border border-gray-100 text-center flex flex-col items-center">
-                    <span className="text-[10px] font-black uppercase text-gray-400 mb-1">3rd Place</span>
+                  <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-gray-50 border border-gray-100 text-center flex flex-col items-center">
+                    <span className="text-[9px] sm:text-[10px] font-black uppercase text-gray-400 mb-0.5 sm:mb-1">3rd</span>
                     <span className="text-xs font-black text-gray-900 truncate max-w-full">
                       {selectedSession.top_three?.[2]?.nickname || "-"}
                     </span>
-                    <span className="text-[11px] font-mono font-bold text-gray-500 mt-1">
+                    <span className="text-[10px] sm:text-[11px] font-mono font-bold text-gray-500 mt-0.5 sm:mt-1">
                       {selectedSession.top_three?.[2]?.score?.toLocaleString() || 0} pts
                     </span>
                   </div>
                 </div>
 
                 {/* Attendee Rankings Table */}
-                <div className="flex-1 overflow-y-auto p-6">
+                <div className="flex-1 overflow-y-auto p-4 sm:p-6">
                   <h4 className="text-xs font-black uppercase tracking-wider text-gray-400 mb-3">
                     Full Scoreboard ({selectedSession.players_leaderboard?.length || selectedSession.top_three?.length || 0} Attendees)
                   </h4>

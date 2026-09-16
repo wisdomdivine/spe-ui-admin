@@ -70,59 +70,59 @@ export default function SponsorsPage() {
         animate={{ opacity: 1, y: 0 }}
         className="max-w-6xl mx-auto"
       >
-        <header className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16">
+        <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-16">
           <div className="space-y-2">
-            <h2 className="text-4xl font-black text-gray-900 tracking-tight">Sponsor Requests</h2>
-            <p className="text-gray-500 font-medium">Manage brochure download requests from potential sponsors.</p>
+            <h2 className="text-3xl sm:text-4xl font-black text-gray-900 tracking-tight">Sponsor Requests</h2>
+            <p className="text-gray-500 font-medium text-sm sm:text-base">Manage brochure download requests from potential sponsors.</p>
           </div>
-          <div className="flex items-center gap-4 text-sm">
-            <span className="px-4 py-2 rounded-2xl bg-blue-50 text-blue-600 font-black text-xs uppercase tracking-widest">
+          <div className="flex items-center gap-3 text-sm">
+            <span className="px-3.5 py-1.5 rounded-xl sm:rounded-2xl bg-blue-50 text-blue-600 font-black text-xs uppercase tracking-widest">
               {submissions.filter(s => s.status === "New").length} New
             </span>
-            <span className="px-4 py-2 rounded-2xl bg-gray-50 text-gray-400 font-black text-xs uppercase tracking-widest">
+            <span className="px-3.5 py-1.5 rounded-xl sm:rounded-2xl bg-gray-50 text-gray-400 font-black text-xs uppercase tracking-widest">
               {submissions.length} Total
             </span>
           </div>
         </header>
 
         {/* Search */}
-        <div className="flex flex-col md:flex-row gap-4 mb-10">
-          <div className="flex-1 bg-white border border-gray-100 rounded-2xl px-6 py-4 flex items-center gap-4 text-gray-400 focus-within:border-blue-200 transition-colors">
+        <div className="flex flex-col md:flex-row gap-4 mb-8 sm:mb-10">
+          <div className="flex-1 bg-white border border-gray-100 rounded-xl sm:rounded-2xl px-5 sm:px-6 py-3.5 sm:py-4 flex items-center gap-3 sm:gap-4 text-gray-400 focus-within:border-blue-200 transition-colors">
             <IconSearch size={18} />
-            <input type="text" placeholder="Search by name, email, or organization..." className="bg-transparent border-0 outline-none text-sm font-bold text-gray-900 w-full placeholder:text-gray-200" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
+            <input type="text" placeholder="Search by name, email, or organization..." className="bg-transparent border-0 outline-none text-sm font-bold text-gray-900 w-full placeholder:text-gray-300" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
           </div>
         </div>
 
         {/* Submissions Table */}
         {filteredSubmissions.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-32 text-center">
-            <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-gray-50">
-              <IconBriefcase size={32} className="text-gray-200" />
+          <div className="flex flex-col items-center justify-center py-20 sm:py-32 text-center px-4">
+            <div className="mb-4 sm:mb-6 flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full bg-gray-50">
+              <IconBriefcase size={28} className="text-gray-300" />
             </div>
-            <h3 className="text-xl font-black text-gray-300 mb-2">No Sponsor Requests</h3>
-            <p className="text-sm font-medium text-gray-300">
+            <h3 className="text-lg sm:text-xl font-black text-gray-400 mb-1">No Sponsor Requests</h3>
+            <p className="text-xs sm:text-sm font-medium text-gray-400">
               {searchQuery ? "No results match your search." : "Brochure requests from the sponsor page will appear here."}
             </p>
           </div>
         ) : (
-          <div className="bg-white rounded-[2rem] sm:rounded-[3rem] border border-gray-50 shadow-sm overflow-hidden">
+          <div className="bg-white rounded-2xl sm:rounded-[3rem] border border-gray-50 shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-gray-50 text-[10px] font-black text-gray-300 uppercase tracking-[0.2em]">
-                    <th className="px-6 sm:px-10 py-8">Contact</th>
-                    <th className="px-6 sm:px-10 py-8 hidden md:table-cell">Organization</th>
-                    <th className="px-6 sm:px-10 py-8 hidden sm:table-cell">Submitted</th>
-                    <th className="px-6 sm:px-10 py-8">Status</th>
-                    <th className="px-6 sm:px-10 py-8">Actions</th>
+                  <tr className="border-b border-gray-50 text-[10px] font-black text-gray-300 uppercase tracking-[0.2em] whitespace-nowrap">
+                    <th className="px-4 sm:px-10 py-4 sm:py-8">Contact</th>
+                    <th className="px-4 sm:px-10 py-4 sm:py-8 hidden md:table-cell">Organization</th>
+                    <th className="px-4 sm:px-10 py-4 sm:py-8 hidden sm:table-cell">Submitted</th>
+                    <th className="px-4 sm:px-10 py-4 sm:py-8">Status</th>
+                    <th className="px-4 sm:px-10 py-4 sm:py-8 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
                   {filteredSubmissions.map((sub) => (
-                    <tr key={sub.id} className="group hover:bg-gray-50/50 transition-colors">
-                      <td className="px-6 sm:px-10 py-6">
+                    <tr key={sub.id} className="group hover:bg-gray-50/50 transition-colors whitespace-nowrap">
+                      <td className="px-4 sm:px-10 py-4 sm:py-6">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 shrink-0">
+                          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 shrink-0">
                             <IconUser size={16} />
                           </div>
                           <div className="min-w-0">
@@ -132,29 +132,29 @@ export default function SponsorsPage() {
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 sm:px-10 py-6 hidden md:table-cell">
+                      <td className="px-4 sm:px-10 py-4 sm:py-6 hidden md:table-cell">
                         <div className="flex items-center gap-2 text-sm font-bold text-gray-600">
                           <IconBuilding size={14} className="text-gray-300" />
                           {sub.organization}
                         </div>
                       </td>
-                      <td className="px-6 sm:px-10 py-6 hidden sm:table-cell">
+                      <td className="px-4 sm:px-10 py-4 sm:py-6 hidden sm:table-cell">
                         <div className="flex items-center gap-2 text-xs font-bold text-gray-400">
                           <IconClock size={14} className="text-gray-200" />
                           {formatDate(sub.created_at)}
                         </div>
                       </td>
-                      <td className="px-6 sm:px-10 py-6">
+                      <td className="px-4 sm:px-10 py-4 sm:py-6">
                         <span className={`text-[9px] font-black uppercase tracking-widest px-3 py-1 rounded-full border ${
                           sub.status === 'New' ? 'text-blue-600 border-blue-100 bg-blue-50' : 'text-gray-400 border-gray-100 bg-white'
                         }`}>
                           {sub.status}
                         </span>
                       </td>
-                      <td className="px-6 sm:px-10 py-6">
-                        <div className="flex items-center gap-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                          <button onClick={() => handleMarkRead(sub.id)} className="p-2 text-gray-300 hover:text-blue-600 transition-colors" title="Mark as read"><IconCircleCheck size={16} /></button>
-                          <button onClick={() => handleDelete(sub.id)} className="p-2 text-gray-300 hover:text-red-600 transition-colors" title="Delete"><IconTrash size={16} /></button>
+                      <td className="px-4 sm:px-10 py-4 sm:py-6 text-right">
+                        <div className="flex items-center gap-2 justify-end opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                          <button onClick={() => handleMarkRead(sub.id)} className="p-2 text-gray-400 hover:text-blue-600 transition-colors" title="Mark as read"><IconCircleCheck size={16} /></button>
+                          <button onClick={() => handleDelete(sub.id)} className="p-2 text-gray-400 hover:text-red-600 transition-colors" title="Delete"><IconTrash size={16} /></button>
                         </div>
                       </td>
                     </tr>

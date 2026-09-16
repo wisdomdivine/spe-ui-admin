@@ -134,13 +134,13 @@ export default function GuestEmailAnalyticsPage() {
         <header className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-3">
-              <h2 className="text-4xl font-black text-gray-900 tracking-tight">Email Analytics</h2>
+              <h2 className="text-3xl sm:text-4xl font-black text-gray-900 tracking-tight">Email Analytics</h2>
             </div>
-            <p className="text-gray-500 font-medium">
+            <p className="text-gray-500 font-medium text-sm sm:text-base">
               Track open rates, click rates, and delivery metrics across campaigns.
             </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full md:w-auto">
             {/* Days filter */}
             <CustomDropdown
               value={days}
@@ -151,13 +151,13 @@ export default function GuestEmailAnalyticsPage() {
                 { value: 90, label: "Last 90 days" },
                 { value: 365, label: "Last 365 days" },
               ]}
-              className="w-44"
+              className="flex-1 sm:flex-none sm:w-44 min-w-[140px]"
             />
 
             <button
               onClick={fetchAnalytics}
               disabled={loading}
-              className="flex items-center gap-2 bg-blue-50 text-blue-600 px-5 py-3 rounded-2xl font-bold text-sm hover:bg-blue-100 transition-colors cursor-pointer"
+              className="w-full sm:w-auto justify-center flex items-center gap-2 bg-blue-50 text-blue-600 px-5 py-3 rounded-xl sm:rounded-2xl font-bold text-sm hover:bg-blue-100 transition-colors cursor-pointer"
             >
               <IconRefresh size={16} className={loading ? "animate-spin" : ""} />
               Refresh
@@ -173,7 +173,7 @@ export default function GuestEmailAnalyticsPage() {
           <>
             {/* KPI Cards */}
             {totals && (
-              <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
                 <KpiCard
                   icon={IconSend}
                   label="Sent"
@@ -211,7 +211,7 @@ export default function GuestEmailAnalyticsPage() {
 
             {/* Daily Activity */}
             {daily.length > 1 && (
-              <div className="bg-white rounded-[2rem] border border-gray-100 p-8">
+              <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 p-4 sm:p-8">
                 <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest mb-6">
                   Daily Activity
                 </h3>
@@ -220,8 +220,8 @@ export default function GuestEmailAnalyticsPage() {
             )}
 
             {/* Campaign List */}
-            <div className="bg-white rounded-[2rem] border border-gray-100 overflow-hidden">
-              <div className="p-6 pb-4 border-b border-gray-50">
+            <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 overflow-hidden">
+              <div className="p-4 sm:p-6 pb-4 border-b border-gray-50">
                 <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest flex items-center gap-2">
                   <IconMail size={14} className="text-blue-500" /> Campaigns
                 </h3>
@@ -284,16 +284,16 @@ function KpiCard({
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-white rounded-2xl border border-gray-100 p-6"
+      className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6"
     >
-      <div className="flex items-center gap-3 mb-3">
-        <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${colorMap[color]}`}>
-          <Icon size={18} />
+      <div className="flex items-center gap-3 mb-2 sm:mb-3">
+        <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center ${colorMap[color]}`}>
+          <Icon size={16} />
         </div>
       </div>
-      <p className="text-3xl font-black text-gray-900 tracking-tight">{value}</p>
-      <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-1">{label}</p>
-      {sub && <p className="text-xs text-gray-400 mt-1">{sub}</p>}
+      <p className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">{value}</p>
+      <p className="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-widest mt-1">{label}</p>
+      {sub && <p className="text-[10px] sm:text-xs text-gray-400 mt-1">{sub}</p>}
     </motion.div>
   );
 }
@@ -317,11 +317,11 @@ function CampaignRow({
 
   return (
     <div>
-      <div className="flex items-stretch hover:bg-gray-50 transition-colors">
+      <div className="flex flex-col sm:flex-row items-stretch hover:bg-gray-50 transition-colors">
         <button
           type="button"
           onClick={onToggle}
-          className="flex-1 min-w-0 text-left px-6 py-5 flex items-start gap-4"
+          className="flex-1 min-w-0 text-left px-4 sm:px-6 py-4 sm:py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
         >
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-3 mb-1.5">
@@ -354,37 +354,34 @@ function CampaignRow({
             </div>
           </div>
 
-          <div className="flex items-center gap-6 text-center shrink-0">
+          <div className="flex items-center gap-4 sm:gap-6 text-center self-start sm:self-auto shrink-0">
             <div>
-              <p className="text-lg font-black text-gray-900">{openRate}%</p>
-              <p className="text-[10px] font-bold text-gray-400 uppercase">Opens</p>
+              <p className="text-base sm:text-lg font-black text-gray-900">{openRate}%</p>
+              <p className="text-[9px] sm:text-[10px] font-bold text-gray-400 uppercase">Opens</p>
             </div>
             <div>
-              <p className="text-lg font-black text-gray-900">{clickRate}%</p>
-              <p className="text-[10px] font-bold text-gray-400 uppercase">Clicks</p>
+              <p className="text-base sm:text-lg font-black text-gray-900">{clickRate}%</p>
+              <p className="text-[9px] sm:text-[10px] font-bold text-gray-400 uppercase">Clicks</p>
             </div>
           </div>
         </button>
 
-        <div className="flex flex-col items-end justify-center gap-2 pr-4 sm:pr-6 py-4 shrink-0 border-l border-transparent">
+        <div className="flex items-center justify-between sm:justify-center gap-2 px-4 sm:px-0 sm:pr-6 py-2 sm:py-4 shrink-0 sm:border-l sm:border-transparent border-t sm:border-t-0 border-gray-50">
           {c.failed > 0 && onRetryFailed && (
             <button
               type="button"
               onClick={onRetryFailed}
               disabled={retrying}
-              className="flex items-center gap-1.5 rounded-xl bg-red-50 text-red-700 px-3 py-2 text-xs font-black uppercase tracking-wide hover:bg-red-100 disabled:opacity-60 transition-colors"
+              className="flex items-center gap-1.5 rounded-xl bg-red-50 text-red-700 px-3 py-1.5 sm:py-2 text-xs font-black uppercase tracking-wide hover:bg-red-100 disabled:opacity-60 transition-colors"
             >
               {retrying ? <IconLoader2 size={14} className="animate-spin" /> : <IconRotate2 size={14} />}
               Retry failed
             </button>
           )}
-        </div>
-
-        <div className="flex items-center justify-center pr-6 shrink-0">
           <button
             type="button"
             onClick={onToggle}
-            className="text-gray-300 hover:text-gray-500 p-1 rounded-lg"
+            className="text-gray-400 hover:text-gray-600 p-1.5 rounded-lg"
           >
             {expanded ? <IconChevronUp size={18} /> : <IconChevronDown size={18} />}
           </button>

@@ -187,15 +187,15 @@ export default function EventsPage() {
         animate={{ opacity: 1, y: 0 }}
         className="max-w-7xl mx-auto"
       >
-        <header className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16">
+        <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 sm:gap-8 mb-8 sm:mb-16">
           <div>
-            <h2 className="text-4xl font-black text-gray-950 tracking-tight">Events Hub</h2>
-            <p className="text-gray-500 font-bold mt-2">Create, manage and broadcast chapter events.</p>
+            <h2 className="text-3xl sm:text-4xl font-black text-gray-950 tracking-tight">Events Hub</h2>
+            <p className="text-gray-500 font-bold mt-1 sm:mt-2 text-sm sm:text-base">Create, manage and broadcast chapter events.</p>
           </div>
 
           <button 
             onClick={() => setShowCreateModal(true)}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-[2rem] font-black text-xs uppercase tracking-widest shadow-xl shadow-blue-500/20 transition-all flex items-center gap-3"
+            className="w-full sm:w-auto justify-center bg-blue-600 hover:bg-blue-700 text-white px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl sm:rounded-[2rem] font-black text-xs uppercase tracking-widest shadow-xl shadow-blue-500/20 transition-all flex items-center gap-3 shrink-0"
           >
             <IconCirclePlus size={18} />
             Create Event
@@ -203,13 +203,13 @@ export default function EventsPage() {
         </header>
 
         {/* Search bar */}
-        <div className="bg-white p-6 rounded-[2.5rem] border border-gray-100 shadow-sm mb-12 flex flex-col md:flex-row gap-6 items-center">
+        <div className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-[2.5rem] border border-gray-100 shadow-sm mb-8 sm:mb-12 flex flex-col md:flex-row gap-4 sm:gap-6 items-center">
           <div className="flex-1 relative w-full">
-            <IconSearch className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-300" size={18} />
+            <IconSearch className="absolute left-4 sm:left-6 top-1/2 -translate-y-1/2 text-gray-300" size={18} />
             <input 
               type="text" 
               placeholder="Search events by title or location..." 
-              className="w-full bg-gray-50 border-none rounded-3xl pl-14 pr-6 py-4 font-bold text-sm focus:ring-2 focus:ring-blue-500/10 placeholder-gray-300 outline-none"
+              className="w-full bg-gray-50 border-none rounded-2xl sm:rounded-3xl pl-11 sm:pl-14 pr-4 sm:pr-6 py-3.5 sm:py-4 font-bold text-sm focus:ring-2 focus:ring-blue-500/10 placeholder-gray-300 outline-none"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -228,7 +228,7 @@ export default function EventsPage() {
             </p>
           </div>
         ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
           <AnimatePresence mode="popLayout">
             {filteredEvents.map((event, i) => (
               <motion.div
@@ -238,12 +238,12 @@ export default function EventsPage() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ delay: i * 0.05 }}
-                className="bg-white rounded-[3rem] border border-gray-50 shadow-sm overflow-hidden flex flex-col sm:flex-row group hover:shadow-2xl hover:shadow-blue-500/5 transition-all duration-500"
+                className="bg-white rounded-2xl sm:rounded-[3rem] border border-gray-50 shadow-sm overflow-hidden flex flex-col sm:flex-row group hover:shadow-2xl hover:shadow-blue-500/5 transition-all duration-500"
               >
-                <div className="sm:w-1/2 aspect-video sm:aspect-auto relative overflow-hidden bg-gray-100">
+                <div className="sm:w-1/2 aspect-video sm:aspect-auto relative overflow-hidden bg-gray-100 min-h-[180px]">
                   <img src={event.image_url || '/placeholder.png'} alt={event.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
-                  <div className="absolute top-6 left-6">
-                    <span className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg ${
+                  <div className="absolute top-4 sm:top-6 left-4 sm:left-6">
+                    <span className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg ${
                       event.status === "Upcoming" ? "bg-green-500 text-white" :
                       event.status === "Ongoing" ? "bg-blue-500 text-white" :
                       event.status === "Draft" ? "bg-orange-500 text-white" : "bg-gray-500 text-white"
@@ -253,9 +253,9 @@ export default function EventsPage() {
                   </div>
                 </div>
 
-                <div className="p-8 sm:w-1/2 flex flex-col justify-between">
+                <div className="p-5 sm:p-8 sm:w-1/2 flex flex-col justify-between">
                   <div className="space-y-4">
-                    <h3 className="text-xl font-black text-gray-950 leading-tight uppercase tracking-tight">{event.title}</h3>
+                    <h3 className="text-lg sm:text-xl font-black text-gray-950 leading-tight uppercase tracking-tight">{event.title}</h3>
                     
                     <div className="space-y-2">
                       <div className="flex items-center gap-3 text-gray-500 font-bold text-xs uppercase tracking-wider">
@@ -281,9 +281,9 @@ export default function EventsPage() {
                     </div>
                   </div>
 
-                  <div className="flex flex-col gap-3 pt-6 mt-6 border-t border-gray-50">
+                  <div className="flex flex-col gap-3 pt-5 sm:pt-6 mt-5 sm:mt-6 border-t border-gray-50">
                     {/* Registration Status & Instant Toggle */}
-                    <div className="bg-gray-50/90 rounded-2xl p-3.5 border border-gray-100 flex items-center justify-between gap-3">
+                    <div className="bg-gray-50/90 rounded-2xl p-3 sm:p-3.5 border border-gray-100 flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <div className={`w-2.5 h-2.5 rounded-full shrink-0 ${
                           event.is_registration_open !== false ? "bg-emerald-500 animate-pulse" : "bg-amber-500"
@@ -333,8 +333,8 @@ export default function EventsPage() {
                         Edit Event <IconChevronRight size={14} />
                       </button>
                       <div className="flex gap-2">
-                        <button onClick={() => openEditModal(event)} className="p-3 text-gray-300 hover:text-blue-600 transition-colors bg-gray-50 rounded-xl"><IconEdit size={14} /></button>
-                        <button onClick={() => handleDelete(event.id)} className="p-3 text-gray-300 hover:text-red-600 transition-colors bg-gray-50 rounded-xl"><IconTrash size={14} /></button>
+                        <button onClick={() => openEditModal(event)} className="p-2.5 sm:p-3 text-gray-400 hover:text-blue-600 transition-colors bg-gray-50 rounded-xl"><IconEdit size={14} /></button>
+                        <button onClick={() => handleDelete(event.id)} className="p-2.5 sm:p-3 text-gray-400 hover:text-red-600 transition-colors bg-gray-50 rounded-xl"><IconTrash size={14} /></button>
                       </div>
                     </div>
                   </div>
@@ -349,7 +349,7 @@ export default function EventsPage() {
       {/* Creation Modal */}
       <AnimatePresence>
         {showCreateModal && (
-          <div className="fixed inset-0 z-[200] flex items-center justify-center p-6">
+          <div className="fixed inset-0 z-[200] flex items-center justify-center p-3 sm:p-6">
             <motion.div 
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -361,23 +361,23 @@ export default function EventsPage() {
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="relative bg-white w-full max-w-2xl rounded-[2rem] sm:rounded-[3.5rem] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+              className="relative bg-white w-full max-w-2xl rounded-2xl sm:rounded-[3.5rem] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
             >
-              <div className="p-6 sm:p-10 border-b border-gray-50 flex items-center justify-between bg-white sticky top-0 z-10 transition-colors">
+              <div className="p-5 sm:p-8 sm:p-10 border-b border-gray-50 flex items-center justify-between bg-white sticky top-0 z-10 transition-colors">
                 <div>
-                  <h2 className="text-2xl font-black text-gray-950">{editingId ? 'Edit Event' : 'Create New Event'}</h2>
+                  <h2 className="text-xl sm:text-2xl font-black text-gray-950">{editingId ? 'Edit Event' : 'Create New Event'}</h2>
                   <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-1">{editingId ? 'Update event details' : 'Set the stage for your next session'}</p>
                 </div>
-                <button onClick={() => { setShowCreateModal(false); resetForm(); }} className="w-10 h-10 rounded-xl bg-gray-50 flex items-center justify-center text-gray-400 hover:text-gray-950 transition-colors"><IconX size={20} /></button>
+                <button onClick={() => { setShowCreateModal(false); resetForm(); }} className="w-9 sm:w-10 h-9 sm:h-10 rounded-xl bg-gray-50 flex items-center justify-center text-gray-400 hover:text-gray-950 transition-colors"><IconX size={18} /></button>
               </div>
 
-              <div className="p-6 sm:p-10 overflow-y-auto space-y-8 scrollbar-hide">
+              <div className="p-5 sm:p-8 sm:p-10 overflow-y-auto space-y-6 sm:space-y-8 scrollbar-hide">
                 {/* Image Picker Trigger */}
                 <div className="space-y-3">
                   <label className="text-[10px] font-black uppercase text-gray-400 tracking-widest">Header Image</label>
                   <div 
                     onClick={() => setShowMediaPicker(true)}
-                    className="w-full h-48 rounded-[2rem] border-2 border-dashed border-gray-100 bg-gray-50 flex items-center justify-center overflow-hidden cursor-pointer hover:bg-white hover:border-blue-200 transition-all group"
+                    className="w-full h-40 sm:h-48 rounded-2xl sm:rounded-[2rem] border-2 border-dashed border-gray-100 bg-gray-50 flex items-center justify-center overflow-hidden cursor-pointer hover:bg-white hover:border-blue-200 transition-all group"
                   >
                     {formData.image_url ? (
                       <img src={formData.image_url} alt="Preview" className="w-full h-full object-cover" />
@@ -390,25 +390,25 @@ export default function EventsPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                  <div className="space-y-2 sm:space-y-3">
                     <label className="text-[10px] font-black uppercase text-gray-400 tracking-widest">Event Title</label>
                     <input 
                       type="text" 
                       placeholder="e.g. Innovation Summit" 
-                      className="w-full bg-gray-50 border-none rounded-2xl px-6 py-4 font-bold text-sm focus:ring-2 focus:ring-blue-500/10 placeholder-gray-300 outline-none"
+                      className="w-full bg-gray-50 border-none rounded-xl sm:rounded-2xl px-4 sm:px-6 py-3.5 sm:py-4 font-bold text-sm focus:ring-2 focus:ring-blue-500/10 placeholder-gray-300 outline-none"
                       value={formData.title}
                       onChange={e => setFormData({...formData, title: e.target.value})}
                     />
                   </div>
-                  <div className="space-y-3">
+                  <div className="space-y-2 sm:space-y-3">
                     <label className="text-[10px] font-black uppercase text-gray-400 tracking-widest">YouTube Link (Optional)</label>
                     <div className="relative">
-                      <IconBrandYoutube className="absolute left-6 top-1/2 -translate-y-1/2 text-red-400" size={16} />
+                      <IconBrandYoutube className="absolute left-4 sm:left-6 top-1/2 -translate-y-1/2 text-red-400" size={16} />
                       <input 
                         type="text" 
                         placeholder="https://..." 
-                        className="w-full bg-gray-50 border-none rounded-2xl pl-14 pr-6 py-4 font-bold text-sm focus:ring-2 focus:ring-blue-500/10 placeholder-gray-300 outline-none"
+                        className="w-full bg-gray-50 border-none rounded-xl sm:rounded-2xl pl-11 sm:pl-14 pr-4 sm:pr-6 py-3.5 sm:py-4 font-bold text-sm focus:ring-2 focus:ring-blue-500/10 placeholder-gray-300 outline-none"
                         value={formData.youtube_url}
                         onChange={e => setFormData({...formData, youtube_url: e.target.value})}
                       />
@@ -416,36 +416,36 @@ export default function EventsPage() {
                   </div>
                 </div>
 
-                <div className="space-y-3">
+                <div className="space-y-2 sm:space-y-3">
                   <label className="text-[10px] font-black uppercase text-gray-400 tracking-widest">Event Link (Optional)</label>
                   <div className="relative">
-                    <IconLink className="absolute left-6 top-1/2 -translate-y-1/2 text-blue-400" size={16} />
+                    <IconLink className="absolute left-4 sm:left-6 top-1/2 -translate-y-1/2 text-blue-400" size={16} />
                     <input 
                       type="text" 
                       placeholder="https://... (registration / event page)" 
-                      className="w-full bg-gray-50 border-none rounded-2xl pl-14 pr-6 py-4 font-bold text-sm focus:ring-2 focus:ring-blue-500/10 placeholder-gray-300 outline-none"
+                      className="w-full bg-gray-50 border-none rounded-xl sm:rounded-2xl pl-11 sm:pl-14 pr-4 sm:pr-6 py-3.5 sm:py-4 font-bold text-sm focus:ring-2 focus:ring-blue-500/10 placeholder-gray-300 outline-none"
                       value={formData.event_link}
                       onChange={e => setFormData({...formData, event_link: e.target.value})}
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                  <div className="space-y-2 sm:space-y-3">
                     <label className="text-[10px] font-black uppercase text-gray-400 tracking-widest">Date</label>
                     <input 
                       type="date" 
-                      className="w-full bg-gray-50 border-none rounded-2xl px-6 py-4 font-bold text-sm focus:ring-2 focus:ring-blue-500/10 outline-none"
+                      className="w-full bg-gray-50 border-none rounded-xl sm:rounded-2xl px-4 sm:px-6 py-3.5 sm:py-4 font-bold text-sm focus:ring-2 focus:ring-blue-500/10 outline-none"
                       value={formData.date}
                       onChange={e => setFormData({...formData, date: e.target.value})}
                     />
                   </div>
-                  <div className="space-y-3">
+                  <div className="space-y-2 sm:space-y-3">
                     <label className="text-[10px] font-black uppercase text-gray-400 tracking-widest">Location</label>
                     <input 
                       type="text" 
                       placeholder="e.g. Conference Hall / Zoom" 
-                      className="w-full bg-gray-50 border-none rounded-2xl px-6 py-4 font-bold text-sm focus:ring-2 focus:ring-blue-500/10 placeholder-gray-300 outline-none"
+                      className="w-full bg-gray-50 border-none rounded-xl sm:rounded-2xl px-4 sm:px-6 py-3.5 sm:py-4 font-bold text-sm focus:ring-2 focus:ring-blue-500/10 placeholder-gray-300 outline-none"
                       value={formData.location}
                       onChange={e => setFormData({...formData, location: e.target.value})}
                     />
@@ -454,13 +454,13 @@ export default function EventsPage() {
 
                 <div className="space-y-3">
                   <label className="text-[10px] font-black uppercase text-gray-400 tracking-widest">Status</label>
-                  <div className="flex flex-wrap gap-3">
+                  <div className="flex flex-wrap gap-2 sm:gap-3">
                     {(["Upcoming", "Ongoing", "Draft", "Completed"] as const).map(s => (
                       <button
                         key={s}
                         type="button"
                         onClick={() => setFormData({...formData, status: s})}
-                        className={`flex-1 min-w-[80px] py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all ${
+                        className={`flex-1 min-w-[75px] py-2.5 sm:py-3 rounded-xl sm:rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all ${
                           formData.status === s
                             ? s === 'Upcoming' ? 'bg-green-500 text-white shadow-lg shadow-green-500/20'
                             : s === 'Ongoing' ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/20'
@@ -476,7 +476,7 @@ export default function EventsPage() {
                 </div>
 
                 {/* Registration Open/Closed Toggle */}
-                <div className="p-5 bg-gray-50 rounded-2xl border border-gray-100 flex items-center justify-between gap-4">
+                <div className="p-4 sm:p-5 bg-gray-50 rounded-2xl border border-gray-100 flex items-center justify-between gap-4">
                   <div>
                     <label className="text-[10px] font-black uppercase text-gray-900 tracking-widest block">
                       Registration Form
@@ -500,23 +500,23 @@ export default function EventsPage() {
                   </button>
                 </div>
 
-                <div className="space-y-3">
+                <div className="space-y-2 sm:space-y-3">
                   <label className="text-[10px] font-black uppercase text-gray-400 tracking-widest">Short Description</label>
                   <textarea 
                     rows={4} 
                     placeholder="Provide context for attendees..." 
-                    className="w-full bg-gray-50 border-none rounded-[2rem] px-6 py-4 font-bold text-sm focus:ring-2 focus:ring-blue-500/10 placeholder-gray-300 resize-none outline-none"
+                    className="w-full bg-gray-50 border-none rounded-2xl sm:rounded-[2rem] px-4 sm:px-6 py-3.5 sm:py-4 font-bold text-sm focus:ring-2 focus:ring-blue-500/10 placeholder-gray-300 resize-none outline-none"
                     value={formData.description}
                     onChange={e => setFormData({...formData, description: e.target.value})}
                   />
                 </div>
               </div>
 
-              <div className="p-10 border-t border-gray-50 bg-white sticky bottom-0">
+              <div className="p-5 sm:p-8 sm:p-10 border-t border-gray-50 bg-white sticky bottom-0">
                 <button 
                   onClick={editingId ? handleEditEvent : handleCreateEvent}
                   disabled={submitting}
-                  className="w-full bg-gray-950 text-white py-5 rounded-[2rem] font-black text-xs uppercase tracking-[0.2em] shadow-2xl transition-all hover:bg-gray-800 flex items-center justify-center gap-3 disabled:opacity-50"
+                  className="w-full bg-gray-950 text-white py-4 sm:py-5 rounded-2xl sm:rounded-[2rem] font-black text-xs uppercase tracking-[0.2em] shadow-2xl transition-all hover:bg-gray-800 flex items-center justify-center gap-3 disabled:opacity-50"
                 >
                   {submitting ? (editingId ? 'Updating...' : 'Creating...') : (editingId ? 'Save Changes' : 'Confirm & Broadcast Event')}
                   {!submitting && <IconCheck size={16} />}

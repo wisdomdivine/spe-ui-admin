@@ -114,15 +114,15 @@ export default function SpotlightPage() {
         animate={{ opacity: 1, y: 0 }}
         className="max-w-6xl mx-auto"
       >
-        <header className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16">
+        <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-16">
           <div className="space-y-2">
-            <h2 className="text-4xl font-black text-gray-900 tracking-tight">Spotlight</h2>
-            <p className="text-gray-500 font-medium">Showcase exceptional members of our community.</p>
+            <h2 className="text-3xl sm:text-4xl font-black text-gray-900 tracking-tight">Spotlight</h2>
+            <p className="text-gray-500 font-medium text-sm sm:text-base">Showcase exceptional members of our community.</p>
           </div>
           
           <button 
             onClick={() => setShowCreateModal(true)}
-            className="flex items-center gap-3 bg-blue-600 text-white px-8 py-4 rounded-2xl font-black text-sm uppercase tracking-widest shadow-xl shadow-blue-200 hover:scale-105 active:scale-95 transition-all outline-none"
+            className="flex items-center justify-center gap-3 bg-blue-600 text-white px-6 sm:px-8 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl font-black text-xs sm:text-sm uppercase tracking-widest shadow-xl shadow-blue-200 hover:scale-105 active:scale-95 transition-all outline-none w-full sm:w-auto"
           >
             <IconPlus size={18} />
             New Spotlight
@@ -130,13 +130,13 @@ export default function SpotlightPage() {
         </header>
 
         {/* Search & Filter */}
-        <div className="flex flex-col md:flex-row gap-4 mb-10">
-          <div className="flex-1 bg-white border border-gray-100 rounded-2xl px-6 py-4 flex items-center gap-4 text-gray-400 focus-within:border-blue-200 transition-colors">
+        <div className="flex flex-col md:flex-row gap-4 mb-8 sm:mb-10">
+          <div className="flex-1 bg-white border border-gray-100 rounded-xl sm:rounded-2xl px-5 sm:px-6 py-3.5 sm:py-4 flex items-center gap-3 sm:gap-4 text-gray-400 focus-within:border-blue-200 transition-colors">
             <IconSearch size={18} />
             <input 
               type="text" 
               placeholder="Search members..." 
-              className="bg-transparent border-0 outline-none text-sm font-bold text-gray-900 w-full placeholder:text-gray-200" 
+              className="bg-transparent border-0 outline-none text-sm font-bold text-gray-900 w-full placeholder:text-gray-300" 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -144,15 +144,15 @@ export default function SpotlightPage() {
         </div>
 
         {spotlights.length === 0 ? (
-          <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-gray-100">
-            <div className="w-20 h-20 bg-gray-50 rounded-3xl flex items-center justify-center text-gray-300 mx-auto mb-6">
-              <IconStar size={40} />
+          <div className="text-center py-16 sm:py-24 bg-white rounded-2xl sm:rounded-[3rem] border-2 border-dashed border-gray-100">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gray-50 rounded-2xl sm:rounded-3xl flex items-center justify-center text-gray-300 mx-auto mb-4 sm:mb-6">
+              <IconStar size={36} />
             </div>
-            <h3 className="text-xl font-black text-gray-950">No spotlights yet</h3>
-            <p className="text-gray-400 font-medium mt-1">Showcase an exceptional member to get started.</p>
+            <h3 className="text-lg sm:text-xl font-black text-gray-950">No spotlights yet</h3>
+            <p className="text-gray-400 font-medium text-xs sm:text-sm mt-1 px-4">Showcase an exceptional member to get started.</p>
           </div>
         ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
           {spotlights
             .filter((spotlight) => {
               if (!searchQuery) return true;
@@ -173,7 +173,7 @@ export default function SpotlightPage() {
               className="group relative flex flex-col"
             >
               {/* Image Container */}
-              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[2.5rem] bg-gray-100 shadow-sm transition-all duration-500 hover:shadow-2xl">
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl sm:rounded-[2.5rem] bg-gray-100 shadow-sm transition-all duration-500 hover:shadow-2xl">
                  {spotlight.team_member?.image_url ? (
                    <img src={spotlight.team_member.image_url} alt={spotlight.team_member.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                  ) : (
@@ -183,35 +183,35 @@ export default function SpotlightPage() {
                  )}
 
                  {/* Star badge */}
-                 <div className="absolute top-6 right-6 z-10 rounded-2xl bg-white/85 p-3 backdrop-blur-md text-yellow-500 shadow-md">
-                   <IconStar size={20} fill="currentColor" />
+                 <div className="absolute top-4 sm:top-6 right-4 sm:right-6 z-10 rounded-xl sm:rounded-2xl bg-white/85 p-2.5 sm:p-3 backdrop-blur-md text-yellow-500 shadow-md">
+                   <IconStar size={18} fill="currentColor" />
                  </div>
               </div>
 
               {/* Info Container */}
-              <div className="mt-8 flex flex-col items-center text-center">
-                <h3 className="text-2xl font-black text-gray-950 leading-none">{spotlight.team_member?.name || "Unknown"}</h3>
+              <div className="mt-6 sm:mt-8 flex flex-col items-center text-center">
+                <h3 className="text-xl sm:text-2xl font-black text-gray-950 leading-none">{spotlight.team_member?.name || "Unknown"}</h3>
                 <p className="mt-2 text-xs font-black text-blue-600 uppercase tracking-widest">{spotlight.team_member?.role || ""}</p>
                 <p className="mt-1 text-[10px] font-bold text-gray-400 uppercase tracking-widest">{spotlight.team_member?.department || ""}</p>
 
                 {/* Tags */}
                 {spotlight.tags && spotlight.tags.length > 0 && (
-                  <div className="flex flex-wrap items-center justify-center gap-2 mt-4">
+                  <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mt-4">
                     {spotlight.tags.map(tag => (
-                      <span key={tag} className="text-[9px] font-black text-blue-500 bg-blue-50/50 border border-blue-100/50 px-3 py-1 rounded-full uppercase tracking-widest">{tag}</span>
+                      <span key={tag} className="text-[9px] font-black text-blue-500 bg-blue-50/50 border border-blue-100/50 px-2.5 sm:px-3 py-1 rounded-full uppercase tracking-widest">{tag}</span>
                     ))}
                   </div>
                 )}
 
                 {/* Action Bar */}
-                <div className="flex items-center gap-2 mt-6 pt-5 border-t border-gray-100 w-full justify-center">
-                  <button className="p-3 text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-all rounded-2xl outline-none">
+                <div className="flex items-center gap-2 mt-5 sm:mt-6 pt-4 sm:pt-5 border-t border-gray-100 w-full justify-center">
+                  <button className="p-2.5 sm:p-3 text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-all rounded-xl sm:rounded-2xl outline-none">
                     <IconEdit size={16} />
                   </button>
-                  <button className="p-3 text-gray-400 hover:text-green-600 hover:bg-green-50 transition-all rounded-2xl outline-none">
+                  <button className="p-2.5 sm:p-3 text-gray-400 hover:text-green-600 hover:bg-green-50 transition-all rounded-xl sm:rounded-2xl outline-none">
                      <IconShare size={16} />
                   </button>
-                  <button onClick={() => handleDelete(spotlight.id)} className="p-3 text-gray-400 hover:text-red-600 hover:bg-red-50 transition-all rounded-2xl outline-none">
+                  <button onClick={() => handleDelete(spotlight.id)} className="p-2.5 sm:p-3 text-gray-400 hover:text-red-600 hover:bg-red-50 transition-all rounded-xl sm:rounded-2xl outline-none">
                      <IconTrash size={16} />
                   </button>
                 </div>
@@ -225,28 +225,28 @@ export default function SpotlightPage() {
       {/* Creation Modal */}
       <AnimatePresence>
         {showCreateModal && (
-          <div className="fixed inset-0 z-[200] flex items-center justify-center p-6">
+          <div className="fixed inset-0 z-[200] flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
             <motion.div 
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowCreateModal(false)}
-              className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm"
+              className="fixed inset-0 bg-gray-900/40 backdrop-blur-sm"
             />
             <motion.div 
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative bg-white w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col"
+              className="relative bg-white w-full max-w-lg rounded-2xl sm:rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col my-auto max-h-[90vh]"
             >
-              <div className="p-8 border-b border-gray-50 flex items-center justify-between">
-                <h2 className="text-xl font-black text-gray-900">New Spotlight</h2>
+              <div className="p-5 sm:p-8 border-b border-gray-50 flex items-center justify-between shrink-0">
+                <h2 className="text-lg sm:text-xl font-black text-gray-900">New Spotlight</h2>
                 <button onClick={() => setShowCreateModal(false)} className="p-2 hover:bg-gray-50 rounded-xl transition-colors text-gray-400 outline-none">
                   <IconX size={20} />
                 </button>
               </div>
 
-              <div className="p-8 space-y-6">
+              <div className="p-5 sm:p-8 space-y-5 sm:space-y-6 overflow-y-auto">
                 {/* Spotlight Type Selector */}
                 <div className="flex bg-gray-50 p-1.5 rounded-2xl border border-gray-100">
                   <button

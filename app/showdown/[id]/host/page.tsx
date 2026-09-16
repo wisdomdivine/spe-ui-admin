@@ -410,8 +410,8 @@ export default function ShowdownHostPage() {
   return (
     <div className="min-h-screen bg-[#f8faff] text-gray-900 flex flex-col font-sans select-none pb-12">
       {/* Top Presentation Bar */}
-      <header className="px-6 py-4 border-b border-gray-100 flex items-center justify-between gap-4 bg-white/95 sticky top-0 z-20">
-        <div className="flex items-center gap-3">
+      <header className="px-3 sm:px-6 py-3 sm:py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3 sm:gap-4 bg-white/95 sticky top-0 z-20">
+        <div className="flex items-center gap-2 sm:gap-3">
           <Link
             href="/showdown"
             className="p-2 rounded-xl border border-gray-200 bg-gray-50 text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer"
@@ -420,7 +420,7 @@ export default function ShowdownHostPage() {
             <IconArrowLeft size={16} />
           </Link>
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-100">
                 Live Host
               </span>
@@ -433,46 +433,46 @@ export default function ShowdownHostPage() {
                 </span>
               )}
             </div>
-            <h1 className="text-sm font-black text-gray-900 tracking-tight">{quiz.title}</h1>
+            <h1 className="text-xs sm:text-sm font-black text-gray-900 tracking-tight">{quiz.title}</h1>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           {/* Pause / Resume Button during Active Game */}
           {isGameActive && (
             <button
               onClick={handleTogglePause}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
                 roomState?.isPaused
                   ? "bg-amber-500 hover:bg-amber-600 text-white border-amber-600"
                   : "bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200"
               }`}
             >
               {roomState?.isPaused ? <IconPlayerPlay size={14} /> : <IconPlayerPause size={14} />}
-              <span>{roomState?.isPaused ? "Resume Session" : "Pause"}</span>
+              <span>{roomState?.isPaused ? "Resume" : "Pause"}</span>
             </button>
           )}
 
           {/* Game PIN Badge */}
-          <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-gray-50 border border-gray-200">
-            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Game PIN</span>
+          <div className="flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 rounded-xl bg-gray-50 border border-gray-200">
+            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider hidden sm:inline">Game PIN</span>
             <span className="font-mono text-xs font-black text-gray-900 tracking-widest">{pin}</span>
           </div>
 
           {/* Open Full Screen Button */}
           <button
             onClick={toggleFullscreen}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gray-50 border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-50 border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition-colors cursor-pointer"
           >
             {isFullscreen ? <IconMinimize size={14} /> : <IconMaximize size={14} />}
-            <span>{isFullscreen ? "Exit Full Screen" : "Open Full Screen"}</span>
+            <span className="hidden sm:inline">{isFullscreen ? "Exit Full Screen" : "Open Full Screen"}</span>
           </button>
         </div>
       </header>
 
       {/* Global Session Paused Notice Banner */}
       {roomState?.isPaused && isGameActive && (
-        <div className="bg-amber-50 border-b border-amber-200 px-6 py-3 sticky top-[73px] z-10">
+        <div className="bg-amber-50 border-b border-amber-200 px-4 sm:px-6 py-3 sticky top-[73px] z-10">
           <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
             <div className="flex items-center gap-2 text-amber-900">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" />
@@ -492,19 +492,19 @@ export default function ShowdownHostPage() {
       )}
 
       {/* Presentation Stages */}
-      <main className="flex-1 flex flex-col items-center justify-center p-4 sm:p-8 max-w-6xl mx-auto w-full">
+      <main className="flex-1 flex flex-col items-center justify-center p-3 sm:p-8 max-w-6xl mx-auto w-full">
         {/* STAGE 1: LOBBY */}
         {currentStatus === "LOBBY" && (
-          <div className="w-full space-y-8">
-            <div className="bg-white border border-gray-100 rounded-3xl p-8 sm:p-12 text-center max-w-3xl mx-auto">
+          <div className="w-full space-y-6 sm:space-y-8">
+            <div className="bg-white border border-gray-100 rounded-3xl p-5 sm:p-12 text-center max-w-3xl mx-auto">
               <div className="flex justify-center mb-6">
-                <ShowdownCharacter mood="waving" size={120} />
+                <ShowdownCharacter mood="waving" size={100} />
               </div>
 
               <p className="text-xs font-bold uppercase tracking-widest text-blue-600 mb-2">
                 SPE Showdown Arena
               </p>
-              <h2 className="text-2xl sm:text-3xl font-black text-gray-900 mb-8 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-black text-gray-900 mb-6 sm:mb-8 tracking-tight">
                 Join the Live Game
               </h2>
 

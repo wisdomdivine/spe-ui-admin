@@ -214,7 +214,7 @@ export default function BlogEditor({ content, onChange }: BlogEditorProps) {
   return (
     <div className="w-full bg-white rounded-3xl border border-gray-100 shadow-xl shadow-blue-50/20 overflow-hidden">
       {/* Toolbar */}
-      <div className="px-6 py-4 border-b border-gray-50 flex flex-wrap items-center gap-1 bg-gray-50/30">
+      <div className="px-3 sm:px-6 py-3 sm:py-4 border-b border-gray-50 flex flex-wrap items-center gap-1 bg-gray-50/30">
         {/* Headings */}
         <MenuButton
           onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
@@ -376,7 +376,7 @@ export default function BlogEditor({ content, onChange }: BlogEditorProps) {
 
       {/* Link Input Bar */}
       {showLinkInput && (
-        <div className="px-6 py-3 border-b border-gray-50 bg-blue-50/50 flex items-center gap-3">
+        <div className="px-4 sm:px-6 py-3 border-b border-gray-50 bg-blue-50/50 flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-3">
           <IconLink size={16} className="text-blue-500 shrink-0" />
           <input
             type="url"
@@ -390,35 +390,37 @@ export default function BlogEditor({ content, onChange }: BlogEditorProps) {
               }
             }}
             placeholder="Paste or type a URL and press Enter..."
-            className="flex-1 bg-transparent text-sm font-bold text-gray-800 outline-none placeholder:text-blue-300"
+            className="flex-1 min-w-[200px] bg-transparent text-sm font-bold text-gray-800 outline-none placeholder:text-blue-300"
             autoFocus
           />
-          <button
-            onClick={setLink}
-            className="px-4 py-1.5 bg-blue-600 text-white text-xs font-black uppercase tracking-widest rounded-lg hover:bg-blue-700 transition-colors"
-          >
-            Apply
-          </button>
-          <button
-            onClick={() => {
-              setShowLinkInput(false);
-              setLinkUrl("");
-            }}
-            className="px-4 py-1.5 text-gray-400 text-xs font-black uppercase tracking-widest rounded-lg hover:text-gray-900 transition-colors"
-          >
-            Cancel
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={setLink}
+              className="px-3 sm:px-4 py-1.5 bg-blue-600 text-white text-xs font-black uppercase tracking-widest rounded-lg hover:bg-blue-700 transition-colors"
+            >
+              Apply
+            </button>
+            <button
+              onClick={() => {
+                setShowLinkInput(false);
+                setLinkUrl("");
+              }}
+              className="px-3 sm:px-4 py-1.5 text-gray-400 text-xs font-black uppercase tracking-widest rounded-lg hover:text-gray-900 transition-colors"
+            >
+              Cancel
+            </button>
+          </div>
         </div>
       )}
 
       {/* Editor Content */}
-      <div className="p-10 px-12 sm:px-16 md:px-20 lg:px-24">
+      <div className="p-4 sm:p-8 md:p-12 lg:px-24">
         <EditorContent editor={editor} />
       </div>
 
       {/* Status Bar */}
-      <div className="px-6 py-3 border-t border-gray-50 bg-gray-50/30 flex justify-between items-center">
-        <div className="flex items-center gap-6">
+      <div className="px-4 sm:px-6 py-3 border-t border-gray-50 bg-gray-50/30 flex flex-wrap gap-2 justify-between items-center">
+        <div className="flex items-center gap-4 sm:gap-6">
           <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
             {wordCount} {wordCount === 1 ? "Word" : "Words"}
           </p>
@@ -426,7 +428,7 @@ export default function BlogEditor({ content, onChange }: BlogEditorProps) {
             {charCount} Characters
           </p>
         </div>
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4 sm:gap-6">
           <p className="text-[10px] font-black text-gray-300 uppercase tracking-widest flex items-center gap-1.5">
             <IconClock size={10} />
             {currentTime}

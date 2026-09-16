@@ -251,13 +251,13 @@ export default function AnswersPage() {
         <div className="flex items-center gap-3">
           <Link
             href="/leaderboard"
-            className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors"
+            className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors shrink-0"
           >
             <IconArrowLeft size={16} className="text-gray-500" />
           </Link>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Emoji Decode - Answer Key</h1>
-            <p className="text-sm text-gray-500 mt-0.5">
+            <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Emoji Decode - Answer Key</h1>
+            <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
               All {PUZZLES.length} puzzles &middot; {CATEGORIES.length} categories &middot; Reference only
             </p>
           </div>
@@ -276,7 +276,7 @@ export default function AnswersPage() {
           />
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5 sm:gap-2">
           <button
             onClick={() => setActiveCategory("All")}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
@@ -324,7 +324,7 @@ export default function AnswersPage() {
             animate={{ opacity: 1, y: 0 }}
             className="bg-white rounded-2xl border border-gray-100 overflow-hidden"
           >
-            <div className={`px-5 py-3 border-b ${colors.border} ${colors.bg} flex items-center gap-2`}>
+            <div className={`px-4 sm:px-5 py-3 border-b ${colors.border} ${colors.bg} flex items-center gap-2`}>
               <IconMoodSmile size={14} className={colors.text} />
               <h2 className={`text-xs font-black uppercase tracking-widest ${colors.text}`}>{category}</h2>
               <span className={`ml-auto text-[10px] font-bold ${colors.text} opacity-60`}>{puzzles.length} puzzles</span>
@@ -332,15 +332,15 @@ export default function AnswersPage() {
 
             <div className="divide-y divide-gray-50">
               {puzzles.map((puzzle) => (
-                <div key={puzzle.id} className="flex items-center gap-4 px-5 py-3 hover:bg-gray-50/50 transition-colors">
-                  <span className="text-[10px] font-mono font-bold text-gray-300 w-6 text-right shrink-0">
+                <div key={puzzle.id} className="flex items-center gap-2 sm:gap-4 px-3.5 sm:px-5 py-3 hover:bg-gray-50/50 transition-colors">
+                  <span className="text-[10px] font-mono font-bold text-gray-300 w-5 sm:w-6 text-right shrink-0">
                     #{puzzle.id}
                   </span>
-                  <span className="text-2xl shrink-0 w-28 text-center">{puzzle.emojis}</span>
+                  <span className="text-xl sm:text-2xl shrink-0 w-20 sm:w-28 text-center">{puzzle.emojis}</span>
                   <div className="min-w-0 flex-grow">
-                    <p className="text-sm font-bold text-gray-900 truncate">{puzzle.answer}</p>
+                    <p className="text-xs sm:text-sm font-bold text-gray-900 truncate">{puzzle.answer}</p>
                     {puzzle.alternates && puzzle.alternates.length > 0 && (
-                      <p className="text-[11px] text-gray-400 truncate">
+                      <p className="text-[10px] sm:text-[11px] text-gray-400 truncate">
                         Also accepted: {puzzle.alternates.join(", ")}
                       </p>
                     )}

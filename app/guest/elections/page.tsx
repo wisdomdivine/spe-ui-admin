@@ -444,7 +444,7 @@ export default function GuestElectionsPage() {
                 exit={{ opacity: 0, height: 0 }}
                 className="mb-8 overflow-hidden"
               >
-                <div className="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm">
+                <div className="bg-white p-5 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm">
                   <h3 className="text-lg font-black text-gray-900 mb-6">Create Election</h3>
                   <div className="space-y-4">
                     <div>
@@ -608,7 +608,7 @@ export default function GuestElectionsPage() {
                   key={election.id}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="bg-white p-6 sm:p-8 rounded-[2rem] border border-gray-50 shadow-sm hover:shadow-lg transition-all group"
+                  className="bg-white p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-50 shadow-sm hover:shadow-lg transition-all group"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div
@@ -726,8 +726,8 @@ export default function GuestElectionsPage() {
         </motion.div>
 
         {passwordGateElectionId && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-            <div className="bg-white rounded-[2rem] border border-gray-100 shadow-2xl max-w-md w-full p-8 space-y-5">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-sm">
+            <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-2xl max-w-md w-full p-5 sm:p-8 space-y-5">
               <div className="flex items-center gap-3 text-blue-600">
                 <div className="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center">
                   <IconLock size={22} />
