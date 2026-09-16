@@ -93,11 +93,19 @@ export default function Dashboard() {
   };
 
   useEffect(() => {
-    fetchDashboard();
     fetch("/api/auth/me")
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (d?.user?.role) setRole(d.user.role); })
-      .catch(() => { });
+      .then((d) => {
+        if (d?.user?.role === "guest") {
+          window.location.replace("/guest/media");
+          return;
+        }
+        if (d?.user?.role) setRole(d.user.role);
+        fetchDashboard();
+      })
+      .catch(() => {
+        fetchDashboard();
+      });
   }, []);
 
   const maxDaily = useMemo(() => {

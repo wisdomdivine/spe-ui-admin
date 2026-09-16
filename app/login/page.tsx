@@ -22,15 +22,19 @@ export default function LoginPage() {
         body: JSON.stringify({ email, password }),
       });
 
+      const data = await res.json();
       if (!res.ok) {
-        const data = await res.json();
         setError(data.error || "Login failed");
         setIsLoading(false);
         return;
       }
 
-      // Cookie is set by the API - just redirect
-      window.location.href = "/";
+      // Role-based destination redirect
+      if (data.user?.role === "guest") {
+        window.location.href = "/guest/media";
+      } else {
+        window.location.href = "/";
+      }
     } catch {
       setError("Connection error");
       setIsLoading(false);
