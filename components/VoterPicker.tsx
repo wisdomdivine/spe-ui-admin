@@ -28,9 +28,11 @@ interface VoterPickerProps {
   onAssign: (voterIds: string[]) => Promise<void>;
   /** Close the picker */
   onClose: () => void;
+  /** Optional custom API endpoint for voters (default /api/voters) */
+  apiEndpoint?: string;
 }
 
-export default function VoterPicker({ assignedVoterIds, onAssign, onClose }: VoterPickerProps) {
+export default function VoterPicker({ assignedVoterIds, onAssign, onClose, apiEndpoint = "/api/voters" }: VoterPickerProps) {
   const [voters, setVoters] = useState<PoolVoter[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -45,14 +47,14 @@ export default function VoterPicker({ assignedVoterIds, onAssign, onClose }: Vot
       if (search) params.set("search", search);
       if (levelFilter) params.set("level", levelFilter);
       params.set("limit", "1000");
-      const res = await fetch(`/api/voters?${params}`);
+      const res = await fetch(`${apiEndpoint}?${params}`);
       if (res.ok) {
         const data = await res.json();
         setVoters(data.voters);
       }
     } catch {}
     setLoading(false);
-  }, [search, levelFilter]);
+  }, [search, levelFilter, apiEndpoint]);
 
   useEffect(() => {
     const timeout = setTimeout(fetchVoters, 300);

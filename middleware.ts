@@ -15,6 +15,7 @@ const ROLE_PAGES: Record<string, string[]> = {
   overall:     ["/team"],
   partnership: ["/sponsors"],
   electoral:   ["/elections", "/voters", "/email-analytics"],
+  guest:       ["/guest/media", "/guest/email-analytics", "/guest/elections", "/guest/voters", "/guest"],
 };
 
 export async function middleware(req: NextRequest) {
@@ -67,23 +68,40 @@ export async function middleware(req: NextRequest) {
       return NextResponse.redirect(new URL("/login", req.url));
     }
 
-    // Role check (never redirect from /, /media, /leaderboard, /showdown)
     const role = session.role;
+
+    // Guest root redirect to /guest/media
+    if (role === "guest" && (path === "/" || path === "/guest")) {
+      return NextResponse.redirect(new URL("/guest/media", req.url));
+    }
+
+    // Role check (never redirect dev or admin from anything, never redirect other standard roles from /, /media, /leaderboard, /showdown)
     if (
       role !== "admin" &&
-      role !== "dev" &&
-      path !== "/" &&
-      path !== "/media" &&
-      path !== "/leaderboard" &&
-      path !== "/showdown" &&
-      !path.startsWith("/showdown/")
+      role !== "dev"
     ) {
-      const allowed = ROLE_PAGES[role];
-      const ok = allowed?.some(
-        (p) => path === p || path.startsWith(p + "/")
-      );
-      if (!ok) {
-        return NextResponse.redirect(new URL("/", req.url));
+      if (role === "guest") {
+        const allowed = ROLE_PAGES.guest;
+        const ok = allowed?.some(
+          (p) => path === p || path.startsWith(p + "/")
+        );
+        if (!ok) {
+          return NextResponse.redirect(new URL("/guest/media", req.url));
+        }
+      } else if (
+        path !== "/" &&
+        path !== "/media" &&
+        path !== "/leaderboard" &&
+        path !== "/showdown" &&
+        !path.startsWith("/showdown/")
+      ) {
+        const allowed = ROLE_PAGES[role];
+        const ok = allowed?.some(
+          (p) => path === p || path.startsWith(p + "/")
+        );
+        if (!ok) {
+          return NextResponse.redirect(new URL("/", req.url));
+        }
       }
     }
 

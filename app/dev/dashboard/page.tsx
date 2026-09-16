@@ -21,9 +21,9 @@ import {
   IconLoader2 
 } from "@tabler/icons-react";
 
-type AdminRole = "admin" | "programs" | "membership" | "editorial" | "dni" | "overall" | "partnership" | "electoral";
+type AdminRole = "admin" | "programs" | "membership" | "editorial" | "dni" | "overall" | "partnership" | "electoral" | "guest";
 
-const ADMIN_ROLES: AdminRole[] = ["admin", "programs", "membership", "editorial", "dni", "overall", "partnership", "electoral"];
+const ADMIN_ROLES: AdminRole[] = ["admin", "programs", "membership", "editorial", "dni", "overall", "partnership", "electoral", "guest"];
 
 const ROLE_STYLES: Record<string, string> = {
   admin:       "bg-blue-600 text-white",
@@ -34,6 +34,7 @@ const ROLE_STYLES: Record<string, string> = {
   overall:     "bg-emerald-100 text-emerald-600",
   partnership: "bg-amber-100 text-amber-600",
   electoral:   "bg-sky-100 text-sky-600",
+  guest:       "bg-violet-100 text-violet-700",
 };
 
 const ROLE_ICONS: Record<string, React.ReactNode> = {
@@ -45,6 +46,7 @@ const ROLE_ICONS: Record<string, React.ReactNode> = {
   overall:     <IconUsers size={10} />,
   partnership: <IconBriefcase size={10} />,
   electoral:   <IconChecklist size={10} />,
+  guest:       <IconShield size={10} />,
 };
 
 interface AdminUser {

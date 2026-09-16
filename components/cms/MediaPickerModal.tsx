@@ -29,9 +29,10 @@ interface MediaPickerModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSelect: (file: MediaFile) => void;
+  apiEndpoint?: string;
 }
 
-export default function MediaPickerModal({ isOpen, onClose, onSelect }: MediaPickerModalProps) {
+export default function MediaPickerModal({ isOpen, onClose, onSelect, apiEndpoint = "/api/media" }: MediaPickerModalProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedGroup, setSelectedGroup] = useState("All");
   const [selectedFile, setSelectedFile] = useState<MediaFile | null>(null);
@@ -41,13 +42,13 @@ export default function MediaPickerModal({ isOpen, onClose, onSelect }: MediaPic
   useEffect(() => {
     if (isOpen && files.length === 0) {
       setLoading(true);
-      fetch("/api/media")
+      fetch(apiEndpoint)
         .then(r => r.ok ? r.json() : [])
         .then(data => setFiles(data.map((f: any) => ({ ...f, tags: f.tags || [], file_group: f.file_group || "All" }))))
         .catch(() => {})
         .finally(() => setLoading(false));
     }
-  }, [isOpen]);
+  }, [isOpen, apiEndpoint]);
 
   const groups = ["All", "Events", "Team", "Blog Assets"];
 

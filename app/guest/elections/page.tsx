@@ -1,0 +1,2741 @@
+"use client";
+
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import {
+  IconLoader2,
+  IconPlus,
+  IconTrash,
+  IconChecklist,
+  IconUsers,
+  IconCrown,
+  IconChevronRight,
+  IconArrowLeft,
+  IconUserPlus,
+  IconSearch,
+  IconX,
+  IconAlertCircle,
+  IconCircleCheck,
+  IconBriefcase,
+  IconCalendar,
+  IconClock,
+  IconStopwatch,
+  IconPencil,
+  IconChartBar,
+  IconTrophy,
+  IconTrendingUp,
+  IconMinus,
+  IconRefresh,
+  IconToggleLeft,
+  IconToggleRight,
+  IconPhoto,
+  IconUpload,
+  IconDownload,
+  IconLock,
+} from "@tabler/icons-react";
+import VoterPicker from "@/components/VoterPicker";
+import MediaPickerModal from "@/components/cms/MediaPickerModal";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  LabelList,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { computeElectionTimeTag } from "@/lib/election-status";
+import { motion, AnimatePresence } from "framer-motion";
+
+/* ── Types ── */
+interface Election {
+  id: string;
+  title: string;
+  description: string | null;
+  status: "Draft" | "Active" | "Completed";
+  is_open: boolean;
+  show_live_voter_names: boolean;
+  election_date: string | null;
+  start_time: string | null;
+  end_time: string | null;
+  created_at: string;
+  /** True when an access password is configured (never receives the hash). */
+  has_access_password?: boolean;
+  positions_count: number;
+  candidates_count: number;
+  voters_count: number;
+}
+
+interface Position {
+  id: string;
+  election_id: string;
+  title: string;
+  description: string | null;
+  sort_order: number;
+}
+
+interface Candidate {
+  id: string;
+  election_id: string;
+  position_id: string;
+  name: string;
+  matric_number: string | null;
+  image_url: string | null;
+  manifesto: string | null;
+}
+
+interface MediaFile {
+  id: string;
+  name: string;
+  url: string;
+}
+
+interface CandidateDraft {
+  id: string;
+  name: string;
+  image_url: string;
+  bio: string;
+}
+
+interface Voter {
+  assignment_id: string;
+  election_id: string;
+  voter_id: string;
+  name: string;
+  matric_number: string;
+  email: string;
+  level: string | null;
+  department: string | null;
+  has_voted: boolean;
+  assigned_at: string;
+}
+
+interface ElectionDetail extends Election {
+  positions: Position[];
+  candidates: Candidate[];
+  voters: Voter[];
+  /** Min ballot count from election_votes per position; aligns with Results when roll flags lag. */
+  ballots_counted?: number;
+}
+
+const TIME_TAG_COLORS: Record<string, string> = {
+  Live: "bg-emerald-50 text-emerald-700",
+  Upcoming: "bg-amber-50 text-amber-700",
+};
+
+const CONTROL_STATUS_COLORS: Record<string, string> = {
+  Active: "bg-green-50 text-green-700",
+  Completed: "bg-blue-50 text-blue-700",
+};
+
+/* ── Helpers ── */
+function todayStr() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function nowTimeStr() {
+  return new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+}
+
+function formatTime12(time24: string) {
+  const [h, m] = time24.split(":");
+  const hour = parseInt(h, 10);
+  const ampm = hour >= 12 ? "PM" : "AM";
+  const h12 = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
+  return `${h12}:${m} ${ampm}`;
+}
+
+/** DB times like "10:00:00" → "10am"; "15:00:00" → "3pm" (lowercase; minutes only if non-zero). */
+function formatTime12CompactLower(time24: string | null | undefined): string | null {
+  if (time24 == null || !String(time24).trim()) return null;
+  const parts = String(time24).trim().split(":");
+  const hour = parseInt(parts[0], 10);
+  const minute = parseInt(parts[1] ?? "0", 10);
+  if (Number.isNaN(hour) || Number.isNaN(minute)) return String(time24);
+  const h24 = ((hour % 24) + 24) % 24;
+  const period = h24 >= 12 ? "pm" : "am";
+  const h12 = h24 === 0 ? 12 : h24 > 12 ? h24 - 12 : h24;
+  if (minute === 0) return `${h12}${period}`;
+  return `${h12}:${String(minute).padStart(2, "0")}${period}`;
+}
+
+function formatVotingPeriodPdf(start: string | null | undefined, end: string | null | undefined): string {
+  const a = formatTime12CompactLower(start);
+  const b = formatTime12CompactLower(end);
+  if (!a && !b) return "N/A";
+  return `${a ?? "N/A"} - ${b ?? "N/A"}`;
+}
+
+function formatDateNice(dateStr: string) {
+  return new Date(dateStr + "T00:00:00").toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+/** Computes a live display status based on date+time */
+function computeTimeTag(election: { status: string; election_date: string | null; start_time: string | null; end_time: string | null }) {
+  return computeElectionTimeTag(election);
+}
+
+/** Client-side validation for date/time */
+function validateSchedule(date: string, startTime: string, endTime: string): string | null {
+  if (!date || !startTime || !endTime) return "All schedule fields are required.";
+  const today = todayStr();
+  if (date < today) return "Election date cannot be in the past.";
+  if (startTime === endTime) return "Start and end time cannot be the same.";
+  if (endTime <= startTime) return "End time must be after start time.";
+  if (date === today) {
+    const now = nowTimeStr();
+    if (startTime < now) return "Start time has already passed. Pick a future time or a later date.";
+  }
+  return null;
+}
+
+const SPE_ELECTION_UNLOCK_PREFIX = "spe_election_unlock:";
+
+function getElectionUnlockToken(electionId: string): string | null {
+  if (typeof window === "undefined") return null;
+  return sessionStorage.getItem(SPE_ELECTION_UNLOCK_PREFIX + electionId);
+}
+
+function setElectionUnlockToken(electionId: string, token: string) {
+  sessionStorage.setItem(SPE_ELECTION_UNLOCK_PREFIX + electionId, token);
+}
+
+function clearElectionUnlockToken(electionId: string) {
+  sessionStorage.removeItem(SPE_ELECTION_UNLOCK_PREFIX + electionId);
+}
+
+/** Use on election-scoped API calls when the election may be password-gated. */
+function electionAuthHeaders(electionId: string): Record<string, string> {
+  const t = getElectionUnlockToken(electionId);
+  return t ? { Authorization: `Bearer ${t}` } : {};
+}
+
+export default function GuestElectionsPage() {
+  const [elections, setElections] = useState<Election[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selected, setSelected] = useState<ElectionDetail | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+
+  // Create dialog
+  const [showCreate, setShowCreate] = useState(false);
+  const [newTitle, setNewTitle] = useState("");
+  const [newDesc, setNewDesc] = useState("");
+  const [newDate, setNewDate] = useState("");
+  const [newStartTime, setNewStartTime] = useState("");
+  const [newEndTime, setNewEndTime] = useState("");
+  const [createError, setCreateError] = useState("");
+  const [creating, setCreating] = useState(false);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [newAccessPassword, setNewAccessPassword] = useState("");
+  const [newAccessPasswordConfirm, setNewAccessPasswordConfirm] = useState("");
+  const [passwordGateElectionId, setPasswordGateElectionId] = useState<string | null>(null);
+  const [gatePassword, setGatePassword] = useState("");
+  const [gateError, setGateError] = useState("");
+  const [gateLoading, setGateLoading] = useState(false);
+
+  useEffect(() => {
+    fetchElections();
+  }, []);
+
+  const fetchElections = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/guest/elections");
+      if (res.ok) setElections(await res.json());
+    } catch {}
+    setLoading(false);
+  };
+
+  const handleCreate = async () => {
+    if (!newTitle.trim()) return;
+    setCreateError("");
+
+    // Validate schedule if any field is filled
+    if (newDate || newStartTime || newEndTime) {
+      const err = validateSchedule(newDate, newStartTime, newEndTime);
+      if (err) { setCreateError(err); return; }
+    }
+
+    if (newAccessPassword || newAccessPasswordConfirm) {
+      if (newAccessPassword.length < 6) {
+        setCreateError("Access password must be at least 6 characters.");
+        return;
+      }
+      if (newAccessPassword !== newAccessPasswordConfirm) {
+        setCreateError("Access password and confirmation do not match.");
+        return;
+      }
+    }
+
+    const accessPasswordPlain = newAccessPassword.trim();
+    setCreating(true);
+    try {
+      const res = await fetch("/api/guest/elections", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: newTitle.trim(),
+          description: newDesc.trim() || null,
+          election_date: newDate || null,
+          start_time: newStartTime || null,
+          end_time: newEndTime || null,
+          access_password: accessPasswordPlain || undefined,
+        }),
+      });
+      if (res.ok) {
+        const created = await res.json();
+        if (accessPasswordPlain && created?.id) {
+          try {
+            const unlockRes = await fetch(`/api/guest/elections/${created.id}/unlock`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ password: accessPasswordPlain }),
+            });
+            if (unlockRes.ok) {
+              const unlockData = await unlockRes.json();
+              if (unlockData.token) setElectionUnlockToken(created.id, unlockData.token);
+            }
+          } catch {
+            // List still works; user can unlock manually
+          }
+        }
+        setNewTitle("");
+        setNewDesc("");
+        setNewDate("");
+        setNewStartTime("");
+        setNewEndTime("");
+        setNewAccessPassword("");
+        setNewAccessPasswordConfirm("");
+        setCreateError("");
+        setShowCreate(false);
+        fetchElections();
+      } else {
+        const d = await res.json();
+        setCreateError(d.error || "Failed to create");
+      }
+    } catch {}
+    setCreating(false);
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm("Delete this election and all its data? This cannot be undone.")) return;
+    const res = await fetch(`/api/guest/elections/${id}`, { method: "DELETE", headers: electionAuthHeaders(id) });
+    if (!res.ok) {
+      const d = await res.json().catch(() => ({}));
+      if (res.status === 403 && d?.requiresPassword) {
+        setPasswordGateElectionId(id);
+        setGatePassword("");
+        setGateError("Enter the access password to delete this election.");
+      }
+      return;
+    }
+    clearElectionUnlockToken(id);
+    if (selected?.id === id) setSelected(null);
+    fetchElections();
+  };
+
+  const openElection = async (id: string) => {
+    setDetailLoading(true);
+    try {
+      const res = await fetch(`/api/guest/elections/${id}`, { headers: electionAuthHeaders(id) });
+      if (res.status === 403) {
+        const d = await res.json().catch(() => ({}));
+        if (d?.requiresPassword) {
+          clearElectionUnlockToken(id);
+          setPasswordGateElectionId(id);
+          setGatePassword("");
+          setGateError("");
+          return;
+        }
+      }
+      if (res.ok) setSelected(await res.json());
+    } catch {
+      // ignore
+    } finally {
+      setDetailLoading(false);
+    }
+  };
+
+  const refreshDetail = async () => {
+    if (!selected) return;
+    try {
+      const res = await fetch(`/api/guest/elections/${selected.id}`, { headers: electionAuthHeaders(selected.id) });
+      if (res.status === 403) {
+        const d = await res.json().catch(() => ({}));
+        if (d?.requiresPassword) {
+          const sid = selected.id;
+          clearElectionUnlockToken(sid);
+          setSelected(null);
+          setPasswordGateElectionId(sid);
+          setGatePassword("");
+          setGateError("");
+          return;
+        }
+      }
+      if (res.ok) setSelected(await res.json());
+    } catch {}
+  };
+
+  const submitElectionGatePassword = async () => {
+    if (!passwordGateElectionId || !gatePassword) return;
+    setGateLoading(true);
+    setGateError("");
+    try {
+      const res = await fetch(`/api/guest/elections/${passwordGateElectionId}/unlock`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: gatePassword }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setGateError(typeof d.error === "string" ? d.error : "Could not unlock");
+        return;
+      }
+      setElectionUnlockToken(passwordGateElectionId, d.token);
+      setPasswordGateElectionId(null);
+      setGatePassword("");
+      setDetailLoading(false);
+      setSelected(d.election);
+    } catch {
+      setGateError("Network error");
+    } finally {
+      setGateLoading(false);
+    }
+  };
+
+  // ── LIST VIEW ──
+  if (!selected) {
+    return (
+      <div className="p-4 sm:p-6 lg:p-12">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-6xl mx-auto">
+          <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+            <div className="space-y-2">
+              <div className="flex items-center gap-3">
+                <h2 className="text-4xl font-black text-gray-900 tracking-tight">Elections</h2>
+              </div>
+              <p className="text-gray-500 font-medium">Manage electoral sessions, candidates, and voter rolls.</p>
+            </div>
+            <button
+              onClick={() => setShowCreate(true)}
+              className="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-2xl font-bold text-sm hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200"
+            >
+              <IconPlus size={18} /> New Election
+            </button>
+          </header>
+
+          {/* Create Dialog */}
+          <AnimatePresence>
+            {showCreate && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                className="mb-8 overflow-hidden"
+              >
+                <div className="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm">
+                  <h3 className="text-lg font-black text-gray-900 mb-6">Create Election</h3>
+                  <div className="space-y-4">
+                    <div>
+                      <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Title *</label>
+                      <input
+                        type="text"
+                        value={newTitle}
+                        onChange={(e) => setNewTitle(e.target.value)}
+                        placeholder="e.g. 2026 Executive Election"
+                        className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Description</label>
+                      <textarea
+                        value={newDesc}
+                        onChange={(e) => setNewDesc(e.target.value)}
+                        placeholder="Optional description..."
+                        rows={2}
+                        className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none resize-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                        Access password <span className="text-gray-300 normal-case font-medium">(optional)</span>
+                      </label>
+                      <p className="text-xs text-gray-400 mt-1 mb-2">
+                        If set, anyone opening this election in the admin must enter this password (min 6 characters).
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input
+                          type="password"
+                          autoComplete="new-password"
+                          value={newAccessPassword}
+                          onChange={(e) => { setNewAccessPassword(e.target.value); setCreateError(""); }}
+                          placeholder="Leave blank for none"
+                          className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                        />
+                        <input
+                          type="password"
+                          autoComplete="new-password"
+                          value={newAccessPasswordConfirm}
+                          onChange={(e) => { setNewAccessPasswordConfirm(e.target.value); setCreateError(""); }}
+                          placeholder="Confirm password"
+                          className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Schedule Fields */}
+                    <div>
+                      <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                        <IconCalendar size={10} /> Schedule
+                        <span className="text-gray-300 normal-case font-medium">(optional - set later)</span>
+                      </label>
+                      <div className="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                          <label className="text-[10px] font-bold text-gray-400">Date</label>
+                          <input
+                            type="date"
+                            value={newDate}
+                            min={todayStr()}
+                            onChange={(e) => { setNewDate(e.target.value); setCreateError(""); }}
+                            className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[10px] font-bold text-gray-400">Start Time</label>
+                          <input
+                            type="time"
+                            value={newStartTime}
+                            onChange={(e) => { setNewStartTime(e.target.value); setCreateError(""); }}
+                            className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[10px] font-bold text-gray-400">End Time</label>
+                          <input
+                            type="time"
+                            value={newEndTime}
+                            onChange={(e) => { setNewEndTime(e.target.value); setCreateError(""); }}
+                            className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Validation error */}
+                    {createError && (
+                      <div className="flex items-center gap-2 text-red-600 bg-red-50 p-3 rounded-xl text-sm font-medium">
+                        <IconAlertCircle size={14} /> {createError}
+                      </div>
+                    )}
+
+                    <div className="flex gap-3 justify-end">
+                      <button
+                        onClick={() => { setShowCreate(false); setCreateError(""); setNewAccessPassword(""); setNewAccessPasswordConfirm(""); }}
+                        className="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-50"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        onClick={handleCreate}
+                        disabled={!newTitle.trim() || creating}
+                        className="flex items-center gap-2 bg-blue-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-blue-700 disabled:opacity-50 transition-all"
+                      >
+                        {creating ? <IconLoader2 size={16} className="animate-spin" /> : <IconPlus size={16} />}
+                        Create
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Elections List */}
+          {loading ? (
+            <div className="flex justify-center py-20">
+              <IconLoader2 className="animate-spin text-blue-600" size={32} />
+            </div>
+          ) : elections.length === 0 ? (
+            <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-gray-100">
+              <IconChecklist size={48} className="mx-auto text-gray-200 mb-4" />
+              <p className="text-gray-400 font-bold">No elections yet</p>
+              <p className="text-gray-300 text-sm mt-1">Create your first electoral session to get started.</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {elections.map((election) => {
+                const timeTag = computeTimeTag(election);
+                return (
+                <motion.div
+                  key={election.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="bg-white p-6 sm:p-8 rounded-[2rem] border border-gray-50 shadow-sm hover:shadow-lg transition-all group"
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div
+                      className="flex-1 min-w-0 cursor-pointer"
+                      onClick={() => openElection(election.id)}
+                    >
+                      <div className="flex items-center gap-3 mb-2">
+                        <h3 className="text-lg font-black text-gray-900 group-hover:text-blue-600 transition-colors truncate">
+                          {election.title}
+                        </h3>
+                        {timeTag && (
+                          <span className={`text-[10px] font-bold px-3 py-1 rounded-full ${TIME_TAG_COLORS[timeTag]}`}>
+                            {timeTag}
+                          </span>
+                        )}
+                        {election.has_access_password && (
+                          <span className="text-[10px] font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600 flex items-center gap-1 shrink-0" title="Access password required to open">
+                            <IconLock size={10} /> Protected
+                          </span>
+                        )}
+                      </div>
+                      {election.description && (
+                        <p className="text-sm text-gray-400 font-medium truncate mb-3">{election.description}</p>
+                      )}
+                      <div className="flex items-center gap-6 flex-wrap">
+                        <span className="text-xs font-bold text-gray-400 flex items-center gap-1.5">
+                          <IconBriefcase size={13} /> {election.positions_count} position{election.positions_count !== 1 ? "s" : ""}
+                        </span>
+                        <span className="text-xs font-bold text-gray-400 flex items-center gap-1.5">
+                          <IconCrown size={13} /> {election.candidates_count} candidate{election.candidates_count !== 1 ? "s" : ""}
+                        </span>
+                        <span className="text-xs font-bold text-gray-400 flex items-center gap-1.5">
+                          <IconUsers size={13} /> {election.voters_count} voter{election.voters_count !== 1 ? "s" : ""}
+                        </span>
+                        {election.election_date && election.start_time && election.end_time && (
+                          <span className="text-xs font-bold text-gray-400 flex items-center gap-1.5">
+                            <IconCalendar size={13} /> {formatDateNice(election.election_date)} · {formatTime12(election.start_time)} – {formatTime12(election.end_time)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        onClick={async (e) => {
+                          e.stopPropagation();
+                          if (election.status === "Completed") return;
+                          setTogglingId(election.id);
+                          const newVal = !election.is_open;
+                          const prevOpen = election.is_open;
+                          setElections((prev) => prev.map((el) => el.id === election.id ? { ...el, is_open: newVal } : el));
+                          try {
+                            const res = await fetch(`/api/guest/elections/${election.id}`, {
+                              method: "PATCH",
+                              headers: { "Content-Type": "application/json", ...electionAuthHeaders(election.id) },
+                              body: JSON.stringify({ is_open: newVal }),
+                            });
+                            if (!res.ok) {
+                              const d = await res.json().catch(() => ({}));
+                              setElections((prev) =>
+                                prev.map((el) => (el.id === election.id ? { ...el, is_open: prevOpen } : el))
+                              );
+                              if (res.status === 403 && d?.requiresPassword) {
+                                setPasswordGateElectionId(election.id);
+                                setGatePassword("");
+                                setGateError("Enter the access password to change this election.");
+                              }
+                            }
+                          } catch {
+                            setElections((prev) =>
+                              prev.map((el) => (el.id === election.id ? { ...el, is_open: prevOpen } : el))
+                            );
+                          }
+                          setTogglingId(null);
+                        }}
+                        disabled={togglingId === election.id || election.status === "Completed"}
+                        className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all ${
+                          election.status === "Completed"
+                            ? "bg-blue-50 text-blue-700"
+                            : election.is_open
+                              ? "bg-emerald-50 text-emerald-600 hover:bg-emerald-100"
+                              : "bg-gray-50 text-gray-400 hover:bg-gray-100"
+                        } ${(togglingId === election.id || election.status === "Completed") ? "opacity-50 pointer-events-none" : ""}`}
+                        title={election.status === "Completed" ? "Completed election" : election.is_open ? "Close election" : "Open election"}
+                      >
+                        {election.status === "Completed"
+                          ? <IconCircleCheck size={18} />
+                          : togglingId === election.id
+                            ? <IconLoader2 size={18} className="animate-spin" />
+                            : election.is_open
+                              ? <IconToggleRight size={18} />
+                              : <IconToggleLeft size={18} />}
+                        {election.status === "Completed" ? "Completed" : election.is_open ? "Open" : "Closed"}
+                      </button>
+                      <button
+                        onClick={() => handleDelete(election.id)}
+                        className="p-2.5 rounded-xl text-gray-300 hover:text-red-600 hover:bg-red-50 transition-all"
+                        title="Delete"
+                      >
+                        <IconTrash size={18} />
+                      </button>
+                      <button
+                        onClick={() => openElection(election.id)}
+                        className="p-2.5 rounded-xl text-gray-300 hover:text-blue-600 hover:bg-blue-50 transition-all"
+                        title="Manage"
+                      >
+                        <IconChevronRight size={18} />
+                      </button>
+                    </div>
+                  </div>
+                </motion.div>
+                );
+              })}
+            </div>
+          )}
+        </motion.div>
+
+        {passwordGateElectionId && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+            <div className="bg-white rounded-[2rem] border border-gray-100 shadow-2xl max-w-md w-full p-8 space-y-5">
+              <div className="flex items-center gap-3 text-blue-600">
+                <div className="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center">
+                  <IconLock size={22} />
+                </div>
+                <div>
+                  <h3 className="text-lg font-black text-gray-900">Election locked</h3>
+                  <p className="text-sm text-gray-500 font-medium">
+                    {elections.find((e) => e.id === passwordGateElectionId)?.title || "This election"} requires an access password.
+                  </p>
+                </div>
+              </div>
+              <div>
+                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Password</label>
+                <input
+                  type="password"
+                  autoComplete="off"
+                  value={gatePassword}
+                  onChange={(e) => { setGatePassword(e.target.value); setGateError(""); }}
+                  onKeyDown={(e) => e.key === "Enter" && submitElectionGatePassword()}
+                  className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 outline-none"
+                  placeholder="Enter access password"
+                />
+              </div>
+              {gateError && (
+                <div className="flex items-center gap-2 text-red-600 bg-red-50 p-3 rounded-xl text-sm font-medium">
+                  <IconAlertCircle size={14} /> {gateError}
+                </div>
+              )}
+              <div className="flex gap-3 justify-end pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPasswordGateElectionId(null);
+                    setGatePassword("");
+                    setGateError("");
+                  }}
+                  className="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={gateLoading || !gatePassword}
+                  onClick={submitElectionGatePassword}
+                  className="flex items-center gap-2 bg-blue-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-blue-700 disabled:opacity-50"
+                >
+                  {gateLoading ? <IconLoader2 size={16} className="animate-spin" /> : null}
+                  Unlock
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // ── DETAIL VIEW ──
+  if (detailLoading) {
+    return (
+      <div className="p-4 sm:p-6 lg:p-12 flex items-center justify-center min-h-[60vh]">
+        <IconLoader2 className="animate-spin text-blue-600" size={32} />
+      </div>
+    );
+  }
+
+  return (
+    <ElectionDetail
+      election={selected}
+      onBack={() => {
+        clearElectionUnlockToken(selected.id);
+        setSelected(null);
+        fetchElections();
+      }}
+      onRefresh={refreshDetail}
+    />
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   ELECTION DETAIL VIEW
+   ══════════════════════════════════════════════════════════════════════ */
+
+function ElectionDetail({
+  election,
+  onBack,
+  onRefresh,
+}: {
+  election: ElectionDetail;
+  onBack: () => void;
+  onRefresh: () => void;
+}) {
+  const [tab, setTab] = useState<"positions" | "candidates" | "voters" | "results">("positions");
+  const [status, setStatus] = useState<Election["status"]>(election.status);
+  const [isOpen, setIsOpen] = useState(election.is_open ?? false);
+  const [showLiveVoterNames, setShowLiveVoterNames] = useState(election.show_live_voter_names ?? true);
+  const [savingPrivacy, setSavingPrivacy] = useState(false);
+  const [savingControl, setSavingControl] = useState(false);
+  const [editingSchedule, setEditingSchedule] = useState(false);
+  const [schedDate, setSchedDate] = useState(election.election_date || "");
+  const [schedStart, setSchedStart] = useState(election.start_time?.slice(0, 5) || "");
+  const [schedEnd, setSchedEnd] = useState(election.end_time?.slice(0, 5) || "");
+  const [schedError, setSchedError] = useState("");
+  const [schedSaving, setSchedSaving] = useState(false);
+
+  // Sync local state when election prop updates (from silent refresh)
+  useEffect(() => {
+    setStatus(election.status);
+    setIsOpen(election.is_open ?? false);
+    setShowLiveVoterNames(election.show_live_voter_names ?? true);
+    if (!editingSchedule) {
+      setSchedDate(election.election_date || "");
+      setSchedStart(election.start_time?.slice(0, 5) || "");
+      setSchedEnd(election.end_time?.slice(0, 5) || "");
+    }
+  }, [election]);
+
+  const timeTag = useMemo(() => computeTimeTag(election), [election]);
+
+  const currentControlState = status === "Completed" ? "Completed" : isOpen ? "Open" : "Closed";
+
+  const handleControlStateChange = async (nextState: "Open" | "Closed" | "Completed") => {
+    const nextStatus: Election["status"] = nextState === "Completed" ? "Completed" : "Active";
+    const nextIsOpen = nextState === "Open";
+
+    setSavingControl(true);
+    setStatus(nextStatus);
+    setIsOpen(nextIsOpen);
+
+    try {
+      await fetch(`/api/guest/elections/${election.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", ...electionAuthHeaders(election.id) },
+        body: JSON.stringify({ status: nextStatus, is_open: nextIsOpen }),
+      });
+      onRefresh();
+    } catch {}
+    setSavingControl(false);
+  };
+
+  const handleScheduleSave = async () => {
+    setSchedError("");
+    const err = validateSchedule(schedDate, schedStart, schedEnd);
+    if (err) { setSchedError(err); return; }
+
+    setSchedSaving(true);
+    const res = await fetch(`/api/guest/elections/${election.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", ...electionAuthHeaders(election.id) },
+      body: JSON.stringify({ election_date: schedDate, start_time: schedStart, end_time: schedEnd }),
+    });
+    if (res.ok) {
+      setEditingSchedule(false);
+      setSchedError("");
+      onRefresh();
+    } else {
+      const d = await res.json();
+      setSchedError(d.error || "Failed to update schedule");
+    }
+    setSchedSaving(false);
+  };
+
+  const handleToggleLiveVoterNames = async () => {
+    const next = !showLiveVoterNames;
+    setShowLiveVoterNames(next);
+    setSavingPrivacy(true);
+    try {
+      const res = await fetch(`/api/guest/elections/${election.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", ...electionAuthHeaders(election.id) },
+        body: JSON.stringify({ show_live_voter_names: next }),
+      });
+      if (!res.ok) {
+        setShowLiveVoterNames(!next);
+      } else {
+        onRefresh();
+      }
+    } catch {
+      setShowLiveVoterNames(!next);
+    } finally {
+      setSavingPrivacy(false);
+    }
+  };
+
+  const handleClearSchedule = async () => {
+    setSchedSaving(true);
+    const res = await fetch(`/api/guest/elections/${election.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", ...electionAuthHeaders(election.id) },
+      body: JSON.stringify({ election_date: null, start_time: null, end_time: null }),
+    });
+    if (res.ok) {
+      setSchedDate("");
+      setSchedStart("");
+      setSchedEnd("");
+      setEditingSchedule(false);
+      onRefresh();
+    }
+    setSchedSaving(false);
+  };
+
+  const TABS = [
+    { key: "positions" as const, label: "Positions", icon: IconBriefcase, count: election.positions.length },
+    { key: "candidates" as const, label: "Candidates", icon: IconCrown, count: election.candidates.length },
+    { key: "voters" as const, label: "Voters", icon: IconUsers, count: election.voters.length },
+    { key: "results" as const, label: "Results", icon: IconChartBar, count: null },
+  ];
+
+  return (
+    <div className="p-4 sm:p-6 lg:p-12">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-6xl mx-auto">
+        {/* Back + Header */}
+        <button onClick={onBack} className="flex items-center gap-2 text-sm font-bold text-gray-400 hover:text-blue-600 mb-6 transition-colors">
+          <IconArrowLeft size={16} /> Back to Elections
+        </button>
+
+        <header className="flex flex-col md:flex-row md:items-start justify-between gap-6 mb-6">
+          <div>
+            <div className="flex items-center gap-3">
+              <h2 className="text-3xl font-black text-gray-900 tracking-tight">{election.title}</h2>
+              {timeTag && (
+                <span className={`text-[10px] font-bold px-3 py-1 rounded-full ${TIME_TAG_COLORS[timeTag]}`}>
+                  {timeTag}
+                </span>
+              )}
+            </div>
+            {election.description && <p className="text-gray-500 font-medium mt-1">{election.description}</p>}
+          </div>
+          <div className="flex items-center gap-3">
+            <select
+              value={currentControlState}
+              disabled={savingControl}
+              onChange={(e) => handleControlStateChange(e.target.value as "Open" | "Closed" | "Completed")}
+              className={`px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest border-0 cursor-pointer ${
+                currentControlState === "Open"
+                  ? "bg-emerald-50 text-emerald-700"
+                  : currentControlState === "Closed"
+                    ? "bg-gray-100 text-gray-500"
+                    : CONTROL_STATUS_COLORS.Completed
+              } ${savingControl ? "opacity-50 pointer-events-none" : ""}`}
+            >
+              <option value="Open">Open</option>
+              <option value="Closed">Closed</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+        </header>
+
+        <div className="bg-white p-6 sm:p-8 rounded-[2rem] border border-gray-100 shadow-sm mb-8">
+          <div className="flex items-center justify-between gap-6">
+            <div>
+              <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest">Ballot Activity Privacy</h3>
+              <p className="mt-1 text-sm font-medium text-gray-500">
+                Toggle voter names in the voting booth sidebar animation feed.
+              </p>
+            </div>
+            <button
+              onClick={handleToggleLiveVoterNames}
+              disabled={savingPrivacy}
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-black uppercase tracking-wider transition-all ${
+                showLiveVoterNames
+                  ? "bg-blue-50 text-blue-700 hover:bg-blue-100"
+                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+              } ${savingPrivacy ? "opacity-50 cursor-not-allowed" : ""}`}
+            >
+              {showLiveVoterNames ? <IconToggleRight size={16} /> : <IconToggleLeft size={16} />}
+              {showLiveVoterNames ? "Names On" : "Names Off"}
+            </button>
+          </div>
+        </div>
+
+        {/* Schedule Card */}
+        <div className="bg-white p-6 sm:p-8 rounded-[2rem] border border-gray-100 shadow-sm mb-8">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest flex items-center gap-2">
+              <IconStopwatch size={14} className="text-blue-500" /> Schedule
+            </h3>
+            {!editingSchedule && (
+              <button
+                onClick={() => {
+                  setSchedDate(election.election_date || "");
+                  setSchedStart(election.start_time?.slice(0, 5) || "");
+                  setSchedEnd(election.end_time?.slice(0, 5) || "");
+                  setSchedError("");
+                  setEditingSchedule(true);
+                }}
+                className="flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700 transition-colors"
+              >
+                <IconPencil size={12} /> {election.election_date ? "Edit" : "Set Schedule"}
+              </button>
+            )}
+          </div>
+
+          {!editingSchedule ? (
+            election.election_date && election.start_time && election.end_time ? (
+              <div className="flex flex-wrap items-center gap-6">
+                <div className="flex items-center gap-2">
+                  <IconCalendar size={16} className="text-gray-400" />
+                  <span className="text-sm font-bold text-gray-700">{formatDateNice(election.election_date)}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <IconClock size={16} className="text-gray-400" />
+                  <span className="text-sm font-bold text-gray-700">{formatTime12(election.start_time.slice(0, 5))}</span>
+                  <span className="text-gray-400">–</span>
+                  <span className="text-sm font-bold text-gray-700">{formatTime12(election.end_time.slice(0, 5))}</span>
+                </div>
+                {timeTag === "Live" && (
+                  <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-full animate-pulse">
+                    <span className="w-2 h-2 bg-emerald-500 rounded-full" /> Live Now
+                  </span>
+                )}
+              </div>
+            ) : (
+              <p className="text-sm text-gray-400 font-medium">No schedule set. Click &quot;Set Schedule&quot; to pick a date and time.</p>
+            )
+          ) : (
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="text-[10px] font-bold text-gray-400">Election Date</label>
+                  <input
+                    type="date"
+                    value={schedDate}
+                    min={todayStr()}
+                    onChange={(e) => { setSchedDate(e.target.value); setSchedError(""); }}
+                    className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] font-bold text-gray-400">Start Time</label>
+                  <input
+                    type="time"
+                    value={schedStart}
+                    onChange={(e) => { setSchedStart(e.target.value); setSchedError(""); }}
+                    className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] font-bold text-gray-400">End Time</label>
+                  <input
+                    type="time"
+                    value={schedEnd}
+                    onChange={(e) => { setSchedEnd(e.target.value); setSchedError(""); }}
+                    className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                  />
+                </div>
+              </div>
+
+              {schedError && (
+                <div className="flex items-center gap-2 text-red-600 bg-red-50 p-3 rounded-xl text-sm font-medium">
+                  <IconAlertCircle size={14} /> {schedError}
+                </div>
+              )}
+
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={handleScheduleSave}
+                  disabled={schedSaving}
+                  className="flex items-center gap-2 bg-blue-600 text-white px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-blue-700 disabled:opacity-50 transition-all"
+                >
+                  {schedSaving ? <IconLoader2 size={14} className="animate-spin" /> : <IconCircleCheck size={14} />}
+                  Save Schedule
+                </button>
+                <button
+                  onClick={() => { setEditingSchedule(false); setSchedError(""); }}
+                  className="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-50"
+                >
+                  Cancel
+                </button>
+                {election.election_date && (
+                  <button
+                    onClick={handleClearSchedule}
+                    disabled={schedSaving}
+                    className="ml-auto text-xs font-bold text-red-400 hover:text-red-600 transition-colors"
+                  >
+                    Clear Schedule
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Tabs */}
+        <div className="flex gap-2 bg-white p-1.5 rounded-2xl border border-gray-100 shadow-sm mb-8 w-fit">
+          {TABS.map((t) => (
+            <button
+              key={t.key}
+              onClick={() => setTab(t.key)}
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${
+                tab === t.key
+                  ? "bg-blue-600 text-white shadow-lg shadow-blue-200"
+                  : "text-gray-400 hover:text-gray-900 hover:bg-gray-50"
+              }`}
+            >
+              <t.icon size={14} />
+              {t.label}
+              {t.count !== null && (
+                <span className={`ml-1 text-[10px] px-1.5 py-0.5 rounded-full ${tab === t.key ? "bg-white/20" : "bg-gray-100"}`}>
+                  {t.count}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+
+        {/* Tab Content */}
+        {tab === "positions" && (
+          <PositionsTab electionId={election.id} positions={election.positions} onRefresh={onRefresh} />
+        )}
+        {tab === "candidates" && (
+          <CandidatesTab electionId={election.id} positions={election.positions} candidates={election.candidates} onRefresh={onRefresh} />
+        )}
+        {tab === "voters" && (
+          <VotersTab
+            electionId={election.id}
+            voters={election.voters}
+            ballotsCounted={election.ballots_counted}
+            onRefresh={onRefresh}
+          />
+        )}
+        {tab === "results" && (
+          <ResultsTab electionId={election.id} />
+        )}
+      </motion.div>
+    </div>
+  );
+}
+
+/* ── Positions Tab ── */
+function PositionsTab({ electionId, positions, onRefresh }: { electionId: string; positions: Position[]; onRefresh: () => void }) {
+  const [title, setTitle] = useState("");
+  const [desc, setDesc] = useState("");
+  const [adding, setAdding] = useState(false);
+  const [items, setItems] = useState<Position[]>(positions);
+  const [editing, setEditing] = useState<Position | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDesc, setEditDesc] = useState("");
+  const [savingEdit, setSavingEdit] = useState(false);
+
+  useEffect(() => {
+    setItems(positions);
+  }, [positions]);
+
+  const handleAdd = async () => {
+    if (!title.trim()) return;
+    setAdding(true);
+    const res = await fetch(`/api/guest/elections/${electionId}/positions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...electionAuthHeaders(electionId) },
+      body: JSON.stringify({ title: title.trim(), description: desc.trim() || null, sort_order: items.length }),
+    });
+    if (res.ok) {
+      const created = await res.json();
+      setItems((prev) => [...prev, created]);
+      setTitle("");
+      setDesc("");
+      onRefresh();
+    }
+    setAdding(false);
+  };
+
+  const handleDelete = async (positionId: string) => {
+    if (!confirm("Delete this position and all its candidates?")) return;
+    const prevItems = items;
+    setItems((prev) => prev.filter((pos) => pos.id !== positionId));
+    const res = await fetch(`/api/guest/elections/${electionId}/positions?position_id=${positionId}`, {
+      method: "DELETE",
+      headers: electionAuthHeaders(electionId),
+    });
+    if (!res.ok) {
+      setItems(prevItems);
+      return;
+    }
+    onRefresh();
+  };
+
+  const openEdit = (pos: Position) => {
+    setEditing(pos);
+    setEditTitle(pos.title);
+    setEditDesc(pos.description || "");
+  };
+
+  const handleEditSave = async () => {
+    if (!editing || !editTitle.trim()) return;
+    setSavingEdit(true);
+    const payload = {
+      position_id: editing.id,
+      title: editTitle.trim(),
+      description: editDesc.trim() || null,
+    };
+    const prevItems = items;
+    setItems((prev) =>
+      prev.map((pos) => (pos.id === editing.id ? { ...pos, title: payload.title, description: payload.description } : pos))
+    );
+    const res = await fetch(`/api/guest/elections/${electionId}/positions`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", ...electionAuthHeaders(electionId) },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      setItems(prevItems);
+      setSavingEdit(false);
+      return;
+    }
+    setEditing(null);
+    setSavingEdit(false);
+    onRefresh();
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Add form */}
+      <div className="bg-white p-6 sm:p-8 rounded-[2rem] border border-gray-100 shadow-sm">
+        <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest mb-4">Add Position</h3>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="e.g. President"
+            className="flex-1 px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+          />
+          <input
+            type="text"
+            value={desc}
+            onChange={(e) => setDesc(e.target.value)}
+            placeholder="Description (optional)"
+            className="flex-1 px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+          />
+          <button
+            onClick={handleAdd}
+            disabled={!title.trim() || adding}
+            className="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-xl font-bold text-sm hover:bg-blue-700 disabled:opacity-50 transition-all shrink-0"
+          >
+            {adding ? <IconLoader2 size={16} className="animate-spin" /> : <IconPlus size={16} />}
+            Add
+          </button>
+        </div>
+        {items.length > 0 && (
+          <p className="text-xs text-gray-400 font-medium mt-3">
+            Use the edit and delete actions on each position card to manage existing positions.
+          </p>
+        )}
+      </div>
+
+      {/* Positions list */}
+      {items.length === 0 ? (
+        <div className="text-center py-16 bg-white rounded-[2rem] border-2 border-dashed border-gray-100">
+          <IconBriefcase size={32} className="mx-auto text-gray-200 mb-3" />
+          <p className="text-gray-400 font-bold text-sm">No positions added yet</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {items.map((pos, i) => (
+            <div key={pos.id} className="bg-white p-6 rounded-[1.5rem] border border-gray-50 shadow-sm group">
+              <div className="flex items-start justify-between mb-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-black text-gray-300">#{i + 1}</span>
+                  <h4 className="font-bold text-gray-900">{pos.title}</h4>
+                </div>
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={() => openEdit(pos)}
+                    className="p-1.5 rounded-lg text-gray-300 hover:text-blue-600 hover:bg-blue-50 transition-all"
+                    title="Edit position"
+                  >
+                    <IconPencil size={14} />
+                  </button>
+                  <button
+                    onClick={() => handleDelete(pos.id)}
+                    className="p-1.5 rounded-lg text-gray-300 hover:text-red-600 hover:bg-red-50 transition-all"
+                    title="Delete position"
+                  >
+                    <IconTrash size={14} />
+                  </button>
+                </div>
+              </div>
+              {pos.description && <p className="text-xs text-gray-400 font-medium">{pos.description}</p>}
+            </div>
+          ))}
+        </div>
+      )}
+
+      <AnimatePresence>
+        {editing && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/30 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ scale: 0.95, y: 20 }}
+              animate={{ scale: 1, y: 0 }}
+              className="bg-white rounded-[2rem] p-8 w-full max-w-lg shadow-2xl"
+            >
+              <div className="flex items-center justify-between mb-5">
+                <h3 className="text-xl font-black text-gray-900">Edit Position</h3>
+                <button onClick={() => setEditing(null)} className="text-gray-400 hover:text-gray-600">
+                  <IconX size={18} />
+                </button>
+              </div>
+              <div className="space-y-4">
+                <div>
+                  <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Position Title *</label>
+                  <input
+                    type="text"
+                    value={editTitle}
+                    onChange={(e) => setEditTitle(e.target.value)}
+                    className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Description</label>
+                  <textarea
+                    value={editDesc}
+                    onChange={(e) => setEditDesc(e.target.value)}
+                    rows={3}
+                    className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none resize-none"
+                  />
+                </div>
+              </div>
+              <div className="flex justify-end gap-3 mt-6">
+                <button onClick={() => setEditing(null)} className="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-50">
+                  Cancel
+                </button>
+                <button
+                  onClick={handleEditSave}
+                  disabled={!editTitle.trim() || savingEdit}
+                  className="flex items-center gap-2 bg-blue-600 text-white px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-blue-700 disabled:opacity-50"
+                >
+                  {savingEdit ? <IconLoader2 size={14} className="animate-spin" /> : <IconCircleCheck size={14} />}
+                  Save
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/* ── Candidates Tab ── */
+function CandidatesTab({
+  electionId,
+  positions,
+  candidates,
+  onRefresh,
+}: {
+  electionId: string;
+  positions: Position[];
+  candidates: Candidate[];
+  onRefresh: () => void;
+}) {
+  const [items, setItems] = useState<Candidate[]>(candidates);
+  const [search, setSearch] = useState("");
+  const [positionFilter, setPositionFilter] = useState("all");
+  const [showModal, setShowModal] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [showMediaPicker, setShowMediaPicker] = useState(false);
+  const [positionId, setPositionId] = useState(positions[0]?.id || "");
+  const [drafts, setDrafts] = useState<CandidateDraft[]>([
+    { id: crypto.randomUUID(), name: "", image_url: "", bio: "" },
+  ]);
+  const [activeMediaDraftId, setActiveMediaDraftId] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setItems(candidates);
+  }, [candidates]);
+
+  useEffect(() => {
+    if (!positionId && positions[0]?.id) {
+      setPositionId(positions[0].id);
+    }
+  }, [positions, positionId]);
+
+  const resetForm = () => {
+    setEditingId(null);
+    setPositionId(positions[0]?.id || "");
+    setDrafts([{ id: crypto.randomUUID(), name: "", image_url: "", bio: "" }]);
+    setActiveMediaDraftId(null);
+  };
+
+  const openCreateModal = () => {
+    resetForm();
+    setShowModal(true);
+  };
+
+  const openEditModal = (candidate: Candidate) => {
+    setEditingId(candidate.id);
+    setPositionId(candidate.position_id);
+    setDrafts([
+      {
+        id: crypto.randomUUID(),
+        name: candidate.name,
+        image_url: candidate.image_url || "",
+        bio: candidate.manifesto || "",
+      },
+    ]);
+    setShowModal(true);
+  };
+
+  const addDraftRow = () => {
+    setDrafts((prev) => [...prev, { id: crypto.randomUUID(), name: "", image_url: "", bio: "" }]);
+  };
+
+  const removeDraftRow = (draftId: string) => {
+    setDrafts((prev) => (prev.length === 1 ? prev : prev.filter((row) => row.id !== draftId)));
+  };
+
+  const updateDraft = (draftId: string, patch: Partial<CandidateDraft>) => {
+    setDrafts((prev) => prev.map((row) => (row.id === draftId ? { ...row, ...patch } : row)));
+  };
+
+  const handleSave = async () => {
+    if (!positionId) return;
+    setSaving(true);
+    const validDrafts = drafts
+      .map((row) => ({
+        ...row,
+        name: row.name.trim(),
+        image_url: row.image_url.trim(),
+        bio: row.bio.trim(),
+      }))
+      .filter((row) => row.name);
+
+    if (!editingId) {
+      if (validDrafts.length === 0) {
+        setSaving(false);
+        return;
+      }
+      const createRequests = validDrafts.map((row) =>
+        fetch(`/api/guest/elections/${electionId}/candidates`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...electionAuthHeaders(electionId) },
+          body: JSON.stringify({
+            position_id: positionId,
+            name: row.name,
+            image_url: row.image_url || null,
+            manifesto: row.bio || null,
+          }),
+        })
+      );
+      const results = await Promise.all(createRequests);
+      if (!results.every((res) => res.ok)) {
+        setSaving(false);
+        return;
+      }
+      const createdItems = await Promise.all(results.map((res) => res.json()));
+      setItems((prev) => [...prev, ...createdItems]);
+    } else {
+      const single = validDrafts[0];
+      if (!single) {
+        setSaving(false);
+        return;
+      }
+      const prevItems = items;
+      const patch = {
+        position_id: positionId,
+        name: single.name,
+        image_url: single.image_url || null,
+        manifesto: single.bio || null,
+      };
+      setItems((prev) => prev.map((cand) => (cand.id === editingId ? { ...cand, ...patch } : cand)));
+      const res = await fetch(`/api/guest/elections/${electionId}/candidates`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", ...electionAuthHeaders(electionId) },
+        body: JSON.stringify({ candidate_id: editingId, ...patch }),
+      });
+      if (!res.ok) {
+        setItems(prevItems);
+        setSaving(false);
+        return;
+      }
+    }
+    setSaving(false);
+    setShowModal(false);
+    resetForm();
+    onRefresh();
+  };
+
+  const handleDelete = async (candidateId: string) => {
+    if (!confirm("Remove this candidate?")) return;
+    const prevItems = items;
+    setItems((prev) => prev.filter((cand) => cand.id !== candidateId));
+    const res = await fetch(`/api/guest/elections/${electionId}/candidates?candidate_id=${candidateId}`, {
+      method: "DELETE",
+      headers: electionAuthHeaders(electionId),
+    });
+    if (!res.ok) {
+      setItems(prevItems);
+      return;
+    }
+    onRefresh();
+  };
+
+  // Group candidates by position
+  const normalizedSearch = search.trim().toLowerCase();
+  const grouped = positions
+    .filter((pos) => positionFilter === "all" || pos.id === positionFilter)
+    .map((pos) => ({
+    position: pos,
+    candidates: items.filter((c) => {
+      if (c.position_id !== pos.id) return false;
+      if (!normalizedSearch) return true;
+      return c.name.toLowerCase().includes(normalizedSearch) || (c.manifesto || "").toLowerCase().includes(normalizedSearch);
+    }),
+  }));
+
+  const selectedPositionCandidates = useMemo(
+    () => items.filter((cand) => cand.position_id === positionId),
+    [items, positionId]
+  );
+
+  return (
+    <div className="space-y-6">
+      {/* Add form */}
+      <div className="bg-white p-6 sm:p-8 rounded-[2rem] border border-gray-100 shadow-sm">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest">Candidates</h3>
+            <p className="text-xs text-gray-400 font-medium mt-1">Add and manage candidates per position.</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <select
+              value={positionFilter}
+              onChange={(e) => setPositionFilter(e.target.value)}
+              className="px-3 py-2.5 rounded-xl border border-gray-200 text-xs font-bold text-gray-600 focus:border-blue-500 outline-none"
+            >
+              <option value="all">All Positions</option>
+              {positions.map((p) => (
+                <option key={p.id} value={p.id}>{p.title}</option>
+              ))}
+            </select>
+            <div className="relative">
+              <IconSearch size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search candidates"
+                className="pl-8 pr-3 py-2.5 rounded-xl border border-gray-200 text-xs font-medium focus:border-blue-500 outline-none"
+              />
+            </div>
+            <button
+              onClick={openCreateModal}
+              disabled={positions.length === 0}
+              className="flex items-center gap-2 bg-blue-600 text-white px-5 py-2.5 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-blue-700 disabled:opacity-50"
+            >
+              <IconUserPlus size={14} /> Add Candidate
+            </button>
+          </div>
+        </div>
+        {positions.length === 0 ? (
+          <div className="flex items-center gap-2 text-amber-600 bg-amber-50 p-4 rounded-xl text-sm font-medium mt-4">
+            <IconAlertCircle size={16} />
+            Add positions first before adding candidates.
+          </div>
+        ) : null}
+      </div>
+
+      {/* Candidates grouped by position */}
+      {grouped.map(({ position, candidates: posCandidates }) => (
+        <div key={position.id} className="bg-white p-6 sm:p-8 rounded-[2rem] border border-gray-50 shadow-sm">
+          <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest mb-4 flex items-center gap-2">
+            <IconBriefcase size={14} className="text-blue-500" />
+            {position.title}
+            <span className="text-[10px] font-bold text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full ml-1">
+              {posCandidates.length}
+            </span>
+          </h3>
+          {posCandidates.length === 0 ? (
+            <p className="text-sm text-gray-300 font-medium py-4">No candidates for this position yet.</p>
+          ) : (
+            <div className="space-y-2">
+              {posCandidates.map((c) => (
+                <div key={c.id} className="flex items-center justify-between p-4 rounded-2xl hover:bg-gray-50 transition-colors">
+                  <div className="flex items-center gap-3 min-w-0">
+                    {c.image_url ? (
+                      <img src={c.image_url} alt={c.name} className="w-10 h-10 rounded-xl object-cover border border-gray-100 shrink-0" />
+                    ) : (
+                      <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 font-black text-sm shrink-0">
+                        {c.name.charAt(0).toUpperCase()}
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-gray-900 truncate">{c.name}</p>
+                      <p className="text-[11px] font-medium text-gray-400 truncate">{c.manifesto || "No bio yet"}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <button
+                      onClick={() => openEditModal(c)}
+                      className="p-2 rounded-lg text-gray-300 hover:text-blue-600 hover:bg-blue-50 transition-all"
+                      title="Edit candidate"
+                    >
+                      <IconPencil size={14} />
+                    </button>
+                    <button
+                      onClick={() => handleDelete(c.id)}
+                      className="p-2 rounded-lg text-gray-300 hover:text-red-600 hover:bg-red-50 transition-all"
+                      title="Delete candidate"
+                    >
+                      <IconTrash size={14} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
+
+      {positions.length === 0 && (
+        <div className="text-center py-16 bg-white rounded-[2rem] border-2 border-dashed border-gray-100">
+          <IconCrown size={32} className="mx-auto text-gray-200 mb-3" />
+          <p className="text-gray-400 font-bold text-sm">Add positions first to manage candidates.</p>
+        </div>
+      )}
+
+      <AnimatePresence>
+        {showModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/30 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ scale: 0.95, y: 20 }}
+              animate={{ scale: 1, y: 0 }}
+              className="bg-white rounded-[2rem] sm:rounded-[2.5rem] p-6 sm:p-8 w-full max-w-2xl shadow-2xl max-h-[90vh] overflow-y-auto"
+            >
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="text-xl font-black text-gray-900">{editingId ? "Edit Candidate" : "Add Candidate"}</h3>
+                <button
+                  onClick={() => {
+                    setShowModal(false);
+                    resetForm();
+                  }}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  <IconX size={20} />
+                </button>
+              </div>
+
+              <div className="space-y-5">
+                <div>
+                  <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Election Position *</label>
+                  <select
+                    value={positionId}
+                    onChange={(e) => setPositionId(e.target.value)}
+                    className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 outline-none"
+                  >
+                    {positions.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {!editingId && (
+                  <div className="bg-gray-50 border border-gray-100 rounded-xl p-4">
+                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Existing Candidates in This Position</p>
+                    {selectedPositionCandidates.length === 0 ? (
+                      <p className="text-xs text-gray-400 font-medium">No candidates added for this position yet.</p>
+                    ) : (
+                      <div className="space-y-2">
+                        {selectedPositionCandidates.map((cand) => (
+                          <div key={`existing-${cand.id}`} className="flex items-center gap-2 text-xs text-gray-600 font-medium">
+                            <span className="w-2 h-2 rounded-full bg-blue-500" />
+                            {cand.name}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <div className="space-y-4">
+                  {drafts.map((draft, idx) => (
+                    <div key={draft.id} className="border border-gray-100 rounded-2xl p-4 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <p className="text-xs font-black text-gray-500 uppercase tracking-widest">
+                          {editingId ? "Candidate Details" : `Candidate ${idx + 1}`}
+                        </p>
+                        {!editingId && (
+                          <button
+                            type="button"
+                            onClick={() => removeDraftRow(draft.id)}
+                            className="text-[11px] font-bold text-red-400 hover:text-red-600"
+                          >
+                            Remove
+                          </button>
+                        )}
+                      </div>
+
+                      <div>
+                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Name of Candidate *</label>
+                        <input
+                          type="text"
+                          value={draft.name}
+                          onChange={(e) => updateDraft(draft.id, { name: e.target.value })}
+                          placeholder="Enter candidate name"
+                          className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Image</label>
+                        {draft.image_url ? (
+                          <div className="relative group w-full h-36 rounded-2xl overflow-hidden border border-gray-100 mb-3">
+                            <img src={draft.image_url} alt="Candidate preview" className="w-full h-full object-cover" />
+                            <button
+                              onClick={() => updateDraft(draft.id, { image_url: "" })}
+                              className="absolute top-2 right-2 bg-white/90 rounded-full p-1.5 opacity-0 group-hover:opacity-100 transition-opacity shadow"
+                            >
+                              <IconX size={14} className="text-red-500" />
+                            </button>
+                          </div>
+                        ) : null}
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActiveMediaDraftId(draft.id);
+                              setShowMediaPicker(true);
+                            }}
+                            className="flex-1 flex items-center justify-center gap-2 bg-blue-50 border border-blue-100 rounded-xl px-4 py-3 text-xs font-black uppercase tracking-widest text-blue-600 hover:bg-blue-100 transition-colors"
+                          >
+                            <IconPhoto size={14} />
+                            Pick from Library
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const url = prompt("Paste image URL");
+                              if (url) updateDraft(draft.id, { image_url: url });
+                            }}
+                            className="flex-1 flex items-center justify-center gap-2 bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-xs font-black uppercase tracking-widest text-gray-500 hover:bg-gray-100 transition-colors"
+                          >
+                            <IconUpload size={14} />
+                            Paste URL
+                          </button>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Bio</label>
+                        <textarea
+                          value={draft.bio}
+                          onChange={(e) => updateDraft(draft.id, { bio: e.target.value })}
+                          rows={4}
+                          placeholder="Candidate bio or manifesto..."
+                          className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none resize-none"
+                        />
+                      </div>
+                    </div>
+                  ))}
+
+                  {!editingId && (
+                    <button
+                      type="button"
+                      onClick={addDraftRow}
+                      className="w-full border border-dashed border-blue-200 bg-blue-50/60 text-blue-700 rounded-xl py-2.5 text-xs font-black uppercase tracking-widest hover:bg-blue-50 transition-colors"
+                    >
+                      + Add Another Candidate Row
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-3 mt-6">
+                <button
+                  onClick={() => {
+                    setShowModal(false);
+                    resetForm();
+                  }}
+                  className="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleSave}
+                  disabled={
+                    !positionId ||
+                    drafts.every((row) => !row.name.trim()) ||
+                    saving
+                  }
+                  className="flex items-center gap-2 bg-blue-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-blue-700 disabled:opacity-50"
+                >
+                  {saving ? <IconLoader2 size={14} className="animate-spin" /> : <IconCircleCheck size={14} />}
+                  {editingId ? "Save Changes" : "Add Candidates"}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <MediaPickerModal apiEndpoint="/api/guest/media"
+        isOpen={showMediaPicker}
+        onClose={() => setShowMediaPicker(false)}
+        onSelect={(file: MediaFile) => {
+          if (activeMediaDraftId) {
+            updateDraft(activeMediaDraftId, { image_url: file.url });
+          }
+          setShowMediaPicker(false);
+          setActiveMediaDraftId(null);
+        }}
+      />
+    </div>
+  );
+}
+
+/* ── Voters Tab ── */
+function VotersTab({
+  electionId,
+  voters,
+  ballotsCounted,
+  onRefresh,
+}: {
+  electionId: string;
+  voters: Voter[];
+  ballotsCounted?: number;
+  onRefresh: () => void;
+}) {
+  const [showPicker, setShowPicker] = useState(false);
+  const [search, setSearch] = useState("");
+
+  const assignedVoterIds = useMemo(() => new Set(voters.map((v) => v.voter_id)), [voters]);
+
+  const handleAssign = async (voterIds: string[]) => {
+    await fetch(`/api/guest/elections/${electionId}/voters`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...electionAuthHeaders(electionId) },
+      body: JSON.stringify({ voter_ids: voterIds }),
+    });
+    setShowPicker(false);
+    onRefresh();
+  };
+
+  const handleUnassign = async (voterId: string) => {
+    await fetch(`/api/guest/elections/${electionId}/voters?voter_id=${voterId}`, {
+      method: "DELETE",
+      headers: electionAuthHeaders(electionId),
+    });
+    onRefresh();
+  };
+
+  const handleClearAll = async () => {
+    if (!confirm(`Unassign all ${voters.length} voters from this election?`)) return;
+    await fetch(`/api/guest/elections/${electionId}/voters?clear=true`, {
+      method: "DELETE",
+      headers: electionAuthHeaders(electionId),
+    });
+    onRefresh();
+  };
+
+  const filtered = voters.filter((v) => {
+    if (!search) return true;
+    const q = search.toLowerCase();
+    return v.name.toLowerCase().includes(q) || v.matric_number.toLowerCase().includes(q) || v.email.toLowerCase().includes(q);
+  });
+
+  const rollVotedCount = voters.filter((v) => v.has_voted).length;
+  const aggregateVoted =
+    typeof ballotsCounted === "number" && Number.isFinite(ballotsCounted) ? ballotsCounted : rollVotedCount;
+  const turnoutRatio =
+    voters.length > 0 ? Math.min(Math.max(aggregateVoted / voters.length, 0), 1) : 0;
+  const ledgerMismatch =
+    typeof ballotsCounted === "number" &&
+    Number.isFinite(ballotsCounted) &&
+    ballotsCounted !== rollVotedCount;
+
+  return (
+    <div className="space-y-6">
+      {/* Actions bar */}
+      <div className="bg-white p-6 sm:p-8 rounded-[2rem] border border-gray-100 shadow-sm">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest mb-1">Assigned Voters</h3>
+            <p className="text-xs text-gray-400 font-medium">
+              Pick voters from the global pool to assign to this election.
+              {voters.length > 0 && ` ${aggregateVoted} of ${voters.length} have voted.`}
+            </p>
+            {/* {ledgerMismatch && (
+              <p className="text-[11px] text-amber-700/90 font-medium mt-1.5 max-w-xl">
+                Ballot ledger shows {ballotsCounted} complete ballots; the roll marks {rollVotedCount} as voted (may
+                differ if a ballot was recorded before assignment flags synced).
+              </p>
+            )} */}
+          </div>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setShowPicker(true)}
+              className="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-xl font-bold text-sm hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200"
+            >
+              <IconUserPlus size={16} /> Assign Voters
+            </button>
+            {voters.length > 0 && (
+              <button
+                onClick={handleClearAll}
+                className="flex items-center gap-2 text-sm font-bold text-red-400 hover:text-red-600 transition-colors"
+              >
+                <IconTrash size={14} /> Clear All
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Voted progress */}
+        {voters.length > 0 && (
+          <div className="mt-4">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Voting Progress</span>
+              <span className="text-xs font-bold text-gray-500">
+                {aggregateVoted}/{voters.length} ({Math.round(turnoutRatio * 100)}%)
+              </span>
+            </div>
+            <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-blue-500 rounded-full transition-all duration-500"
+                style={{ width: `${turnoutRatio * 100}%` }}
+              />
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Voter list */}
+      <div className="bg-white rounded-[2rem] border border-gray-50 shadow-sm overflow-hidden">
+        <div className="p-6 pb-0">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest">
+              Voter Roll
+              <span className="text-gray-400 font-bold ml-2">({voters.length})</span>
+            </h3>
+          </div>
+          {voters.length > 0 && (
+            <div className="relative mb-4">
+              <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search by name, matric, or email..."
+                className="w-full pl-11 pr-10 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+              />
+              {search && (
+                <button onClick={() => setSearch("")} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500">
+                  <IconX size={14} />
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        {voters.length === 0 ? (
+          <div className="text-center py-16 px-6">
+            <IconUsers size={32} className="mx-auto text-gray-200 mb-3" />
+            <p className="text-gray-400 font-bold text-sm">No voters assigned yet</p>
+            <p className="text-gray-300 text-xs mt-1">Click &quot;Assign Voters&quot; to pick from the global voter pool.</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-t border-b border-gray-100">
+                  <th className="text-left px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Name</th>
+                  <th className="text-left px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Matric</th>
+                  <th className="text-left px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Email</th>
+                  <th className="text-left px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Level</th>
+                  <th className="text-left px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Voted</th>
+                  <th className="px-6 py-3"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((voter) => (
+                  <tr key={voter.assignment_id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors group">
+                    <td className="px-6 py-3.5 font-bold text-gray-900">{voter.name}</td>
+                    <td className="px-6 py-3.5 font-medium text-gray-600">{voter.matric_number}</td>
+                    <td className="px-6 py-3.5 font-medium text-gray-500">{voter.email}</td>
+                    <td className="px-6 py-3.5 font-medium text-gray-500">{voter.level || "-"}</td>
+                    <td className="px-6 py-3.5">
+                      <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${voter.has_voted ? "bg-green-50 text-green-600" : "bg-gray-100 text-gray-400"}`}>
+                        {voter.has_voted ? "Yes" : "No"}
+                      </span>
+                    </td>
+                    <td className="px-6 py-3.5">
+                      <button
+                        onClick={() => handleUnassign(voter.voter_id)}
+                        className="p-1.5 rounded-lg text-gray-300 hover:text-red-600 hover:bg-red-50 transition-all opacity-0 group-hover:opacity-100"
+                        title="Unassign from election"
+                      >
+                        <IconX size={14} />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {search && filtered.length === 0 && (
+              <div className="text-center py-8 text-gray-400 text-sm font-medium">
+                No voters matching &quot;{search}&quot;
+              </div>
+            )}
+            {search && filtered.length > 0 && filtered.length < voters.length && (
+              <div className="text-center py-3 text-gray-400 text-xs font-medium">
+                Showing {filtered.length} of {voters.length} voters
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Voter Picker Modal */}
+      <AnimatePresence>
+        {showPicker && (
+          <VoterPicker apiEndpoint="/api/guest/voters"
+            assignedVoterIds={assignedVoterIds}
+            onAssign={handleAssign}
+            onClose={() => setShowPicker(false)}
+          />
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   RESULTS TAB - Anonymous election progress & analytics
+   ══════════════════════════════════════════════════════════════════════ */
+
+interface ResultsData {
+  election: { id: string; title: string; status: string; election_date: string | null; start_time: string | null; end_time: string | null };
+  turnout: {
+    total_voters: number;
+    voted: number;
+    not_voted: number;
+    percentage: number;
+    vote_tally_min?: number;
+    vote_tally_max?: number;
+  };
+  positions: PositionResult[];
+  timeline: { time: string; count: number }[];
+  total_votes: number;
+}
+
+interface PositionResult {
+  id: string;
+  title: string;
+  sort_order: number;
+  total_votes: number;
+  candidates: CandidateResult[];
+  leader: CandidateResult | null;
+  is_tied: boolean;
+}
+
+interface CandidateResult {
+  id: string;
+  name: string;
+  image_url: string | null;
+  votes: number;
+  percentage: number;
+}
+
+/** Integer Y-axis ticks from yMax down to 0 (aligned with bar scale). */
+function buildVoteChartTicks(yMax: number): number[] {
+  const n = Math.max(1, Math.floor(yMax));
+  if (n <= 12) return Array.from({ length: n + 1 }, (_, i) => n - i);
+  const step = Math.max(1, Math.ceil(n / 5));
+  const ticks: number[] = [];
+  for (let v = n; v > 0; v -= step) ticks.push(v);
+  ticks.push(0);
+  return ticks;
+}
+
+/** SPE UI logo for election PDF backgrounds; baked opacity so text stays readable. */
+const ELECTION_PDF_WATERMARK_PATH = "/election-pdf-watermark.png";
+const ELECTION_PDF_WATERMARK_OPACITY = 0.11;
+
+async function buildElectionPdfWatermarkDataUrl(imageSrc: string): Promise<{ dataUrl: string; aspect: number } | null> {
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.crossOrigin = "anonymous";
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("watermark image load failed"));
+      el.src = imageSrc;
+    });
+    const w = img.naturalWidth;
+    const h = img.naturalHeight;
+    if (!w || !h) return null;
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.clearRect(0, 0, w, h);
+    ctx.globalAlpha = ELECTION_PDF_WATERMARK_OPACITY;
+    ctx.drawImage(img, 0, 0);
+    ctx.globalAlpha = 1;
+    return { dataUrl: canvas.toDataURL("image/png"), aspect: h / w };
+  } catch {
+    return null;
+  }
+}
+
+function ResultsTab({ electionId }: { electionId: string }) {
+  const [data, setData] = useState<ResultsData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [selectedPositionId, setSelectedPositionId] = useState<string>("");
+  const [resultsView, setResultsView] = useState<"chart" | "list">("chart");
+
+  const fetchResults = async (isRefresh = false) => {
+    if (isRefresh) setRefreshing(true); else setLoading(true);
+    try {
+      const res = await fetch(`/api/guest/elections/${electionId}/results`, {
+        headers: electionAuthHeaders(electionId),
+        cache: "no-store",
+      });
+      if (res.ok) setData(await res.json());
+    } catch {}
+    setLoading(false);
+    setRefreshing(false);
+  };
+
+  const exportResultsPdf = async () => {
+    if (!data) return;
+    const pdf = new jsPDF({ unit: "pt", format: "a4" });
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    const totalPages = Math.max(3, data.positions.length + 2);
+
+    const logoUrl = `${window.location.origin}/spe-black.jpg`;
+    let logoDataUrl: string | null = null;
+    try {
+      const res = await fetch(logoUrl);
+      const blob = await res.blob();
+      logoDataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(String(reader.result || ""));
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    } catch {
+      logoDataUrl = null;
+    }
+
+    const watermarkUrl = `${window.location.origin}${ELECTION_PDF_WATERMARK_PATH}`;
+    const watermark = await buildElectionPdfWatermarkDataUrl(watermarkUrl);
+
+    const drawWatermark = () => {
+      if (!watermark) return;
+      const maxW = pageWidth * 0.82;
+      const maxH = pageHeight * 0.52;
+      let drawW = maxW;
+      let drawH = drawW * watermark.aspect;
+      if (drawH > maxH) {
+        drawH = maxH;
+        drawW = drawH / watermark.aspect;
+      }
+      const x = (pageWidth - drawW) / 2;
+      const y = (pageHeight - drawH) / 2;
+      pdf.addImage(watermark.dataUrl, "PNG", x, y, drawW, drawH);
+    };
+
+    const drawFooter = (pageNum: number) => {
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(10);
+      pdf.setTextColor(100, 116, 139);
+      pdf.text(`Page ${pageNum} of ${totalPages}`, pageWidth / 2, pageHeight - 24, { align: "center" });
+    };
+
+    const drawHeaderBrand = () => {
+      if (logoDataUrl) {
+        pdf.addImage(logoDataUrl, "JPEG", 40, 24, 82, 82);
+      }
+      pdf.setFont("helvetica", "bold");
+      pdf.setTextColor(11, 58, 143);
+      pdf.setFontSize(11);
+      pdf.text("SPE-UI", pageWidth - 40, 52, { align: "right" });
+      pdf.text("ELECTORAL COMMITTEE", pageWidth - 40, 67, { align: "right" });
+    };
+
+    const prettyDate = (() => {
+      if (!data.election.election_date) return "N/A";
+      const dt = new Date(data.election.election_date);
+      if (Number.isNaN(dt.getTime())) return String(data.election.election_date);
+      return dt.toLocaleDateString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+    })();
+
+    const timeWindow = formatVotingPeriodPdf(data.election.start_time, data.election.end_time);
+
+    // Page 1: title-only cover
+    drawWatermark();
+    pdf.setFont("helvetica", "bold");
+    pdf.setTextColor(11, 58, 143);
+    pdf.setFontSize(34);
+    pdf.text("ELECTION RESULT", pageWidth / 2, pageHeight / 2 - 20, { align: "center" });
+    pdf.setFontSize(18);
+    pdf.setTextColor(51, 65, 85);
+    pdf.text(String(data.election.title || "Election"), pageWidth / 2, pageHeight / 2 + 20, { align: "center" });
+    drawFooter(1);
+
+    // Page 2: Election Overview
+    pdf.addPage();
+    drawWatermark();
+    drawHeaderBrand();
+
+    pdf.setFont("helvetica", "bold");
+    pdf.setTextColor(11, 58, 143);
+    pdf.setFontSize(22);
+    pdf.text("ELECTION OVERVIEW", pageWidth / 2, 230, { align: "center" });
+
+    const overviewRows = [
+      ["Election Title:", String(data.election.title || "N/A")],
+      ["Election Date:", prettyDate],
+      ["Total Registered Voters:", String(data.turnout.total_voters ?? 0)],
+      ["Ballots counted:", String(data.turnout.voted ?? 0)],
+      ["Not voted:", String(data.turnout.not_voted ?? 0)],
+      ["Voting Period:", timeWindow],
+    ];
+
+    autoTable(pdf, {
+      startY: 270,
+      body: overviewRows,
+      theme: "grid",
+      styles: {
+        fontSize: 11,
+        textColor: [30, 41, 59],
+        cellPadding: 8,
+        lineColor: [203, 213, 225],
+        lineWidth: 0.8,
+        halign: "left",
+      },
+      columnStyles: {
+        0: { fontStyle: "bold", textColor: [11, 58, 143], cellWidth: 180 },
+        1: { cellWidth: 315 },
+      },
+      margin: { left: 50, right: 50 },
+    });
+    drawFooter(2);
+
+    // Pages 3..N: one position per page
+    const positionsForPdf =
+      data.positions.length > 0
+        ? data.positions
+        : [{ id: "empty", title: "Election Result", total_votes: 0, candidates: [{ id: "none", name: "No candidates yet", votes: 0, percentage: 0 }] as any }];
+
+    positionsForPdf.forEach((pos, idx) => {
+      pdf.addPage();
+      drawWatermark();
+      drawHeaderBrand();
+
+      const rows = (pos.candidates.length
+        ? pos.candidates
+        : [{ id: "none", name: "No candidates yet", votes: 0, percentage: 0 } as any]
+      ).map((cand: any, rowIdx: number) => [String(rowIdx + 1), String(cand.name), String(cand.votes), `${cand.percentage}%`]);
+
+      const estimatedTableHeight = 34 + rows.length * 24;
+      const blockHeight = 70 + estimatedTableHeight;
+      const startY = Math.max(170, (pageHeight - blockHeight) / 2);
+
+      pdf.setFontSize(18);
+      pdf.setTextColor(11, 58, 143);
+      pdf.text(`${String(pos.title).toUpperCase()} ELECTION RESULT`, pageWidth / 2, startY, { align: "center" });
+
+      pdf.setFont("helvetica", "bold");
+      pdf.setTextColor(51, 65, 85);
+      pdf.setFontSize(11);
+      pdf.text(`Total Votes: ${pos.total_votes}`, pageWidth / 2, startY + 24, { align: "center" });
+
+      autoTable(pdf, {
+        startY: startY + 40,
+        head: [["S/N", "CANDIDATE NAME", "VOTES RECEIVED", "PERCENTAGE (%)"]],
+        body: rows,
+        theme: "grid",
+        headStyles: { fillColor: [11, 58, 143], textColor: 255, fontStyle: "bold", fontSize: 10, halign: "center" },
+        bodyStyles: { fontSize: 10, textColor: [30, 41, 59], halign: "center" },
+        styles: { cellPadding: 6, lineColor: [203, 213, 225], lineWidth: 0.8, halign: "center" },
+        columnStyles: {
+          0: { halign: "center", cellWidth: 48 },
+          1: { halign: "center" },
+          2: { halign: "center", cellWidth: 110 },
+          3: { halign: "center", cellWidth: 110 },
+        },
+        margin: { left: 40, right: 40 },
+      });
+
+      drawFooter(idx + 3);
+    });
+
+    const safeTitle = String(data.election.title || "Election-Result").replace(/[^a-z0-9-_]+/gi, "-");
+    pdf.save(`${safeTitle}-Election-Result.pdf`);
+  };
+
+  useEffect(() => {
+    fetchResults();
+    // Auto-refresh every 30 seconds
+    const iv = setInterval(() => fetchResults(true), 30000);
+    return () => clearInterval(iv);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [electionId]);
+
+  const syncPositions = data?.positions || [];
+  useEffect(() => {
+    if (!syncPositions.length) {
+      setSelectedPositionId("");
+      return;
+    }
+    if (!selectedPositionId || !syncPositions.some((pos) => pos.id === selectedPositionId)) {
+      setSelectedPositionId(syncPositions[0].id);
+    }
+  }, [syncPositions, selectedPositionId]);
+
+  if (loading) {
+    return (
+      <div className="flex justify-center py-20">
+        <IconLoader2 className="animate-spin text-blue-600" size={32} />
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div className="text-center py-20 bg-white rounded-[2rem] border-2 border-dashed border-gray-100">
+        <IconAlertCircle size={32} className="mx-auto text-gray-200 mb-3" />
+        <p className="text-gray-400 font-bold text-sm">Failed to load results</p>
+      </div>
+    );
+  }
+
+  const { turnout, positions, timeline, total_votes } = data;
+  const tallyMin = turnout.vote_tally_min ?? turnout.voted;
+  const tallyMax = turnout.vote_tally_max ?? turnout.voted;
+  const tallySpread = tallyMin !== tallyMax;
+  const racesAligned = !tallySpread && positions.length > 0;
+  const maxTimelineCount = Math.max(...timeline.map((t) => t.count), 1);
+  const selectedPosition = positions.find((pos) => pos.id === selectedPositionId) || positions[0] || null;
+  const displayCandidates = selectedPosition?.candidates?.length
+    ? selectedPosition.candidates
+    : [
+        {
+          id: "placeholder",
+          name: "No candidates yet",
+          image_url: null,
+          votes: 0,
+          percentage: 0,
+        },
+      ];
+  const chartVoteCounts = displayCandidates
+    .filter((c) => c.id !== "placeholder")
+    .map((c) => c.votes);
+  const maxSelectedVotes = chartVoteCounts.length ? Math.max(...chartVoteCounts) : 0;
+  const yMax = Math.max(1, maxSelectedVotes);
+  const yAxisTicksAsc = [...buildVoteChartTicks(yMax)].sort((a, b) => a - b);
+
+  const chartData = displayCandidates.map((c) => ({
+    shortLabel: c.name.length > 12 ? `${c.name.slice(0, 12)}…` : c.name,
+    fullName: c.name,
+    votes: c.votes,
+    fill: c.id === "placeholder" ? "#cbd5e1" : c.id === "none_of_above" ? "#f59e0b" : "#3b82f6",
+  }));
+
+  const listVoteSum = displayCandidates
+    .filter((c) => c.id !== "placeholder")
+    .reduce((acc, c) => acc + c.votes, 0);
+
+  return (
+    <div className="space-y-6">
+      {/* Refresh bar */}
+      <div className="flex items-center justify-between">
+        <p className="text-xs text-gray-400 font-medium">
+          Results auto-refresh every 30s. All data is anonymous.
+        </p>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={exportResultsPdf}
+            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-black uppercase tracking-widest hover:bg-emerald-700 transition-colors shadow-lg shadow-emerald-200"
+          >
+            <IconDownload size={14} /> Export PDF
+          </button>
+          <button
+            onClick={() => fetchResults(true)}
+            disabled={refreshing}
+            className="flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700 transition-colors"
+          >
+            <IconRefresh size={12} className={refreshing ? "animate-spin" : ""} /> Refresh
+          </button>
+        </div>
+      </div>
+
+      {/* Turnout Overview */}
+      <div className="bg-white p-6 sm:p-8 rounded-[2rem] border border-gray-100 shadow-sm">
+        <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest mb-6 flex items-center gap-2">
+          <IconTrendingUp size={14} className="text-blue-500" /> Turnout Overview
+        </h3>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
+          <div>
+            <p className="text-3xl font-black text-gray-900">{turnout.percentage}%</p>
+            <p className="text-xs font-bold text-gray-400 mt-1">Voter Turnout</p>
+          </div>
+          <div>
+            <p className="text-3xl font-black text-emerald-600">{turnout.voted}</p>
+            <p className="text-xs font-bold text-gray-400 mt-1">Ballots counted</p>
+          </div>
+          <div>
+            <p className="text-3xl font-black text-gray-400">{turnout.not_voted}</p>
+            <p className="text-xs font-bold text-gray-400 mt-1">Haven&apos;t Voted</p>
+          </div>
+          <div>
+            <p className="text-3xl font-black text-blue-600">{total_votes}</p>
+            <p className="text-xs font-bold text-gray-400 mt-1">Selections (all races)</p>
+          </div>
+        </div>
+
+        {tallySpread && (
+          <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3 text-[11px] text-amber-950 leading-relaxed">
+            <p className="font-black uppercase tracking-wider text-amber-900 mb-1.5">
+              Races show different vote totals ({tallyMin}–{tallyMax})
+            </p>
+            <p>
+              Ballots counted uses the <span className="font-semibold">minimum</span> across races ({tallyMin}). Review positions with higher totals
+              before publishing final numbers.
+            </p>
+          </div>
+        )}
+
+        {racesAligned && (
+          <p className="mt-5 text-[11px] font-semibold text-emerald-700">
+            Every race has the same vote depth ({turnout.voted}); turnout matches charts.
+          </p>
+        )}
+
+        <p className="mt-4 text-[11px] text-gray-400 leading-relaxed max-w-3xl">
+          <span className="font-bold text-gray-500">Turnout definition:</span> Ballots counted = minimum anonymous selections per configured race (
+          <span className="font-mono text-[10px]">election_votes</span>), same as the public site after DB migration. Selections (all races) is that ballot
+          count × races when every race matches.
+        </p>
+
+        {/* Turnout bar */}
+        <div className="mt-6">
+          <div className="flex justify-between items-center mb-1.5">
+            <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Progress</span>
+            <span className="text-xs font-bold text-gray-500">{turnout.voted}/{turnout.total_voters}</span>
+          </div>
+          <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden">
+            <motion.div
+              className="h-full bg-gradient-to-r from-blue-500 to-emerald-500 rounded-full"
+              initial={{ width: 0 }}
+              animate={{ width: `${turnout.percentage}%` }}
+              transition={{ duration: 0.8, ease: "easeOut" }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Position pills + selected-position results */}
+      <div className="bg-white p-6 sm:p-8 rounded-[2rem] border border-gray-50 shadow-sm">
+        <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest mb-4 flex items-center gap-2">
+          <IconBriefcase size={14} className="text-blue-500" /> Positions
+        </h3>
+        {positions.length === 0 ? (
+          <p className="text-sm text-gray-400 font-medium">No positions configured yet.</p>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {positions.map((pos) => (
+              <button
+                key={pos.id}
+                onClick={() => setSelectedPositionId(pos.id)}
+                className={`px-4 py-2 rounded-full text-xs font-black uppercase tracking-widest transition-all ${
+                  selectedPosition?.id === pos.id
+                    ? "bg-blue-600 text-white shadow-md shadow-blue-200"
+                    : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                }`}
+              >
+                {pos.title}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="bg-white p-6 sm:p-8 rounded-[2rem] border border-gray-50 shadow-sm">
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest flex items-center gap-2">
+            <IconChartBar size={14} className="text-blue-500" />
+            {selectedPosition ? `${selectedPosition.title} Results` : "Candidate Results"}
+          </h3>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center bg-gray-100 p-1 rounded-xl">
+              <button
+                onClick={() => setResultsView("chart")}
+                className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-colors ${
+                  resultsView === "chart" ? "bg-white text-blue-600 shadow-sm" : "text-gray-500"
+                }`}
+              >
+                Chart
+              </button>
+              <button
+                onClick={() => setResultsView("list")}
+                className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-colors ${
+                  resultsView === "list" ? "bg-white text-blue-600 shadow-sm" : "text-gray-500"
+                }`}
+              >
+                List
+              </button>
+            </div>
+            {selectedPosition && (
+              <span className="text-[10px] font-bold text-gray-400 bg-gray-100 px-2.5 py-1 rounded-full">
+                {selectedPosition.total_votes} vote{selectedPosition.total_votes !== 1 ? "s" : ""}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {resultsView === "list" && selectedPosition && selectedPosition.candidates.length > 0 && (
+          <div className="mb-6 flex flex-wrap gap-2">
+            {selectedPosition.candidates.map((cand) => (
+              <div
+                key={`pill-candidate-${cand.id}`}
+                className={`flex items-center gap-2 rounded-full pl-1.5 pr-3 py-1 border ${
+                  cand.id === "none_of_above"
+                    ? "bg-amber-50 border-amber-200"
+                    : "bg-gray-50 border-gray-100"
+                }`}
+              >
+                {cand.id === "none_of_above" ? (
+                  <div className="w-6 h-6 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-[10px] font-black">
+                    Ø
+                  </div>
+                ) : cand.image_url ? (
+                  <img src={cand.image_url} alt={cand.name} className="w-6 h-6 rounded-full object-cover" />
+                ) : (
+                  <div className="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-[10px] font-black">
+                    {cand.name.charAt(0).toUpperCase()}
+                  </div>
+                )}
+                <span className={`text-[11px] font-bold ${cand.id === "none_of_above" ? "text-amber-700" : "text-gray-600"}`}>
+                  {cand.name}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {resultsView === "chart" ? (
+          <div className="border border-gray-100 rounded-2xl p-4 sm:p-5">
+            <div className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">
+              Votes (this position) · max {yMax}
+            </div>
+            <div className="w-full h-[300px] min-h-[260px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={chartData}
+                  margin={{ top: 28, right: 12, left: 4, bottom: 4 }}
+                  barCategoryGap="18%"
+                >
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                  <XAxis
+                    dataKey="shortLabel"
+                    tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }}
+                    interval={0}
+                    tickLine={false}
+                    axisLine={{ stroke: "#e2e8f0" }}
+                  />
+                  <YAxis
+                    domain={[0, yMax]}
+                    ticks={yAxisTicksAsc}
+                    allowDecimals={false}
+                    width={40}
+                    tick={{ fontSize: 11, fill: "#64748b", fontWeight: 700 }}
+                    tickLine={false}
+                    axisLine={{ stroke: "#e2e8f0" }}
+                  />
+                  <Tooltip
+                    cursor={{ fill: "rgba(241, 245, 249, 0.6)" }}
+                    formatter={(value: number | string) => [
+                      `${value} vote${Number(value) !== 1 ? "s" : ""}`,
+                      "Votes",
+                    ]}
+                    labelFormatter={(_label, payload) => {
+                      const row = payload?.[0]?.payload as { fullName?: string } | undefined;
+                      return row?.fullName ?? "";
+                    }}
+                  />
+                  <Bar dataKey="votes" radius={[6, 6, 0, 0]} maxBarSize={56} isAnimationActive animationDuration={450}>
+                    {chartData.map((row, i) => (
+                      <Cell key={`bar-${row.fullName}-${i}`} fill={row.fill} />
+                    ))}
+                    <LabelList dataKey="votes" position="top" fill="#334155" fontSize={11} fontWeight={800} />
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="flex justify-around gap-2 pl-5 pr-2 pt-3 border-t border-gray-50 mt-1">
+              {displayCandidates.map((cand, idx) => {
+                const isPlaceholder = cand.id === "placeholder";
+                const isNoneOfAbove = cand.id === "none_of_above";
+                return (
+                  <div key={`chart-legend-${cand.id}-${idx}`} className="flex-1 max-w-28 flex flex-col items-center gap-1 min-w-0">
+                    {isPlaceholder ? (
+                      <div className="w-9 h-9 rounded-full bg-gray-100 text-gray-400 flex items-center justify-center text-[10px] font-black shrink-0">
+                        -
+                      </div>
+                    ) : isNoneOfAbove ? (
+                      <div className="w-9 h-9 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-[10px] font-black shrink-0">
+                        Ø
+                      </div>
+                    ) : cand.image_url ? (
+                      <img
+                        src={cand.image_url}
+                        alt={cand.name}
+                        className="w-9 h-9 rounded-full object-cover shrink-0 ring-2 ring-gray-100"
+                      />
+                    ) : (
+                      <div className="w-9 h-9 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-[10px] font-black shrink-0">
+                        {cand.name.charAt(0).toUpperCase()}
+                      </div>
+                    )}
+                    <span
+                      className={`text-[10px] font-bold text-center leading-tight line-clamp-3 break-words w-full ${
+                        isPlaceholder ? "text-gray-400" : isNoneOfAbove ? "text-amber-700" : "text-gray-600"
+                      }`}
+                    >
+                      {isPlaceholder ? "—" : cand.name}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="pl-1 pt-2 text-[10px] text-gray-400 font-medium">
+              Hover a bar for vote count; List view shows the full table.
+            </p>
+          </div>
+        ) : (
+          <div className="border border-gray-100 rounded-2xl overflow-hidden">
+            <div className="grid grid-cols-[1fr_auto_auto] gap-3 px-4 py-3 border-b border-gray-100 text-[10px] font-black text-gray-400 uppercase tracking-widest">
+              <span>Candidate</span>
+              <span>Votes</span>
+              <span>Percent</span>
+            </div>
+            <div className="divide-y divide-gray-100">
+              {displayCandidates.map((cand, idx) => {
+                const isPlaceholder = cand.id === "placeholder";
+                const isNoneOfAbove = cand.id === "none_of_above";
+                return (
+                  <div key={`${cand.id}-list-${idx}`} className="grid grid-cols-[1fr_auto_auto] gap-3 px-4 py-3 items-center">
+                    <div className="flex items-center gap-2 min-w-0">
+                      {isPlaceholder ? (
+                        <div className="w-8 h-8 rounded-full bg-gray-100 text-gray-400 flex items-center justify-center text-[10px] font-black">-</div>
+                      ) : isNoneOfAbove ? (
+                        <div className="w-8 h-8 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-[10px] font-black">Ø</div>
+                      ) : cand.image_url ? (
+                        <img src={cand.image_url} alt={cand.name} className="w-8 h-8 rounded-full object-cover" />
+                      ) : (
+                        <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-[10px] font-black">
+                          {cand.name.charAt(0).toUpperCase()}
+                        </div>
+                      )}
+                      <span className={`text-sm font-bold truncate ${isPlaceholder ? "text-gray-400" : isNoneOfAbove ? "text-amber-700" : "text-gray-700"}`}>
+                        {cand.name}
+                      </span>
+                    </div>
+                    <span className={`text-sm font-black text-right ${isNoneOfAbove ? "text-amber-700" : "text-gray-800"}`}>{cand.votes}</span>
+                    <span className="text-xs font-bold text-gray-500 text-right">{cand.percentage}%</span>
+                  </div>
+                );
+              })}
+            </div>
+            {selectedPosition && displayCandidates.some((c) => c.id !== "placeholder") && (
+              <div className="grid grid-cols-[1fr_auto_auto] gap-3 px-4 py-3 bg-slate-50 border-t border-gray-200 items-center">
+                <span className="text-xs font-black text-slate-700 uppercase tracking-wide">Total (sum of rows)</span>
+                <span className="text-sm font-black text-slate-900 text-right tabular-nums">{listVoteSum}</span>
+                <span className="text-[10px] font-bold text-slate-500 text-right">
+                  {listVoteSum === selectedPosition.total_votes ? "Matches race total" : `Race ${selectedPosition.total_votes}`}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Voting Timeline */}
+      {timeline.length > 0 && (
+        <div className="bg-white p-6 sm:p-8 rounded-[2rem] border border-gray-50 shadow-sm">
+          <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest mb-6 flex items-center gap-2">
+            <IconClock size={14} className="text-blue-500" /> Voting Activity
+          </h3>
+          <div className="flex items-end gap-1 h-32">
+            {timeline.map((bucket, i) => {
+              const height = (bucket.count / maxTimelineCount) * 100;
+              const timeLabel = new Date(bucket.time).toLocaleTimeString("en-US", { hour: "numeric", hour12: true });
+              return (
+                <div key={i} className="flex-1 flex flex-col items-center gap-1 group relative">
+                  <div className="absolute -top-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-900 text-white text-[10px] font-bold px-2 py-1 rounded-lg whitespace-nowrap pointer-events-none z-10">
+                    {bucket.count} vote{bucket.count !== 1 ? "s" : ""} at {timeLabel}
+                  </div>
+                  <motion.div
+                    className="w-full bg-blue-500 rounded-t-md min-h-[2px]"
+                    initial={{ height: 0 }}
+                    animate={{ height: `${Math.max(height, 2)}%` }}
+                    transition={{ duration: 0.5, delay: i * 0.03 }}
+                  />
+                </div>
+              );
+            })}
+          </div>
+          <div className="flex justify-between mt-2 text-[10px] font-bold text-gray-400">
+            {timeline.length > 0 && (
+              <>
+                <span>{new Date(timeline[0].time).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}</span>
+                <span>{new Date(timeline[timeline.length - 1].time).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}</span>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Empty state note when no votes at all */}
+      {total_votes === 0 && (
+        <div className="text-center py-8 bg-white rounded-[2rem] border border-dashed border-gray-200">
+          <p className="text-gray-400 font-bold text-sm">No votes cast yet.</p>
+          <p className="text-gray-300 text-xs mt-1">The chart stays visible and will update as ballots are submitted.</p>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -118,6 +118,11 @@ const ALL_MENU_ITEMS = [
   { href: "/elections", icon: IconChecklist, label: "Elections", roles: ["admin", "electoral"] },
   { href: "/voters", icon: IconUserCheck, label: "Voters", roles: ["admin", "electoral"] },
   { href: "/showdown", icon: IconDeviceGamepad2, label: "Showdown", roles: ALL_ROLES },
+  // Guest isolated suite
+  { href: "/guest/media", icon: IconPhoto, label: "Media", roles: ["guest"] },
+  { href: "/guest/email-analytics", icon: IconMailCheck, label: "Email Stats", roles: ["guest"] },
+  { href: "/guest/elections", icon: IconChecklist, label: "Elections", roles: ["guest"] },
+  { href: "/guest/voters", icon: IconUserCheck, label: "Voters", roles: ["guest"] },
 ];
 
 interface SidebarProps {

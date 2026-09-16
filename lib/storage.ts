@@ -12,18 +12,19 @@ const BUCKET = "media";
  */
 export async function uploadFile(
   file: File,
-  folder: string = "uploads"
+  folder: string = "uploads",
+  bucket: string = BUCKET
 ): Promise<string> {
   const ext = file.name.split(".").pop() || "bin";
   const fileName = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
 
   const { error } = await supabase.storage
-    .from(BUCKET)
+    .from(bucket)
     .upload(fileName, file, { cacheControl: "31536000", upsert: false });
 
   if (error) throw new Error(`Upload failed: ${error.message}`);
 
-  const { data } = supabase.storage.from(BUCKET).getPublicUrl(fileName);
+  const { data } = supabase.storage.from(bucket).getPublicUrl(fileName);
   return data.publicUrl;
 }
 
@@ -133,11 +134,20 @@ export async function uploadCoverImage(
  * Delete a file from storage by its public URL.
  */
 export async function deleteStorageFile(publicUrl: string): Promise<void> {
-  // Extract the path after /object/public/media/
-  const marker = "/object/public/media/";
-  const idx = publicUrl.indexOf(marker);
+  // Check media or guest-media markers
+  const mediaMarker = "/object/public/media/";
+  const guestMarker = "/object/public/guest-media/";
+
+  if (publicUrl.includes(guestMarker)) {
+    const idx = publicUrl.indexOf(guestMarker);
+    const filePath = publicUrl.slice(idx + guestMarker.length);
+    await supabase.storage.from("guest-media").remove([filePath]);
+    return;
+  }
+
+  const idx = publicUrl.indexOf(mediaMarker);
   if (idx === -1) return;
 
-  const filePath = publicUrl.slice(idx + marker.length);
+  const filePath = publicUrl.slice(idx + mediaMarker.length);
   await supabase.storage.from(BUCKET).remove([filePath]);
 }
