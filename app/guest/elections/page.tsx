@@ -64,6 +64,7 @@ interface Election {
   created_at: string;
   /** True when an access password is configured (never receives the hash). */
   has_access_password?: boolean;
+  hide_live_results_from_admin?: boolean;
   positions_count: number;
   candidates_count: number;
   voters_count: number;
@@ -236,6 +237,7 @@ export default function GuestElectionsPage() {
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [newAccessPassword, setNewAccessPassword] = useState("");
   const [newAccessPasswordConfirm, setNewAccessPasswordConfirm] = useState("");
+  const [newHideResults, setNewHideResults] = useState(false);
   const [passwordGateElectionId, setPasswordGateElectionId] = useState<string | null>(null);
   const [gatePassword, setGatePassword] = useState("");
   const [gateError, setGateError] = useState("");
@@ -288,6 +290,7 @@ export default function GuestElectionsPage() {
           start_time: newStartTime || null,
           end_time: newEndTime || null,
           access_password: accessPasswordPlain || undefined,
+          hide_live_results_from_admin: newHideResults,
         }),
       });
       if (res.ok) {
@@ -314,6 +317,7 @@ export default function GuestElectionsPage() {
         setNewEndTime("");
         setNewAccessPassword("");
         setNewAccessPasswordConfirm("");
+        setNewHideResults(false);
         setCreateError("");
         setShowCreate(false);
         fetchElections();
@@ -488,6 +492,32 @@ export default function GuestElectionsPage() {
                           placeholder="Confirm password"
                           className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                         />
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="flex items-start justify-between gap-4 p-4 rounded-xl border border-gray-200 bg-gray-50/50">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2">
+                            <IconLock size={14} className="text-gray-600" />
+                            <label htmlFor="guest-hide-results-toggle" className="text-xs font-bold text-gray-900 cursor-pointer">
+                              Hide Results from Admin Until Ended
+                            </label>
+                          </div>
+                          <p className="text-xs text-gray-500">
+                            When enabled, live voting scores, tallies, and winners remain hidden from all admins while the election is active. Full results unlock automatically once the election is completed. Once created, this cannot be changed.
+                          </p>
+                        </div>
+                        <label className="relative inline-flex items-center cursor-pointer shrink-0 mt-0.5">
+                          <input
+                            id="guest-hide-results-toggle"
+                            type="checkbox"
+                            checked={newHideResults}
+                            onChange={(e) => setNewHideResults(e.target.checked)}
+                            className="sr-only peer"
+                          />
+                          <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                        </label>
                       </div>
                     </div>
 
@@ -2037,7 +2067,8 @@ function VotersTab({
    ══════════════════════════════════════════════════════════════════════ */
 
 interface ResultsData {
-  election: { id: string; title: string; status: string; election_date: string | null; start_time: string | null; end_time: string | null };
+  election: { id: string; title: string; status: string; election_date: string | null; start_time: string | null; end_time: string | null; hide_live_results_from_admin?: boolean };
+  is_results_hidden?: boolean;
   turnout: {
     total_voters: number;
     voted: number;
@@ -2386,12 +2417,14 @@ function ResultsTab({ electionId }: { electionId: string }) {
           Results auto-refresh every 30s. All data is anonymous.
         </p>
         <div className="flex items-center gap-3">
-          <button
-            onClick={exportResultsPdf}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-black uppercase tracking-widest hover:bg-emerald-700 transition-colors shadow-lg shadow-emerald-200"
-          >
-            <IconDownload size={14} /> Export PDF
-          </button>
+          {!data.is_results_hidden && (
+            <button
+              onClick={exportResultsPdf}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-black uppercase tracking-widest hover:bg-emerald-700 transition-colors shadow-lg shadow-emerald-200"
+            >
+              <IconDownload size={14} /> Export PDF
+            </button>
+          )}
           <button
             onClick={() => fetchResults(true)}
             disabled={refreshing}
@@ -2467,64 +2500,81 @@ function ResultsTab({ electionId }: { electionId: string }) {
         </div>
       </div>
 
-      {/* Position pills + selected-position results */}
-      <div className="bg-white p-6 sm:p-8 rounded-[2rem] border border-gray-50 shadow-sm">
-        <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest mb-4 flex items-center gap-2">
-          <IconBriefcase size={14} className="text-blue-500" /> Positions
-        </h3>
-        {positions.length === 0 ? (
-          <p className="text-sm text-gray-400 font-medium">No positions configured yet.</p>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            {positions.map((pos) => (
-              <button
-                key={pos.id}
-                onClick={() => setSelectedPositionId(pos.id)}
-                className={`px-4 py-2 rounded-full text-xs font-black uppercase tracking-widest transition-all ${
-                  selectedPosition?.id === pos.id
-                    ? "bg-blue-600 text-white shadow-md shadow-blue-200"
-                    : "bg-gray-100 text-gray-500 hover:bg-gray-200"
-                }`}
-              >
-                {pos.title}
-              </button>
-            ))}
+      {data.is_results_hidden ? (
+        <div className="bg-white p-8 sm:p-12 rounded-[2rem] border border-amber-100 shadow-sm text-center space-y-4">
+          <div className="w-16 h-16 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
+            <IconLock size={28} />
           </div>
-        )}
-      </div>
-
-      <div className="bg-white p-6 sm:p-8 rounded-[2rem] border border-gray-50 shadow-sm">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest flex items-center gap-2">
-            <IconChartBar size={14} className="text-blue-500" />
-            {selectedPosition ? `${selectedPosition.title} Results` : "Candidate Results"}
+          <h3 className="text-xl font-black text-gray-900">
+            Results Sealed from Admin During Active Voting
           </h3>
-          <div className="flex items-center gap-2">
-            <div className="flex items-center bg-gray-100 p-1 rounded-xl">
-              <button
-                onClick={() => setResultsView("chart")}
-                className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-colors ${
-                  resultsView === "chart" ? "bg-white text-blue-600 shadow-sm" : "text-gray-500"
-                }`}
-              >
-                Chart
-              </button>
-              <button
-                onClick={() => setResultsView("list")}
-                className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-colors ${
-                  resultsView === "list" ? "bg-white text-blue-600 shadow-sm" : "text-gray-500"
-                }`}
-              >
-                List
-              </button>
-            </div>
-            {selectedPosition && (
-              <span className="text-[10px] font-bold text-gray-400 bg-gray-100 px-2.5 py-1 rounded-full">
-                {selectedPosition.total_votes} vote{selectedPosition.total_votes !== 1 ? "s" : ""}
-              </span>
-            )}
+          <p className="text-sm text-gray-500 font-medium max-w-lg mx-auto leading-relaxed">
+            This election was created with live results concealment enabled. Candidate tallies, scores, and winners remain sealed and hidden from all administrators while the election is active.
+          </p>
+          <div className="pt-2 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-50 text-amber-800 text-xs font-bold border border-amber-200">
+            <IconClock size={14} /> Full results will unlock automatically once this election is Completed
           </div>
         </div>
+      ) : (
+        <>
+          {/* Position pills + selected-position results */}
+          <div className="bg-white p-6 sm:p-8 rounded-[2rem] border border-gray-50 shadow-sm">
+            <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest mb-4 flex items-center gap-2">
+              <IconBriefcase size={14} className="text-blue-500" /> Positions
+            </h3>
+            {positions.length === 0 ? (
+              <p className="text-sm text-gray-400 font-medium">No positions configured yet.</p>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {positions.map((pos) => (
+                  <button
+                    key={pos.id}
+                    onClick={() => setSelectedPositionId(pos.id)}
+                    className={`px-4 py-2 rounded-full text-xs font-black uppercase tracking-widest transition-all ${
+                      selectedPosition?.id === pos.id
+                        ? "bg-blue-600 text-white shadow-md shadow-blue-200"
+                        : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                    }`}
+                  >
+                    {pos.title}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="bg-white p-6 sm:p-8 rounded-[2rem] border border-gray-50 shadow-sm">
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest flex items-center gap-2">
+                <IconChartBar size={14} className="text-blue-500" />
+                {selectedPosition ? `${selectedPosition.title} Results` : "Candidate Results"}
+              </h3>
+              <div className="flex items-center gap-2">
+                <div className="flex items-center bg-gray-100 p-1 rounded-xl">
+                  <button
+                    onClick={() => setResultsView("chart")}
+                    className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-colors ${
+                      resultsView === "chart" ? "bg-white text-blue-600 shadow-sm" : "text-gray-500"
+                    }`}
+                  >
+                    Chart
+                  </button>
+                  <button
+                    onClick={() => setResultsView("list")}
+                    className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-colors ${
+                      resultsView === "list" ? "bg-white text-blue-600 shadow-sm" : "text-gray-500"
+                    }`}
+                  >
+                    List
+                  </button>
+                </div>
+                {selectedPosition && (
+                  <span className="text-[10px] font-bold text-gray-400 bg-gray-100 px-2.5 py-1 rounded-full">
+                    {selectedPosition.total_votes} vote{selectedPosition.total_votes !== 1 ? "s" : ""}
+                  </span>
+                )}
+              </div>
+            </div>
 
         {resultsView === "list" && selectedPosition && selectedPosition.candidates.length > 0 && (
           <div className="mb-6 flex flex-wrap gap-2">
@@ -2735,6 +2785,8 @@ function ResultsTab({ electionId }: { electionId: string }) {
           <p className="text-gray-400 font-bold text-sm">No votes cast yet.</p>
           <p className="text-gray-300 text-xs mt-1">The chart stays visible and will update as ballots are submitted.</p>
         </div>
+      )}
+        </>
       )}
     </div>
   );

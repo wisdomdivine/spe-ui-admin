@@ -5,6 +5,7 @@ import {
   fetchAllElectionVotes,
 } from "@/lib/postgrest-election-pagination";
 import { supabase } from "@/lib/supabase";
+import { computeElectionStatus } from "@/lib/election-status";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -18,11 +19,8 @@ interface RouteContext {
  * - Overall turnout stats
  * - Timeline of voting activity (hourly buckets)
  *
- * Vote rows and assignments are fetched with pagination (PostgREST default row cap ~1000).
- * PDF export and UI use this payload only — totals match the full ballot set.
- *
- * Turnout "voted" = ballots implied by anonymous vote rows (min count across races),
- * aligned with per-position charts and public Final Turnout (get_election_list_counts).
+ * If hide_live_results_from_admin is enabled and election is not Completed,
+ * individual scores and winners are masked.
  */
 export async function GET(req: NextRequest, ctx: RouteContext) {
   try {
@@ -31,7 +29,7 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
     if (block) return block;
 
     const [electionRes, positionsRes, candidatesRes, assignmentsBundle, votesBundle] = await Promise.all([
-      supabase.from("elections").select("id, title, status, election_date, start_time, end_time").eq("id", id).single(),
+      supabase.from("elections").select("id, title, status, election_date, start_time, end_time, hide_live_results_from_admin").eq("id", id).single(),
       supabase.from("election_positions").select("id, title, sort_order").eq("election_id", id).order("sort_order"),
       supabase.from("election_candidates").select("id, position_id, name, image_url").eq("election_id", id),
       fetchAllElectionAssignmentsTurnout(id),
@@ -99,6 +97,10 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
       };
     });
 
+    const election = electionRes.data;
+    const computedStatus = computeElectionStatus(election);
+    const isResultsHidden = Boolean(election.hide_live_results_from_admin) && computedStatus !== "Completed";
+
     const positionTotals = positionResults.map((p) => p.total_votes);
     const voteTallyMin = positionTotals.length === 0 ? 0 : Math.min(...positionTotals);
     const voteTallyMax = positionTotals.length === 0 ? 0 : Math.max(...positionTotals);
@@ -107,6 +109,53 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
     const votedCount = ballotsFromLedger;
     const notVotedCount = Math.max(0, totalVoters - votedCount);
     const turnoutPercent = totalVoters > 0 ? Math.round((votedCount / totalVoters) * 100) : 0;
+
+    if (isResultsHidden) {
+      // Results are sealed until completion
+      const maskedPositions = positions.map((pos) => ({
+        id: pos.id,
+        title: pos.title,
+        sort_order: pos.sort_order,
+        total_votes: null,
+        candidates: candidates
+          .filter((c) => c.position_id === pos.id)
+          .map((c) => ({
+            id: c.id,
+            name: c.name,
+            image_url: c.image_url,
+            votes: null,
+            percentage: null,
+          })),
+        leader: null,
+        is_tied: false,
+      }));
+
+      const maskedPayload = {
+        election: {
+          ...election,
+          status: computedStatus,
+        },
+        is_results_hidden: true,
+        turnout: {
+          total_voters: totalVoters,
+          voted: votedCount,
+          not_voted: notVotedCount,
+          percentage: turnoutPercent,
+          vote_tally_min: null,
+          vote_tally_max: null,
+        },
+        positions: maskedPositions,
+        timeline: [],
+        total_votes: null,
+      };
+
+      return NextResponse.json(maskedPayload, {
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate",
+          Pragma: "no-cache",
+        },
+      });
+    }
 
     const timeline: Record<string, number> = {};
     for (const vote of votes) {
@@ -118,7 +167,11 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
       .map(([time, count]) => ({ time, count }));
 
     const payload = {
-      election: electionRes.data,
+      election: {
+        ...election,
+        status: computedStatus,
+      },
+      is_results_hidden: false,
       turnout: {
         total_voters: totalVoters,
         voted: votedCount,

@@ -60,6 +60,10 @@ export async function PATCH(req: NextRequest, ctx: RouteContext) {
     if (body.status !== undefined) updates.status = body.status;
     if (body.is_open !== undefined) updates.is_open = body.is_open;
     if (body.show_live_voter_names !== undefined) updates.show_live_voter_names = body.show_live_voter_names;
+    // Once hide_live_results_from_admin is set to true, it is permanently locked and cannot be disabled
+    if (body.hide_live_results_from_admin !== undefined && !current.hide_live_results_from_admin) {
+      updates.hide_live_results_from_admin = Boolean(body.hide_live_results_from_admin);
+    }
 
     // Handle date/time updates
     const newDate = body.election_date !== undefined ? body.election_date : current.election_date;
@@ -87,6 +91,10 @@ export async function PATCH(req: NextRequest, ctx: RouteContext) {
         }
         updates.access_password_hash = await hashElectionAccessPassword(p);
       }
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return NextResponse.json(electionRowWithoutSecret(current as Record<string, unknown>));
     }
 
     const { data, error } = await supabase.from("elections").update(updates).eq("id", id).select().single();

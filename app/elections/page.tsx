@@ -58,6 +58,8 @@ interface Election {
   status: "Draft" | "Active" | "Completed";
   is_open: boolean;
   show_live_voter_names: boolean;
+  /** When true, results and scores remain sealed from admin until Completed */
+  hide_live_results_from_admin?: boolean;
   election_date: string | null;
   start_time: string | null;
   end_time: string | null;
@@ -236,6 +238,7 @@ export default function ElectionsPage() {
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [newAccessPassword, setNewAccessPassword] = useState("");
   const [newAccessPasswordConfirm, setNewAccessPasswordConfirm] = useState("");
+  const [newHideResults, setNewHideResults] = useState(false);
   const [passwordGateElectionId, setPasswordGateElectionId] = useState<string | null>(null);
   const [gatePassword, setGatePassword] = useState("");
   const [gateError, setGateError] = useState("");
@@ -288,6 +291,7 @@ export default function ElectionsPage() {
           start_time: newStartTime || null,
           end_time: newEndTime || null,
           access_password: accessPasswordPlain || undefined,
+          hide_live_results_from_admin: newHideResults,
         }),
       });
       if (res.ok) {
@@ -314,6 +318,7 @@ export default function ElectionsPage() {
         setNewEndTime("");
         setNewAccessPassword("");
         setNewAccessPasswordConfirm("");
+        setNewHideResults(false);
         setCreateError("");
         setShowCreate(false);
         fetchElections();
@@ -488,6 +493,35 @@ export default function ElectionsPage() {
                           placeholder="Confirm password"
                           className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                         />
+                      </div>
+                    </div>
+
+                    {/* Results Concealment Toggle */}
+                    <div>
+                      <div className="flex items-start justify-between gap-4 p-4 rounded-2xl border border-gray-100 bg-gray-50/50">
+                        <div className="space-y-0.5">
+                          <div className="flex items-center gap-2">
+                            <label htmlFor="hide-results-toggle" className="text-xs font-bold text-gray-900 cursor-pointer">
+                              Hide Results from Admin Until Ended
+                            </label>
+                            <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">
+                              Permanent
+                            </span>
+                          </div>
+                          <p className="text-xs text-gray-500">
+                            When enabled, live voting scores, tallies, and winners remain hidden from all admins while the election is active. Full results unlock automatically once the election is completed. Once created, this cannot be changed.
+                          </p>
+                        </div>
+                        <label className="relative inline-flex items-center cursor-pointer shrink-0 mt-0.5">
+                          <input
+                            id="hide-results-toggle"
+                            type="checkbox"
+                            checked={newHideResults}
+                            onChange={(e) => setNewHideResults(e.target.checked)}
+                            className="sr-only peer"
+                          />
+                          <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                        </label>
                       </div>
                     </div>
 
@@ -2037,7 +2071,8 @@ function VotersTab({
    ══════════════════════════════════════════════════════════════════════ */
 
 interface ResultsData {
-  election: { id: string; title: string; status: string; election_date: string | null; start_time: string | null; end_time: string | null };
+  election: { id: string; title: string; status: string; election_date: string | null; start_time: string | null; end_time: string | null; hide_live_results_from_admin?: boolean };
+  is_results_hidden?: boolean;
   turnout: {
     total_voters: number;
     voted: number;
@@ -2386,16 +2421,18 @@ function ResultsTab({ electionId }: { electionId: string }) {
           Results auto-refresh every 30s. All data is anonymous.
         </p>
         <div className="flex items-center gap-3">
-          <button
-            onClick={exportResultsPdf}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-black uppercase tracking-widest hover:bg-emerald-700 transition-colors shadow-lg shadow-emerald-200"
-          >
-            <IconDownload size={14} /> Export PDF
-          </button>
+          {!data.is_results_hidden && (
+            <button
+              onClick={exportResultsPdf}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-black uppercase tracking-widest hover:bg-emerald-700 transition-colors shadow-lg shadow-emerald-200 cursor-pointer"
+            >
+              <IconDownload size={14} /> Export PDF
+            </button>
+          )}
           <button
             onClick={() => fetchResults(true)}
             disabled={refreshing}
-            className="flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700 transition-colors"
+            className="flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700 transition-colors cursor-pointer"
           >
             <IconRefresh size={12} className={refreshing ? "animate-spin" : ""} /> Refresh
           </button>
@@ -2467,7 +2504,24 @@ function ResultsTab({ electionId }: { electionId: string }) {
         </div>
       </div>
 
-      {/* Position pills + selected-position results */}
+      {data.is_results_hidden ? (
+        <div className="bg-white p-8 sm:p-12 rounded-[2rem] border border-amber-100 shadow-sm text-center space-y-4">
+          <div className="w-16 h-16 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
+            <IconLock size={28} />
+          </div>
+          <h3 className="text-xl font-black text-gray-900">
+            Results Sealed from Admin During Active Voting
+          </h3>
+          <p className="text-sm text-gray-500 font-medium max-w-lg mx-auto leading-relaxed">
+            This election was created with live results concealment enabled. Candidate tallies, scores, and winners remain sealed and hidden from all administrators while the election is active.
+          </p>
+          <div className="pt-2 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-50 text-amber-800 text-xs font-bold border border-amber-200">
+            <IconClock size={14} /> Full results will unlock automatically once this election is Completed
+          </div>
+        </div>
+      ) : (
+        <>
+          {/* Position pills + selected-position results */}
       <div className="bg-white p-6 sm:p-8 rounded-[2rem] border border-gray-50 shadow-sm">
         <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest mb-4 flex items-center gap-2">
           <IconBriefcase size={14} className="text-blue-500" /> Positions
@@ -2693,25 +2747,24 @@ function ResultsTab({ electionId }: { electionId: string }) {
         )}
       </div>
 
-      {/* Voting Timeline */}
+      {/* Voting Activity Timeline */}
       {timeline.length > 0 && (
         <div className="bg-white p-6 sm:p-8 rounded-[2rem] border border-gray-50 shadow-sm">
           <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest mb-6 flex items-center gap-2">
-            <IconClock size={14} className="text-blue-500" /> Voting Activity
+            <IconClock size={14} className="text-blue-500" /> Voting Activity Timeline
           </h3>
-          <div className="flex items-end gap-1 h-32">
-            {timeline.map((bucket, i) => {
-              const height = (bucket.count / maxTimelineCount) * 100;
-              const timeLabel = new Date(bucket.time).toLocaleTimeString("en-US", { hour: "numeric", hour12: true });
+          <div className="flex items-end gap-2 h-32 pt-4">
+            {timeline.map((t, i) => {
+              const heightPct = Math.max((t.count / maxTimelineCount) * 100, 8);
               return (
-                <div key={i} className="flex-1 flex flex-col items-center gap-1 group relative">
-                  <div className="absolute -top-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-900 text-white text-[10px] font-bold px-2 py-1 rounded-lg whitespace-nowrap pointer-events-none z-10">
-                    {bucket.count} vote{bucket.count !== 1 ? "s" : ""} at {timeLabel}
+                <div key={t.time} className="flex-1 flex flex-col items-center gap-1 h-full justify-end group relative">
+                  <div className="absolute -top-7 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-900 text-white text-[10px] font-bold px-2 py-0.5 rounded pointer-events-none whitespace-nowrap z-10">
+                    {t.count} vote{t.count !== 1 ? "s" : ""}
                   </div>
                   <motion.div
-                    className="w-full bg-blue-500 rounded-t-md min-h-[2px]"
+                    className="w-full bg-blue-500 rounded-t-lg group-hover:bg-blue-600 transition-colors"
                     initial={{ height: 0 }}
-                    animate={{ height: `${Math.max(height, 2)}%` }}
+                    animate={{ height: `${heightPct}%` }}
                     transition={{ duration: 0.5, delay: i * 0.03 }}
                   />
                 </div>
@@ -2735,6 +2788,8 @@ function ResultsTab({ electionId }: { electionId: string }) {
           <p className="text-gray-400 font-bold text-sm">No votes cast yet.</p>
           <p className="text-gray-300 text-xs mt-1">The chart stays visible and will update as ballots are submitted.</p>
         </div>
+      )}
+        </>
       )}
     </div>
   );

@@ -78,6 +78,7 @@ export async function POST(req: NextRequest) {
         start_time: body.start_time || null,
         end_time: body.end_time || null,
         access_password_hash,
+        hide_live_results_from_admin: Boolean(body.hide_live_results_from_admin),
       })
       .select()
       .single();

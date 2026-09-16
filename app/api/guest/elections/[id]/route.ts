@@ -55,6 +55,14 @@ export async function PATCH(
     const { id } = await params;
     const body = await req.json();
 
+    const { data: current, error: currentErr } = await supabase
+      .from("guest_elections")
+      .select("*")
+      .eq("id", id)
+      .single();
+
+    if (currentErr || !current) return NextResponse.json({ error: "Election not found" }, { status: 404 });
+
     const updates: Record<string, unknown> = {};
     if (body.title !== undefined) updates.title = body.title;
     if (body.description !== undefined) updates.description = body.description;
@@ -65,6 +73,16 @@ export async function PATCH(
     if (body.start_time !== undefined) updates.start_time = body.start_time;
     if (body.end_time !== undefined) updates.end_time = body.end_time;
     if (body.access_password !== undefined) updates.access_password = body.access_password;
+    if (body.hide_live_results_from_admin !== undefined && !current.hide_live_results_from_admin) {
+      updates.hide_live_results_from_admin = Boolean(body.hide_live_results_from_admin);
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return NextResponse.json({
+        ...current,
+        has_access_password: Boolean(current.access_password),
+      });
+    }
 
     const { data, error } = await supabase
       .from("guest_elections")
