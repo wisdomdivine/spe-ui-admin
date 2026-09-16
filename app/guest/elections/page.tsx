@@ -2373,12 +2373,22 @@ function ResultsTab({ electionId }: { electionId: string }) {
     );
   }
 
-  const { turnout, positions, timeline, total_votes } = data;
+  const turnout = data.turnout || {
+    total_voters: 0,
+    voted: 0,
+    not_voted: 0,
+    percentage: 0,
+    vote_tally_min: 0,
+    vote_tally_max: 0,
+  };
+  const positions = data.positions || [];
+  const timeline = data.timeline || [];
+  const total_votes = data.total_votes ?? 0;
   const tallyMin = turnout.vote_tally_min ?? turnout.voted;
   const tallyMax = turnout.vote_tally_max ?? turnout.voted;
   const tallySpread = tallyMin !== tallyMax;
   const racesAligned = !tallySpread && positions.length > 0;
-  const maxTimelineCount = Math.max(...timeline.map((t) => t.count), 1);
+  const maxTimelineCount = timeline.length > 0 ? Math.max(...timeline.map((t) => t.count), 1) : 1;
   const selectedPosition = positions.find((pos) => pos.id === selectedPositionId) || positions[0] || null;
   const displayCandidates = selectedPosition?.candidates?.length
     ? selectedPosition.candidates
