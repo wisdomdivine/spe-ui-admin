@@ -364,3 +364,164 @@ function stripHtmlToText(html: string): string {
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
+
+/* ═══════════════════════════════════════════════════════
+   GUEST EMAIL QUEUE SYSTEM
+   ═══════════════════════════════════════════════════════ */
+
+export async function enqueueGuestEmails({
+  recipients,
+  subject,
+  html,
+  source,
+}: {
+  recipients: { id: string; email: string; label?: string }[];
+  subject: string;
+  html: string;
+  source: string;
+}): Promise<{ batchId: string; queued: number }> {
+  const batchId = crypto.randomUUID();
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://speui.org";
+
+  const rows = recipients.map((r) => {
+    const unsubscribeUrl = `${baseUrl}/api/unsubscribe?id=${r.id}&guest=1`;
+    const personalizedHtml = html.replace(/\{\{UNSUBSCRIBE_URL\}\}/g, unsubscribeUrl);
+
+    return {
+      to_email: r.email,
+      to_name: r.label || null,
+      subject,
+      html_body: personalizedHtml,
+      text_body: stripHtmlToText(personalizedHtml),
+      source: source || "guest",
+      status: "pending" as const,
+      batch_id: batchId,
+    };
+  });
+
+  const { error } = await supabase.from("guest_email_queue").insert(rows);
+  if (error) throw new Error(`Failed to enqueue guest emails: ${error.message}`);
+
+  return { batchId, queued: rows.length };
+}
+
+export async function processGuestQueue(limit = 50): Promise<{
+  sent: number;
+  failed: number;
+  remaining: number;
+}> {
+  await verifyTransporter();
+
+  const staleCutoff = new Date(Date.now() - 30 * 60 * 1000).toISOString();
+  await supabase
+    .from("guest_email_queue")
+    .update({ status: "pending", error: "Recovered from stale sending state" })
+    .eq("status", "processing")
+    .lt("created_at", staleCutoff);
+
+  const { data: emails, error } = await supabase
+    .from("guest_email_queue")
+    .select("*")
+    .eq("status", "pending")
+    .order("created_at", { ascending: true })
+    .limit(limit);
+
+  if (error) throw new Error(`Guest queue fetch error: ${error.message}`);
+  if (!emails || emails.length === 0) return { sent: 0, failed: 0, remaining: 0 };
+
+  const ids = emails.map((e) => e.id);
+  await supabase
+    .from("guest_email_queue")
+    .update({ status: "processing" })
+    .in("id", ids);
+
+  let sent = 0;
+  let failed = 0;
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://speui.org";
+
+  for (const email of emails) {
+    try {
+      // 1. Rewrite <a href="..."> links for click tracking
+      let trackedHtml = (email.html_body || "").replace(
+        /<a\s([^>]*?)href=["']([^"']+)["']([^>]*)>/gi,
+        (_match: string, before: string, href: string, after: string) => {
+          if (
+            href.startsWith("mailto:") ||
+            href.includes("/api/unsubscribe") ||
+            href.includes("/api/track/")
+          ) {
+            return `<a ${before}href="${href}"${after}>`;
+          }
+          const tracked = `${baseUrl}/api/track/click?id=${email.id}&url=${encodeURIComponent(href)}&guest=1`;
+          return `<a ${before}href="${tracked}"${after}>`;
+        }
+      );
+
+      // 2. Append open-tracking pixel
+      const pixel = `<img src="${baseUrl}/api/track/open?id=${email.id}&guest=1" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0;" />`;
+      if (trackedHtml.includes("</body>")) {
+        trackedHtml = trackedHtml.replace("</body>", `${pixel}</body>`);
+      } else {
+        trackedHtml += pixel;
+      }
+
+      let lastError: unknown = null;
+      for (let attempt = 1; attempt <= MAX_SEND_RETRIES; attempt++) {
+        try {
+          await sendMailWithFailover({
+            from: FROM_ADDRESS,
+            to: email.to_email,
+            subject: email.subject,
+            html: trackedHtml,
+            text: email.text_body || undefined,
+          });
+          lastError = null;
+          break;
+        } catch (err) {
+          lastError = err;
+          const transient = isTransientSmtpError(err);
+          if (!transient || attempt >= MAX_SEND_RETRIES) break;
+          const backoffMs = BASE_RETRY_DELAY_MS * Math.pow(2, attempt - 1);
+          await sleep(backoffMs);
+        }
+      }
+
+      if (lastError) throw lastError;
+
+      await supabase
+        .from("guest_email_queue")
+        .update({ status: "sent", sent_at: new Date().toISOString(), error: null })
+        .eq("id", email.id);
+
+      sent++;
+    } catch (err) {
+      const errorMsg = err instanceof Error ? err.message : "Unknown error";
+      await supabase
+        .from("guest_email_queue")
+        .update({ status: "failed", error: errorMsg })
+        .eq("id", email.id);
+
+      failed++;
+    }
+  }
+
+  const { count } = await supabase
+    .from("guest_email_queue")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "pending");
+
+  return { sent, failed, remaining: count || 0 };
+}
+
+export async function retryFailedGuestEmailsForBatch(batchId: string): Promise<{ retried: number }> {
+  const { data, error } = await supabase
+    .from("guest_email_queue")
+    .update({ status: "pending", error: null })
+    .eq("batch_id", batchId)
+    .eq("status", "failed")
+    .select("id");
+
+  if (error) throw new Error(error.message);
+  return { retried: data?.length ?? 0 };
+}
+

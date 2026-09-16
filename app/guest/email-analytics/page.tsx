@@ -16,6 +16,7 @@ import {
   IconChevronUp,
   IconRefresh,
   IconSend,
+  IconRotate2,
 } from "@tabler/icons-react";
 import CustomDropdown from "@/components/CustomDropdown";
 
@@ -74,6 +75,7 @@ export default function GuestEmailAnalyticsPage() {
   const [source, setSource] = useState("");
   const [days, setDays] = useState(30);
   const [expandedBatch, setExpandedBatch] = useState<string | null>(null);
+  const [retryingBatchId, setRetryingBatchId] = useState<string | null>(null);
 
   const fetchAnalytics = useCallback(async () => {
     setLoading(true);
@@ -91,6 +93,29 @@ export default function GuestEmailAnalyticsPage() {
     } catch {}
     setLoading(false);
   }, [source, days]);
+
+  const retryFailedForBatch = useCallback(async (batchId: string) => {
+    setRetryingBatchId(batchId);
+    try {
+      const res = await fetch("/api/guest/email-queue/retry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ batch_id: batchId }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        window.alert(typeof data.error === "string" ? data.error : "Retry failed");
+        return;
+      }
+      if (data.retried === 0 && data.message) {
+        window.alert(data.message);
+        return;
+      }
+      await fetchAnalytics();
+    } finally {
+      setRetryingBatchId(null);
+    }
+  }, [fetchAnalytics]);
 
   useEffect(() => {
     fetchAnalytics();
@@ -220,6 +245,8 @@ export default function GuestEmailAnalyticsPage() {
                       onToggle={() =>
                         setExpandedBatch(expandedBatch === c.batch_id ? null : c.batch_id)
                       }
+                      onRetryFailed={() => retryFailedForBatch(c.batch_id)}
+                      retrying={retryingBatchId === c.batch_id}
                     />
                   ))}
                 </div>
@@ -275,10 +302,14 @@ function CampaignRow({
   campaign: c,
   expanded,
   onToggle,
+  onRetryFailed,
+  retrying,
 }: {
   campaign: Campaign;
   expanded: boolean;
   onToggle: () => void;
+  onRetryFailed?: () => void;
+  retrying?: boolean;
 }) {
   const openRate = c.sent > 0 ? ((c.uniqueOpens / c.sent) * 100).toFixed(1) : "0";
   const clickRate = c.sent > 0 ? ((c.clicks / c.sent) * 100).toFixed(1) : "0";
@@ -334,6 +365,20 @@ function CampaignRow({
             </div>
           </div>
         </button>
+
+        <div className="flex flex-col items-end justify-center gap-2 pr-4 sm:pr-6 py-4 shrink-0 border-l border-transparent">
+          {c.failed > 0 && onRetryFailed && (
+            <button
+              type="button"
+              onClick={onRetryFailed}
+              disabled={retrying}
+              className="flex items-center gap-1.5 rounded-xl bg-red-50 text-red-700 px-3 py-2 text-xs font-black uppercase tracking-wide hover:bg-red-100 disabled:opacity-60 transition-colors"
+            >
+              {retrying ? <IconLoader2 size={14} className="animate-spin" /> : <IconRotate2 size={14} />}
+              Retry failed
+            </button>
+          )}
+        </div>
 
         <div className="flex items-center justify-center pr-6 shrink-0">
           <button

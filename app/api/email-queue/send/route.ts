@@ -31,9 +31,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "At least one recipient is required" }, { status: 400 });
     }
 
-    const validRecipients = recipients.filter(
-      (r: { id?: string; email?: string }) => r.id && r.email
-    );
+    const validRecipients = recipients
+      .filter((r: { id?: string; email?: string; label?: string; name?: string }) => r && typeof r.email === "string" && r.email.trim())
+      .map((r: { id?: string; email?: string; label?: string; name?: string }) => ({
+        id: r.id || r.email!.trim(),
+        email: r.email!.trim(),
+        label: r.label || r.name,
+      }));
 
     if (validRecipients.length === 0) {
       return NextResponse.json({ error: "No valid recipients" }, { status: 400 });

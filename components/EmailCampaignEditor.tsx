@@ -66,6 +66,10 @@ export interface EmailCampaignEditorProps {
   recipientCountLabel: string;
   /** Whether to include unsubscribe link in email footer */
   includeUnsubscribe?: boolean;
+  /** Custom send endpoint (default: /api/email-queue/send) */
+  sendEndpoint?: string;
+  /** Custom media endpoint (default: /api/media) */
+  mediaEndpoint?: string;
   /** Callback after successful send - parent can refresh/reset */
   onSendComplete?: () => void;
 }
@@ -81,6 +85,8 @@ export default function EmailCampaignEditor({
   loadingRecipients,
   recipientCountLabel,
   includeUnsubscribe = true,
+  sendEndpoint = "/api/email-queue/send",
+  mediaEndpoint = "/api/media",
   onSendComplete,
 }: EmailCampaignEditorProps) {
   // Steps
@@ -124,7 +130,7 @@ export default function EmailCampaignEditor({
       .map((r) => ({ id: r.id, email: r.email }));
 
     try {
-      const res = await fetch("/api/email-queue/send", {
+      const res = await fetch(sendEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -251,6 +257,7 @@ export default function EmailCampaignEditor({
                 setEditorMode={setEditorMode}
                 editorRef={editorRef}
                 syncFromEditor={syncFromEditor}
+                mediaEndpoint={mediaEndpoint}
               />
               <div className="flex justify-end mt-6">
                 <button
@@ -366,6 +373,7 @@ function ComposeStep({
   setEditorMode,
   editorRef,
   syncFromEditor,
+  mediaEndpoint = "/api/media",
 }: {
   subject: string;
   setSubject: (v: string) => void;
@@ -375,6 +383,7 @@ function ComposeStep({
   setEditorMode: (v: EditorMode) => void;
   editorRef: React.RefObject<HTMLDivElement | null>;
   syncFromEditor: () => void;
+  mediaEndpoint?: string;
 }) {
   const [showLinkModal, setShowLinkModal] = useState(false);
   const [linkUrl, setLinkUrl] = useState("");
@@ -656,6 +665,7 @@ function ComposeStep({
       {/* Media Picker */}
       <MediaPickerModal
         isOpen={showMediaPicker}
+        apiEndpoint={mediaEndpoint}
         onClose={() => setShowMediaPicker(false)}
         onSelect={handleMediaSelect}
       />
