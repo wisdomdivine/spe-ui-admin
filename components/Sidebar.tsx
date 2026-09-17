@@ -26,6 +26,7 @@ import {
 } from "@tabler/icons-react";
 import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
 import LogoutButton from "./LogoutButton";
+import ThemeToggle from "./ThemeToggle";
 
 const SidebarItem = ({ 
   href, 
@@ -194,6 +195,7 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
 
       {/* User Area */}
       <div>
+        <ThemeToggle collapsed={collapsed} />
         <LogoutButton collapsed={collapsed} />
       </div>
     </>
@@ -234,6 +236,7 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
       </LayoutGroup>
 
       <div>
+        <ThemeToggle />
         <LogoutButton />
       </div>
     </>

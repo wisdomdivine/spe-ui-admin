@@ -1,6 +1,7 @@
 import SidebarWrapper from "../components/SidebarWrapper";
 import type { Metadata } from "next";
 import { Host_Grotesk } from "next/font/google";
+import { ThemeProvider } from "next-themes";
 import "./globals.css";
 
 const hostGrotesk = Host_Grotesk({
@@ -65,11 +66,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" translate="no" className="notranslate">
+    <html lang="en" translate="no" className="notranslate" suppressHydrationWarning>
       <body className={`${hostGrotesk.variable} font-sans antialiased text-gray-900 bg-[#f8faff]`}>
-        <SidebarWrapper>
-          {children}
-        </SidebarWrapper>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+          <SidebarWrapper>
+            {children}
+          </SidebarWrapper>
+        </ThemeProvider>
       </body>
     </html>
   );
