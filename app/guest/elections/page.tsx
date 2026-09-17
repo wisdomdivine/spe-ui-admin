@@ -2292,7 +2292,10 @@ function ResultsTab({ electionId }: { electionId: string }) {
       const rows = (pos.candidates.length
         ? pos.candidates
         : [{ id: "none", name: "No candidates yet", votes: 0, percentage: 0 } as any]
-      ).map((cand: any, rowIdx: number) => [String(rowIdx + 1), String(cand.name), String(cand.votes), `${cand.percentage}%`]);
+      ).map((cand: any, rowIdx: number) => {
+        const candidateName = cand.id === "none_of_above" ? "Void" : String(cand.name);
+        return [String(rowIdx + 1), candidateName, String(cand.votes), `${cand.percentage}%`];
+      });
 
       const estimatedTableHeight = 34 + rows.length * 24;
       const blockHeight = 70 + estimatedTableHeight;
