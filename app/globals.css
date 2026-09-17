@@ -409,3 +409,46 @@ html.dark .ProseMirror {
 
 /* ── Blue accent soft backgrounds keep relative contrast ── */
 html.dark .bg-blue-950\/40 { background-color: rgba(10,10,30,0.6) !important; }
+
+/* ── Hero / Preview blue banners (e.g. Submissions Stay Connected card) ── */
+html.dark .bg-blue-600 .bg-white,
+html.dark .bg-blue-600 button.bg-white {
+  background-color: #ffffff !important;
+  color: #2563eb !important;
+}
+html.dark .bg-blue-600 input {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+}
+html.dark .bg-blue-600 input::placeholder,
+html.dark .bg-blue-600 *::placeholder {
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+html.dark .bg-blue-600 p.text-blue-100 {
+  color: #dbeafe !important;
+}
+html.dark .bg-blue-600 p.text-blue-200 {
+  color: #bfdbfe !important;
+}
+
+/* ── Prose rich text in dark mode ── */
+html.dark .prose {
+  color: #d0d0dd;
+}
+html.dark .prose h1,
+html.dark .prose h2,
+html.dark .prose h3,
+html.dark .prose h4,
+html.dark .prose strong,
+html.dark .prose b {
+  color: #ffffff !important;
+}
+html.dark .prose p,
+html.dark .prose span,
+html.dark .prose li {
+  color: #d0d0dd;
+}
+html.dark .prose a {
+  color: #60a5fa !important;
+}
