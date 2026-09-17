@@ -1,19 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
+import { requireSessionAndGuestElectionUnlock } from "@/lib/election-api-guard";
+
+interface RouteContext {
+  params: Promise<{ id: string }>;
+}
 
 /**
  * GET /api/guest/elections/[id]/voters - list voters assigned to this guest election
  */
 export async function GET(
-  _req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  req: NextRequest,
+  { params }: RouteContext
 ) {
   try {
-    const session = await getSession();
-    if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
     const { id } = await params;
+    const block = await requireSessionAndGuestElectionUnlock(req, id);
+    if (block) return block;
 
     const { data: assignments, error } = await supabase
       .from("guest_election_voter_assignments")
@@ -48,13 +51,13 @@ export async function GET(
  */
 export async function POST(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: RouteContext
 ) {
   try {
-    const session = await getSession();
-    if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
     const { id } = await params;
+    const block = await requireSessionAndGuestElectionUnlock(req, id);
+    if (block) return block;
+
     const body = await req.json();
 
     const voterIds: string[] = body.voter_ids || [];
@@ -84,13 +87,13 @@ export async function POST(
  */
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: RouteContext
 ) {
   try {
-    const session = await getSession();
-    if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
     const { id } = await params;
+    const block = await requireSessionAndGuestElectionUnlock(req, id);
+    if (block) return block;
+
     const { searchParams } = new URL(req.url);
     const voterId = searchParams.get("voter_id");
     const clearAll = searchParams.get("clear") === "true";

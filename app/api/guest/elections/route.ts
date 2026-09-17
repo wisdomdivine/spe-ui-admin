@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
+import {
+  guestElectionRowWithoutSecret,
+  hashElectionAccessPassword,
+} from "@/lib/election-access";
 
 /**
  * GET /api/guest/elections - list all guest elections with summary counts
@@ -24,9 +28,9 @@ export async function GET() {
           supabase.from("guest_election_candidates").select("id", { count: "exact", head: true }).eq("election_id", election.id),
           supabase.from("guest_election_voter_assignments").select("id", { count: "exact", head: true }).eq("election_id", election.id),
         ]);
+        const safe = guestElectionRowWithoutSecret(election as Record<string, unknown>);
         return {
-          ...election,
-          has_access_password: Boolean(election.access_password),
+          ...safe,
           positions_count: positions.count || 0,
           candidates_count: candidates.count || 0,
           voters_count: voters.count || 0,
@@ -54,6 +58,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Title is required" }, { status: 400 });
     }
 
+    const rawAccess =
+      typeof body.access_password === "string" && body.access_password.trim().length > 0
+        ? body.access_password.trim()
+        : null;
+
+    if (rawAccess && rawAccess.length < 6) {
+      return NextResponse.json({ error: "Access password must be at least 6 characters" }, { status: 400 });
+    }
+
+    const access_password = rawAccess ? await hashElectionAccessPassword(rawAccess) : null;
+
     const { data, error } = await supabase
       .from("guest_elections")
       .insert({
@@ -65,7 +80,7 @@ export async function POST(req: NextRequest) {
         election_date: body.election_date || null,
         start_time: body.start_time || null,
         end_time: body.end_time || null,
-        access_password: body.access_password || null,
+        access_password,
         hide_live_results_from_admin: Boolean(body.hide_live_results_from_admin),
       })
       .select()
@@ -73,8 +88,7 @@ export async function POST(req: NextRequest) {
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     return NextResponse.json({
-      ...data,
-      has_access_password: Boolean(data.access_password),
+      ...guestElectionRowWithoutSecret(data as Record<string, unknown>),
       positions_count: 0,
       candidates_count: 0,
       voters_count: 0,

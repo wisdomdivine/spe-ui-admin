@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import { computeElectionStatus } from "@/lib/election-status";
+import { requireSessionAndGuestElectionUnlock } from "@/lib/election-api-guard";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -18,12 +18,11 @@ interface RouteContext {
  * If hide_live_results_from_admin is enabled and election is not Completed,
  * individual scores and winners are masked.
  */
-export async function GET(_req: NextRequest, ctx: RouteContext) {
+export async function GET(req: NextRequest, ctx: RouteContext) {
   try {
-    const session = await getSession();
-    if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
     const { id } = await ctx.params;
+    const block = await requireSessionAndGuestElectionUnlock(req, id);
+    if (block) return block;
 
     const [electionRes, positionsRes, candidatesRes, ballotsRes, votersRes] = await Promise.all([
       supabase

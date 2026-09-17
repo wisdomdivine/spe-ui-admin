@@ -1,21 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
+import { requireSessionAndGuestElectionUnlock } from "@/lib/election-api-guard";
+
+interface RouteContext {
+  params: Promise<{ id: string }>;
+}
 
 /**
  * GET /api/guest/elections/[id]/candidates
  * POST /api/guest/elections/[id]/candidates
+ * PATCH /api/guest/elections/[id]/candidates
  * DELETE /api/guest/elections/[id]/candidates
  */
 export async function GET(
-  _req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  req: NextRequest,
+  { params }: RouteContext
 ) {
   try {
-    const session = await getSession();
-    if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
     const { id } = await params;
+    const block = await requireSessionAndGuestElectionUnlock(req, id);
+    if (block) return block;
+
     const { data, error } = await supabase
       .from("guest_election_candidates")
       .select("*")
@@ -30,13 +35,13 @@ export async function GET(
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: RouteContext
 ) {
   try {
-    const session = await getSession();
-    if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
     const { id } = await params;
+    const block = await requireSessionAndGuestElectionUnlock(req, id);
+    if (block) return block;
+
     const body = await req.json();
 
     if (!body.name?.trim() || !body.position_id) {
@@ -63,15 +68,50 @@ export async function POST(
   }
 }
 
-export async function DELETE(
+export async function PATCH(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: RouteContext
 ) {
   try {
-    const session = await getSession();
-    if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
     const { id } = await params;
+    const block = await requireSessionAndGuestElectionUnlock(req, id);
+    if (block) return block;
+
+    const body = await req.json();
+    const candidateId = body.candidate_id;
+    if (!candidateId) return NextResponse.json({ error: "candidate_id required" }, { status: 400 });
+
+    const updates: Record<string, unknown> = {};
+    if (body.position_id !== undefined) updates.position_id = body.position_id;
+    if (body.name !== undefined) updates.name = body.name.trim();
+    if (body.matric_number !== undefined) updates.matric_number = body.matric_number || null;
+    if (body.image_url !== undefined) updates.image_url = body.image_url || null;
+    if (body.manifesto !== undefined) updates.manifesto = body.manifesto || null;
+
+    const { data, error } = await supabase
+      .from("guest_election_candidates")
+      .update(updates)
+      .eq("id", candidateId)
+      .eq("election_id", id)
+      .select()
+      .single();
+
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json(data);
+  } catch {
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  }
+}
+
+export async function DELETE(
+  req: NextRequest,
+  { params }: RouteContext
+) {
+  try {
+    const { id } = await params;
+    const block = await requireSessionAndGuestElectionUnlock(req, id);
+    if (block) return block;
+
     const { searchParams } = new URL(req.url);
     const candidateId = searchParams.get("candidate_id");
 

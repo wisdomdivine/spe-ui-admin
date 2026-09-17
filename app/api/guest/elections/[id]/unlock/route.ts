@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
+import { verifyGuestElectionAccessPassword, signElectionUnlockToken } from "@/lib/election-access";
+import { fetchGuestElectionDetailForAdmin } from "@/lib/election-detail";
 
 /**
  * POST /api/guest/elections/[id]/unlock - verify election access password
+ * Returns short-lived JWT token + complete election detail for the admin view.
  */
 export async function POST(
   req: NextRequest,
@@ -15,7 +18,7 @@ export async function POST(
 
     const { id } = await params;
     const body = await req.json();
-    const password = body.password || "";
+    const password = typeof body?.password === "string" ? body.password : "";
 
     const { data: election, error } = await supabase
       .from("guest_elections")
@@ -27,12 +30,24 @@ export async function POST(
       return NextResponse.json({ error: "Election not found" }, { status: 404 });
     }
 
-    if (!election.access_password || election.access_password === password) {
-      return NextResponse.json({ success: true });
+    if (!election.access_password) {
+      return NextResponse.json({ error: "This election does not require an access password" }, { status: 400 });
     }
 
-    return NextResponse.json({ error: "Incorrect access password" }, { status: 401 });
+    const ok = await verifyGuestElectionAccessPassword(password, election.access_password);
+    if (!ok) {
+      return NextResponse.json({ error: "Incorrect access password" }, { status: 401 });
+    }
+
+    const detail = await fetchGuestElectionDetailForAdmin(id);
+    if (!detail.ok) {
+      return NextResponse.json({ error: detail.error }, { status: detail.status });
+    }
+
+    const token = await signElectionUnlockToken(id);
+    return NextResponse.json({ token, election: detail.data });
   } catch {
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
+
