@@ -407,7 +407,7 @@ function CampaignRow({
 
               {failures.length > 0 && (
                 <div className="mb-6">
-                  <h5 className="text-[10px] font-black text-red-600 uppercase tracking-widest mb-3 flex items-center gap-2">
+                  <h5 className="text-[10px] font-black text-red-600 dark:text-red-400 uppercase tracking-widest mb-3 flex items-center gap-2">
                     <IconAlertTriangle size={12} />
                     Delivery failures
                   </h5>
@@ -415,10 +415,10 @@ function CampaignRow({
                     {failures.map((f) => (
                       <div
                         key={f.id}
-                        className="rounded-xl border border-red-100 bg-red-50/50 px-4 py-3 text-sm"
+                        className="rounded-xl border border-red-100 dark:border-red-900/30 bg-red-50/50 dark:bg-red-950/20 px-4 py-3 text-sm"
                       >
-                        <p className="font-bold text-gray-900 break-all">{f.to_email}</p>
-                        <p className="text-xs text-red-800/90 mt-1 font-mono leading-relaxed">
+                        <p className="font-bold text-gray-900 dark:text-white break-all">{f.to_email}</p>
+                        <p className="text-xs text-red-800/90 dark:text-red-300 mt-1 font-mono leading-relaxed whitespace-pre-wrap">
                           {f.error || "No error message stored"}
                         </p>
                       </div>
@@ -429,20 +429,20 @@ function CampaignRow({
 
               {c.topLinks.length > 0 && (
                 <div>
-                  <h5 className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">
+                  <h5 className="text-[10px] font-black text-gray-400 dark:text-gray-300 uppercase tracking-widest mb-3">
                     Top Clicked Links
                   </h5>
                   <div className="space-y-2">
                     {c.topLinks.map((link, i) => (
                       <div
                         key={i}
-                        className="flex items-center justify-between bg-gray-50 rounded-xl px-4 py-2.5"
+                        className="flex items-center justify-between bg-gray-50 dark:bg-[#1a1a32] rounded-xl px-4 py-2.5"
                       >
                         <div className="flex items-center gap-2 min-w-0 flex-1">
-                          <IconExternalLink size={12} className="text-gray-300 shrink-0" />
-                          <span className="text-sm text-gray-600 truncate">{link.url}</span>
+                          <IconExternalLink size={12} className="text-gray-400 dark:text-blue-400 shrink-0" />
+                          <span className="text-sm text-gray-600 dark:text-blue-400 font-medium truncate">{link.url}</span>
                         </div>
-                        <span className="text-sm font-bold text-gray-900 ml-4">{link.count}</span>
+                        <span className="text-sm font-bold text-gray-900 dark:text-white ml-4">{link.count}</span>
                       </div>
                     ))}
                   </div>
@@ -468,12 +468,12 @@ function MiniStat({
   color: string;
 }) {
   return (
-    <div className="bg-gray-50 rounded-xl p-4">
+    <div className="bg-gray-50 dark:bg-[#1a1a32] rounded-xl p-4">
       <div className="flex items-center gap-2 mb-1">
         <Icon size={14} className={color} />
-        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{label}</span>
+        <span className="text-[10px] font-bold text-gray-400 dark:text-gray-300 uppercase tracking-wider">{label}</span>
       </div>
-      <p className="text-xl font-black text-gray-900">{value}</p>
+      <p className="text-xl font-black text-gray-900 dark:text-white">{value}</p>
     </div>
   );
 }

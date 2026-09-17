@@ -275,12 +275,12 @@ export default function QuizEditorForm({ initialQuiz, isEdit = false }: QuizEdit
           <div>
             <Link
               href="/showdown"
-              className="inline-flex items-center gap-2 text-xs font-bold text-gray-400 hover:text-gray-900 transition-colors mb-3"
+              className="inline-flex items-center gap-2 text-xs font-bold text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors mb-3"
             >
               <IconArrowLeft size={16} />
               Back to Showdown
             </Link>
-            <h1 className="text-xl sm:text-2xl font-black text-gray-950 tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-black text-gray-950 dark:text-white tracking-tight">
               {isEdit ? "Edit Showdown Quiz" : "Create New Showdown Quiz"}
             </h1>
           </div>
@@ -289,14 +289,14 @@ export default function QuizEditorForm({ initialQuiz, isEdit = false }: QuizEdit
             <button
               type="button"
               onClick={() => setShowExcelModal(true)}
-              className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl border border-gray-200 bg-white text-xs font-bold text-gray-800 hover:bg-gray-50 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl border border-gray-200 dark:border-transparent bg-white dark:bg-[#1e1e38] text-xs font-bold text-gray-800 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-[#28284c] dark:hover:text-white transition-colors cursor-pointer"
             >
               <IconFileSpreadsheet size={16} className="text-green-600" />
               <span>Import Excel / CSV</span>
             </button>
             <Link
               href="/showdown"
-              className="px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl border border-gray-200 text-xs font-bold text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer"
+              className="px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl border border-gray-200 dark:border-transparent text-xs font-bold text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#28284c] dark:hover:text-white transition-colors cursor-pointer"
             >
               Cancel
             </Link>

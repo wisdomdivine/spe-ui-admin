@@ -408,23 +408,23 @@ export default function ShowdownHostPage() {
   const isGameActive = currentStatus !== "LOBBY" && currentStatus !== "PODIUM";
 
   return (
-    <div className="min-h-screen bg-[#f8faff] text-gray-900 flex flex-col font-sans select-none pb-12">
+    <div className="min-h-screen bg-[#f8faff] dark:bg-[#0f0f1a] text-gray-900 dark:text-white flex flex-col font-sans select-none pb-12">
       {/* Top Presentation Bar */}
-      <header className="px-3 sm:px-6 py-3 sm:py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3 sm:gap-4 bg-white/95 sticky top-0 z-20">
+      <header className="px-3 sm:px-6 py-3 sm:py-4 border-b border-gray-100 dark:border-transparent flex flex-wrap items-center justify-between gap-3 sm:gap-4 bg-white/95 dark:bg-[#16162a]/95 backdrop-blur-md sticky top-0 z-20">
         <div className="flex items-center gap-2 sm:gap-3">
           <Link
             href="/showdown"
-            className="p-2 rounded-xl border border-gray-200 bg-gray-50 text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer"
+            className="p-2 rounded-xl border border-gray-200 dark:border-transparent bg-gray-50 dark:bg-[#1f1f38] text-gray-600 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#28284c] transition-colors cursor-pointer"
             title="Return to Quizzes"
           >
             <IconArrowLeft size={16} />
           </Link>
           <div>
             <div className="flex items-center gap-1.5 sm:gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-100">
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 border border-blue-100 dark:border-blue-900/50">
                 Live Host
               </span>
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-gray-100 text-gray-700 border border-gray-200">
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800/80 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700">
                 {roomState?.progressionMode === "AUTO" ? "Auto-Progress" : "Host Paced"}
               </span>
               {quiz.category && (
@@ -433,7 +433,7 @@ export default function ShowdownHostPage() {
                 </span>
               )}
             </div>
-            <h1 className="text-xs sm:text-sm font-black text-gray-900 tracking-tight">{quiz.title}</h1>
+            <h1 className="text-xs sm:text-sm font-black text-gray-900 dark:text-white tracking-tight">{quiz.title}</h1>
           </div>
         </div>
 
@@ -445,7 +445,7 @@ export default function ShowdownHostPage() {
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
                 roomState?.isPaused
                   ? "bg-amber-500 hover:bg-amber-600 text-white border-amber-600"
-                  : "bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200"
+                  : "bg-gray-50 dark:bg-[#1f1f38] hover:bg-gray-100 dark:hover:bg-[#28284c] text-gray-700 dark:text-gray-200 border-gray-200 dark:border-transparent"
               }`}
             >
               {roomState?.isPaused ? <IconPlayerPlay size={14} /> : <IconPlayerPause size={14} />}
@@ -454,15 +454,15 @@ export default function ShowdownHostPage() {
           )}
 
           {/* Game PIN Badge */}
-          <div className="flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 rounded-xl bg-gray-50 border border-gray-200">
+          <div className="flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 rounded-xl bg-gray-50 dark:bg-[#1f1f38] border border-gray-200 dark:border-transparent">
             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider hidden sm:inline">Game PIN</span>
-            <span className="font-mono text-xs font-black text-gray-900 tracking-widest">{pin}</span>
+            <span className="font-mono text-xs font-black text-gray-900 dark:text-white tracking-widest">{pin}</span>
           </div>
 
           {/* Open Full Screen Button */}
           <button
             onClick={toggleFullscreen}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-50 border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-50 dark:bg-[#1f1f38] border border-gray-200 dark:border-transparent text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#28284c] hover:text-gray-900 dark:hover:text-white transition-colors cursor-pointer"
           >
             {isFullscreen ? <IconMinimize size={14} /> : <IconMaximize size={14} />}
             <span className="hidden sm:inline">{isFullscreen ? "Exit Full Screen" : "Open Full Screen"}</span>
@@ -472,7 +472,7 @@ export default function ShowdownHostPage() {
 
       {/* Global Session Paused Notice Banner */}
       {roomState?.isPaused && isGameActive && (
-        <div className="bg-amber-50 border-b border-amber-200 px-4 sm:px-6 py-3 sticky top-[73px] z-10">
+        <div className="bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-900/40 px-4 sm:px-6 py-3 sticky top-[73px] z-10">
           <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
             <div className="flex items-center gap-2 text-amber-900">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" />

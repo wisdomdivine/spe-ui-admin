@@ -120,7 +120,9 @@ html.dark *::after {
 
 /* ── Background colors ── */
 html.dark .bg-white           { background-color: #16162a !important; }
+html.dark .bg-white\/95       { background-color: rgba(22,22,42,0.95) !important; }
 html.dark .bg-white\/90       { background-color: rgba(22,22,42,0.9) !important; }
+html.dark .bg-white\/85       { background-color: rgba(22,22,42,0.85) !important; }
 html.dark .bg-white\/80       { background-color: rgba(22,22,42,0.8) !important; }
 html.dark .bg-white\/50       { background-color: rgba(22,22,42,0.5) !important; }
 html.dark .bg-white\/20       { background-color: rgba(22,22,42,0.2) !important; }
@@ -222,8 +224,13 @@ html.dark .text-rose-700       { color: #fda4af !important; }
 html.dark .text-red-500        { color: #f87171 !important; }
 html.dark .text-red-600        { color: #f87171 !important; }
 html.dark .text-red-700        { color: #fca5a5 !important; }
+html.dark .text-red-800,
+html.dark .text-red-800\/90,
+html.dark .text-red-900,
+html.dark .text-red-950        { color: #fca5a5 !important; }
 html.dark .hover\:text-red-500:hover  { color: #fca5a5 !important; }
 html.dark .hover\:text-red-600:hover  { color: #fca5a5 !important; }
+html.dark .bg-red-50\/50       { background-color: rgba(239, 68, 68, 0.12) !important; }
 
 html.dark .text-green-500      { color: #4ade80 !important; }
 html.dark .text-green-600      { color: #4ade80 !important; }

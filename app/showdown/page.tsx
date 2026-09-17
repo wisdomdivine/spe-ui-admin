@@ -245,12 +245,12 @@ export default function ShowdownAdminPage() {
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex items-center gap-2 border-b border-gray-100 pb-4 mb-6 overflow-x-auto">
+        <div className="flex items-center gap-2 border-b border-gray-100 dark:border-transparent pb-4 mb-6 overflow-x-auto">
           <button
             onClick={() => setActiveTab("quizzes")}
             className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer shrink-0 ${activeTab === "quizzes"
               ? "bg-gray-950 text-white shadow-sm"
-              : "bg-white text-gray-500 hover:text-gray-900 border border-gray-100 hover:bg-gray-50"
+              : "bg-white dark:bg-[#16162a] text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white border border-gray-100 dark:border-transparent hover:bg-gray-50 dark:hover:bg-[#1f1f38]"
               }`}
           >
             <IconDeviceGamepad2 size={16} />
@@ -260,7 +260,7 @@ export default function ShowdownAdminPage() {
             onClick={() => setActiveTab("sessions")}
             className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer shrink-0 ${activeTab === "sessions"
               ? "bg-gray-950 text-white shadow-sm"
-              : "bg-white text-gray-500 hover:text-gray-900 border border-gray-100 hover:bg-gray-50"
+              : "bg-white dark:bg-[#16162a] text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white border border-gray-100 dark:border-transparent hover:bg-gray-50 dark:hover:bg-[#1f1f38]"
               }`}
           >
             <IconHistory size={16} />
