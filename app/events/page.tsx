@@ -48,6 +48,7 @@ export default function EventsPage() {
   const [showMediaPicker, setShowMediaPicker] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [formError, setFormError] = useState("");
   
   const [formData, setFormData] = useState({
     title: "",
@@ -65,6 +66,7 @@ export default function EventsPage() {
   const resetForm = () => {
     setFormData({ title: "", date: "", time: "", location: "", image_url: "", youtube_url: "", event_link: "", status: "Upcoming", description: "", is_registration_open: true });
     setEditingId(null);
+    setFormError("");
   };
 
   useEffect(() => {
@@ -110,7 +112,11 @@ export default function EventsPage() {
   };
 
   const handleCreateEvent = async () => {
-    if (!formData.title || !formData.date) return;
+    if (!formData.title || !formData.date) {
+      setFormError("Please provide both an event title and a date.");
+      return;
+    }
+    setFormError("");
     setSubmitting(true);
     try {
       const res = await fetch("/api/events", {
@@ -118,17 +124,25 @@ export default function EventsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        const newEvent = await res.json();
-        setEvents([newEvent, ...events]);
+        setEvents([data, ...events]);
         setShowCreateModal(false);
         resetForm();
+      } else {
+        setFormError(data.error || "Failed to create event");
       }
-    } catch {} finally { setSubmitting(false); }
+    } catch (err: any) {
+      setFormError(err.message || "Network error");
+    } finally { setSubmitting(false); }
   };
 
   const handleEditEvent = async () => {
-    if (!editingId || !formData.title || !formData.date) return;
+    if (!editingId || !formData.title || !formData.date) {
+      setFormError("Please provide both an event title and a date.");
+      return;
+    }
+    setFormError("");
     setSubmitting(true);
     try {
       const res = await fetch(`/api/events/${editingId}`, {
@@ -136,13 +150,17 @@ export default function EventsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        const updated = await res.json();
-        setEvents(events.map(e => e.id === editingId ? updated : e));
+        setEvents(events.map(e => e.id === editingId ? data : e));
         setShowCreateModal(false);
         resetForm();
+      } else {
+        setFormError(data.error || "Failed to update event");
       }
-    } catch {} finally { setSubmitting(false); }
+    } catch (err: any) {
+      setFormError(err.message || "Network error");
+    } finally { setSubmitting(false); }
   };
 
   const openEditModal = (event: Event) => {
@@ -513,6 +531,12 @@ export default function EventsPage() {
               </div>
 
               <div className="p-5 sm:p-8 sm:p-10 border-t border-gray-50 bg-white sticky bottom-0">
+                {formError && (
+                  <div className="mb-4 p-3.5 bg-red-50 border border-red-200 rounded-xl text-red-600 text-xs font-bold flex items-center gap-2">
+                    <IconX size={16} className="shrink-0" />
+                    <span>{formError}</span>
+                  </div>
+                )}
                 <button 
                   onClick={editingId ? handleEditEvent : handleCreateEvent}
                   disabled={submitting}
