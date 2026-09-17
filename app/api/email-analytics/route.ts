@@ -191,6 +191,73 @@ export async function GET(req: NextRequest) {
   }
 }
 
+/**
+ * DELETE /api/email-analytics
+ *
+ * Reset stats:
+ * - If batch_id is provided: deletes all queue records, opens, and clicks for that campaign batch.
+ * - If no batch_id: resets all email stats back to zero.
+ */
+export async function DELETE(req: NextRequest) {
+  try {
+    const session = await getSession();
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { searchParams } = new URL(req.url);
+    let batchId = searchParams.get("batch_id");
+
+    if (!batchId) {
+      try {
+        const body = await req.json();
+        if (typeof body?.batch_id === "string" && body.batch_id.trim().length > 0) {
+          batchId = body.batch_id.trim();
+        }
+      } catch {
+        // No body or not JSON
+      }
+    }
+
+    if (batchId) {
+      const { data: items, error: fetchErr } = await supabase
+        .from("email_queue")
+        .select("id")
+        .eq("batch_id", batchId);
+
+      if (fetchErr) throw new Error(fetchErr.message);
+
+      const queueIds = (items || []).map((i) => i.id);
+      if (queueIds.length > 0) {
+        await supabase.from("email_opens").delete().in("queue_id", queueIds);
+        await supabase.from("email_clicks").delete().in("queue_id", queueIds);
+        const { error: delErr } = await supabase
+          .from("email_queue")
+          .delete()
+          .eq("batch_id", batchId);
+        if (delErr) throw new Error(delErr.message);
+      }
+
+      return NextResponse.json({ success: true, message: "Campaign stats removed." });
+    }
+
+    // Reset ALL stats back to zero
+    await supabase.from("email_opens").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+    await supabase.from("email_clicks").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+    const { error: delAllErr } = await supabase
+      .from("email_queue")
+      .delete()
+      .neq("id", "00000000-0000-0000-0000-000000000000");
+
+    if (delAllErr) throw new Error(delAllErr.message);
+
+    return NextResponse.json({ success: true, message: "All email stats reset to zero." });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Failed to reset stats";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
+
 function getEmptyTotals() {
   return {
     totalSent: 0,

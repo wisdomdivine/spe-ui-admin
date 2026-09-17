@@ -20,6 +20,7 @@ import {
   IconRefresh,
   IconRotate2,
   IconSend,
+  IconTrash,
 } from "@tabler/icons-react";
 import CustomDropdown from "@/components/CustomDropdown";
 
@@ -79,6 +80,9 @@ export default function EmailAnalyticsPage() {
   const [days, setDays] = useState(30);
   const [expandedBatch, setExpandedBatch] = useState<string | null>(null);
   const [retryingBatchId, setRetryingBatchId] = useState<string | null>(null);
+  const [showResetModal, setShowResetModal] = useState(false);
+  const [resetting, setResetting] = useState(false);
+  const [deletingBatchId, setDeletingBatchId] = useState<string | null>(null);
 
   const fetchAnalytics = useCallback(async () => {
     setLoading(true);
@@ -121,6 +125,53 @@ export default function EmailAnalyticsPage() {
       setRetryingBatchId(null);
     }
   }, [fetchAnalytics]);
+
+  const handleResetAll = async () => {
+    setResetting(true);
+    try {
+      const res = await fetch("/api/email-analytics", { method: "DELETE" });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        window.alert(typeof d.error === "string" ? d.error : "Failed to reset stats");
+        return;
+      }
+      setShowResetModal(false);
+      await fetchAnalytics();
+    } catch {
+      window.alert("Network error");
+    } finally {
+      setResetting(false);
+    }
+  };
+
+  const handleDeleteBatch = async (batchId: string, subject: string) => {
+    if (
+      !window.confirm(
+        `Delete campaign "${subject}"?\n\nThis will remove this campaign and all its delivery, open, and click stats.`
+      )
+    ) {
+      return;
+    }
+    setDeletingBatchId(batchId);
+    try {
+      const res = await fetch(`/api/email-analytics?batch_id=${encodeURIComponent(batchId)}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        window.alert(typeof d.error === "string" ? d.error : "Failed to delete campaign");
+        return;
+      }
+      if (expandedBatch === batchId) {
+        setExpandedBatch(null);
+      }
+      await fetchAnalytics();
+    } catch {
+      window.alert("Network error");
+    } finally {
+      setDeletingBatchId(null);
+    }
+  };
 
   useEffect(() => {
     fetchAnalytics();
@@ -175,13 +226,84 @@ export default function EmailAnalyticsPage() {
             <button
               onClick={fetchAnalytics}
               disabled={loading}
-              className="w-full sm:w-auto justify-center flex items-center gap-2 bg-blue-50 text-blue-600 px-5 py-3 rounded-xl sm:rounded-2xl font-bold text-sm hover:bg-blue-100 transition-colors cursor-pointer"
+              className="w-full sm:w-auto justify-center flex items-center gap-2 bg-blue-50 text-blue-600 dark:bg-blue-950/30 dark:text-blue-400 px-5 py-3 rounded-xl sm:rounded-2xl font-bold text-sm hover:bg-blue-100 dark:hover:bg-blue-900/40 transition-colors cursor-pointer"
             >
               <IconRefresh size={16} className={loading ? "animate-spin" : ""} />
               Refresh
             </button>
+
+            <button
+              onClick={() => setShowResetModal(true)}
+              disabled={loading || resetting || (!totals?.totalCampaigns && campaigns.length === 0)}
+              className="w-full sm:w-auto justify-center flex items-center gap-2 bg-red-50 text-red-600 dark:bg-red-950/30 dark:text-red-400 px-5 py-3 rounded-xl sm:rounded-2xl font-bold text-sm hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              title="Reset all stats back to zero"
+            >
+              <IconRotate2 size={16} />
+              Reset Stats
+            </button>
           </div>
         </header>
+
+        {/* Reset Confirmation Modal */}
+        <AnimatePresence>
+          {showResetModal && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 10 }}
+                className="bg-white dark:bg-[#121226] border border-gray-100 dark:border-gray-800 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-6"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-2xl bg-red-100 dark:bg-red-950/50 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
+                    <IconAlertTriangle size={24} />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-black text-gray-900 dark:text-white tracking-tight">
+                      Reset All Email Stats?
+                    </h3>
+                    <p className="text-xs text-gray-400 font-medium">
+                      Set all analytics back to zero
+                    </p>
+                  </div>
+                </div>
+
+                <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+                  This will permanently delete all email campaign logs, delivery history, opens, and click tracking data. All metrics and graphs will be reset back to zero. This action cannot be undone.
+                </p>
+
+                <div className="flex flex-col-reverse sm:flex-row items-center gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowResetModal(false)}
+                    disabled={resetting}
+                    className="w-full sm:w-1/2 py-3 px-4 rounded-xl font-bold text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleResetAll}
+                    disabled={resetting}
+                    className="w-full sm:w-1/2 py-3 px-4 rounded-xl font-bold text-sm bg-red-600 hover:bg-red-700 text-white flex items-center justify-center gap-2 shadow-lg shadow-red-500/20 transition-colors cursor-pointer disabled:opacity-60"
+                  >
+                    {resetting ? (
+                      <>
+                        <IconLoader2 size={16} className="animate-spin" />
+                        Resetting...
+                      </>
+                    ) : (
+                      <>
+                        <IconRotate2 size={16} />
+                        Reset to Zero
+                      </>
+                    )}
+                  </button>
+                </div>
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>
 
         {loading && !totals ? (
           <div className="flex justify-center py-32">
@@ -265,6 +387,8 @@ export default function EmailAnalyticsPage() {
                       }
                       retrying={retryingBatchId === c.batch_id}
                       onRetryFailed={() => retryFailedForBatch(c.batch_id)}
+                      onDelete={() => handleDeleteBatch(c.batch_id, c.subject)}
+                      deleting={deletingBatchId === c.batch_id}
                     />
                   ))}
                 </div>
@@ -328,12 +452,16 @@ function CampaignRow({
   onToggle,
   retrying,
   onRetryFailed,
+  onDelete,
+  deleting,
 }: {
   campaign: Campaign;
   expanded: boolean;
   onToggle: () => void;
   retrying: boolean;
   onRetryFailed: () => void;
+  onDelete?: () => void;
+  deleting?: boolean;
 }) {
   const openRate = c.sent > 0 ? ((c.uniqueOpens / c.sent) * 100).toFixed(1) : "0";
   const clickRate = c.sent > 0 ? ((c.clicks / c.sent) * 100).toFixed(1) : "0";
@@ -416,6 +544,21 @@ function CampaignRow({
             >
               {retrying ? <IconLoader2 size={14} className="animate-spin" /> : <IconRotate2 size={14} />}
               Retry failed
+            </button>
+          )}
+          {onDelete && (
+            <button
+              type="button"
+              onClick={onDelete}
+              disabled={deleting}
+              title="Delete campaign"
+              className="text-gray-400 hover:text-red-600 dark:hover:text-red-400 p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer disabled:opacity-50"
+            >
+              {deleting ? (
+                <IconLoader2 size={16} className="animate-spin text-red-500" />
+              ) : (
+                <IconTrash size={16} />
+              )}
             </button>
           )}
           <button
