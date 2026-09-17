@@ -38,11 +38,11 @@ html.dark {
   --tw-inset-ring-shadow: 0 0 #0000 !important;
 }
 
-/* ── Clear, visible card and container borders ── */
-.border-gray-50 {
+/* ── Clear, visible card and container borders (light mode) ── */
+html:not(.dark) .border-gray-50 {
   border-color: #e5e7eb !important;
 }
-.border-gray-100 {
+html:not(.dark) .border-gray-100 {
   border-color: #e5e7eb !important;
 }
 
@@ -451,4 +451,26 @@ html.dark .prose li {
 }
 html.dark .prose a {
   color: #60a5fa !important;
+}
+
+/* ── Tables in dark mode: transparent bottom & top borders ── */
+html.dark table,
+html.dark table tr,
+html.dark table thead,
+html.dark table thead tr,
+html.dark table tbody,
+html.dark table tbody tr,
+html.dark table th,
+html.dark table td,
+html.dark table tr > td,
+html.dark table tr > th,
+html.dark table [class*="border-b"],
+html.dark table [class*="border-t"],
+html.dark table tbody.divide-y > :not(:first-child),
+html.dark table.divide-y > :not(:first-child),
+html.dark .divide-y.divide-gray-50 > :not(:first-child),
+html.dark .divide-y.divide-gray-100 > :not(:first-child),
+html.dark .divide-y.divide-gray-200 > :not(:first-child) {
+  border-bottom-color: transparent !important;
+  border-top-color: transparent !important;
 }
