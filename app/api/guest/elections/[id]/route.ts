@@ -5,6 +5,7 @@ import {
   assertGuestElectionUnlockedOrNoPassword,
   guestElectionRowWithoutSecret,
   hashElectionAccessPassword,
+  verifyGuestElectionAccessPassword,
 } from "@/lib/election-access";
 import { fetchGuestElectionDetailForAdmin } from "@/lib/election-detail";
 
@@ -102,6 +103,7 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
 
 /**
  * DELETE /api/guest/elections/[id] - delete a guest election
+ * Accepts Authorization Bearer token, x-election-password header, or body.password
  */
 export async function DELETE(req: NextRequest, { params }: RouteContext) {
   try {
@@ -110,10 +112,55 @@ export async function DELETE(req: NextRequest, { params }: RouteContext) {
 
     const { id } = await params;
 
-    const blocked = await assertGuestElectionUnlockedOrNoPassword(req, id);
-    if (blocked) return blocked;
+    // Check if election exists
+    const { data: current, error: currentErr } = await supabase
+      .from("guest_elections")
+      .select("id, access_password")
+      .eq("id", id)
+      .single();
+
+    if (currentErr || !current) return NextResponse.json({ error: "Election not found" }, { status: 404 });
+
+    if (current.access_password) {
+      let authorized = false;
+
+      // 1. Check body password if sent
+      try {
+        const body = await req.json();
+        if (typeof body?.password === "string" && body.password.length > 0) {
+          authorized = await verifyGuestElectionAccessPassword(body.password, current.access_password);
+          if (!authorized) {
+            return NextResponse.json(
+              { error: "Incorrect access password", code: "INVALID_PASSWORD" },
+              { status: 401 }
+            );
+          }
+        }
+      } catch {}
+
+      // 2. Check x-election-password header
+      if (!authorized) {
+        const headerPass = req.headers.get("x-election-password");
+        if (headerPass) {
+          authorized = await verifyGuestElectionAccessPassword(headerPass, current.access_password);
+          if (!authorized) {
+            return NextResponse.json(
+              { error: "Incorrect access password", code: "INVALID_PASSWORD" },
+              { status: 401 }
+            );
+          }
+        }
+      }
+
+      // 3. Check unlock token
+      if (!authorized) {
+        const blocked = await assertGuestElectionUnlockedOrNoPassword(req, id);
+        if (blocked) return blocked;
+      }
+    }
 
     // Delete dependent tables first to avoid any foreign key constraints
+    await supabase.from("guest_voter_otps").delete().eq("election_id", id);
     await supabase.from("guest_election_ballots").delete().eq("election_id", id);
     await supabase.from("guest_election_voter_assignments").delete().eq("election_id", id);
     await supabase.from("guest_election_candidates").delete().eq("election_id", id);

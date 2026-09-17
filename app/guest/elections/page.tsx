@@ -243,6 +243,12 @@ export default function GuestElectionsPage() {
   const [gateError, setGateError] = useState("");
   const [gateLoading, setGateLoading] = useState(false);
 
+  // Delete modal state
+  const [deleteTarget, setDeleteTarget] = useState<Election | ElectionDetail | null>(null);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleteError, setDeleteError] = useState("");
+  const [deletingElection, setDeletingElection] = useState(false);
+
   useEffect(() => {
     fetchElections();
   }, []);
@@ -329,21 +335,41 @@ export default function GuestElectionsPage() {
     setCreating(false);
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm("Delete this election and all its data? This cannot be undone.")) return;
-    const res = await fetch(`/api/guest/elections/${id}`, { method: "DELETE", headers: electionAuthHeaders(id) });
-    if (!res.ok) {
+  const promptDelete = (election: Election | ElectionDetail) => {
+    setDeleteTarget(election);
+    setDeletePassword("");
+    setDeleteError("");
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeletingElection(true);
+    setDeleteError("");
+    try {
+      const res = await fetch(`/api/guest/elections/${deleteTarget.id}`, {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          ...electionAuthHeaders(deleteTarget.id),
+        },
+        body: JSON.stringify({ password: deletePassword }),
+      });
       const d = await res.json().catch(() => ({}));
-      if (res.status === 403 && d?.requiresPassword) {
-        setPasswordGateElectionId(id);
-        setGatePassword("");
-        setGateError("Enter the access password to delete this election.");
+      if (!res.ok) {
+        setDeleteError(d.error || "Failed to delete election");
+        setDeletingElection(false);
+        return;
       }
-      return;
+      clearElectionUnlockToken(deleteTarget.id);
+      if (selected?.id === deleteTarget.id) setSelected(null);
+      setDeleteTarget(null);
+      setDeletePassword("");
+      fetchElections();
+    } catch {
+      setDeleteError("Network error while deleting");
+    } finally {
+      setDeletingElection(false);
     }
-    clearElectionUnlockToken(id);
-    if (selected?.id === id) setSelected(null);
-    fetchElections();
   };
 
   const openElection = async (id: string) => {
@@ -413,6 +439,85 @@ export default function GuestElectionsPage() {
     } finally {
       setGateLoading(false);
     }
+  };
+
+  const renderDeleteModal = () => {
+    if (!deleteTarget) return null;
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-sm">
+        <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-2xl max-w-md w-full p-5 sm:p-8 space-y-5">
+          <div className="flex items-center gap-3 text-red-600">
+            <div className="w-12 h-12 rounded-2xl bg-red-50 flex items-center justify-center shrink-0">
+              <IconTrash size={22} />
+            </div>
+            <div>
+              <h3 className="text-lg font-black text-gray-900">Delete Election</h3>
+              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Permanent Action</p>
+            </div>
+          </div>
+
+          <p className="text-sm text-gray-600 font-medium leading-relaxed">
+            Are you sure you want to delete <span className="font-bold text-gray-900">{deleteTarget.title}</span>?
+            All associated positions, candidates, voter assignments, and votes will be permanently removed.
+          </p>
+
+          {deleteTarget.has_access_password && (
+            <div>
+              <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1.5">
+                Election Access Password
+              </label>
+              <input
+                type="password"
+                autoFocus
+                autoComplete="off"
+                value={deletePassword}
+                onChange={(e) => {
+                  setDeletePassword(e.target.value);
+                  setDeleteError("");
+                }}
+                onKeyDown={(e) => e.key === "Enter" && confirmDelete()}
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-red-500 focus:ring-1 focus:ring-red-500 outline-none transition-all"
+                placeholder="Enter election password"
+              />
+              <p className="text-[11px] text-gray-400 mt-1 font-medium">
+                This election is password-protected. Enter its access password to authorize deletion.
+              </p>
+            </div>
+          )}
+
+          {deleteError && (
+            <div className="flex items-center gap-2 text-red-600 bg-red-50 p-3 rounded-xl text-sm font-medium">
+              <IconAlertCircle size={15} className="shrink-0" />
+              <span>{deleteError}</span>
+            </div>
+          )}
+
+          <div className="flex gap-3 justify-end pt-2">
+            <button
+              type="button"
+              disabled={deletingElection}
+              onClick={() => {
+                setDeleteTarget(null);
+                setDeletePassword("");
+                setDeleteError("");
+              }}
+              className="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-100 transition-colors disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={deletingElection || (deleteTarget.has_access_password && !deletePassword.trim())}
+              onClick={confirmDelete}
+              className="flex items-center gap-2 bg-red-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-red-700 transition-colors disabled:opacity-50 shadow-sm"
+            >
+              {deletingElection ? <IconLoader2 size={16} className="animate-spin" /> : <IconTrash size={16} />}
+              <span>Delete Permanently</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
   };
 
   // ── LIST VIEW ──
@@ -703,7 +808,7 @@ export default function GuestElectionsPage() {
                         {election.status === "Completed" ? "Completed" : election.is_open ? "Open" : "Closed"}
                       </button>
                       <button
-                        onClick={() => handleDelete(election.id)}
+                        onClick={() => promptDelete(election)}
                         className="p-2.5 rounded-xl text-gray-300 hover:text-red-600 hover:bg-red-50 transition-all"
                         title="Delete"
                       >
@@ -724,6 +829,8 @@ export default function GuestElectionsPage() {
             </div>
           )}
         </motion.div>
+
+        {renderDeleteModal()}
 
         {passwordGateElectionId && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-sm">
@@ -795,15 +902,19 @@ export default function GuestElectionsPage() {
   }
 
   return (
-    <ElectionDetail
-      election={selected}
-      onBack={() => {
-        clearElectionUnlockToken(selected.id);
-        setSelected(null);
-        fetchElections();
-      }}
-      onRefresh={refreshDetail}
-    />
+    <>
+      <ElectionDetail
+        election={selected}
+        onBack={() => {
+          clearElectionUnlockToken(selected.id);
+          setSelected(null);
+          fetchElections();
+        }}
+        onRefresh={refreshDetail}
+        onDelete={() => promptDelete(selected)}
+      />
+      {renderDeleteModal()}
+    </>
   );
 }
 
@@ -815,10 +926,12 @@ function ElectionDetail({
   election,
   onBack,
   onRefresh,
+  onDelete,
 }: {
   election: ElectionDetail;
   onBack: () => void;
   onRefresh: () => void;
+  onDelete?: () => void;
 }) {
   const [tab, setTab] = useState<"positions" | "candidates" | "voters" | "results">("positions");
   const [status, setStatus] = useState<Election["status"]>(election.status);
@@ -973,6 +1086,17 @@ function ElectionDetail({
               <option value="Closed">Closed</option>
               <option value="Completed">Completed</option>
             </select>
+            {onDelete && (
+              <button
+                type="button"
+                onClick={onDelete}
+                className="px-3.5 py-2.5 rounded-xl text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 hover:text-red-700 transition-colors flex items-center gap-1.5"
+                title="Delete Election"
+              >
+                <IconTrash size={15} />
+                <span>Delete</span>
+              </button>
+            )}
           </div>
         </header>
 

@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
-import { assertElectionUnlockedOrNoPassword, electionRowWithoutSecret, hashElectionAccessPassword } from "@/lib/election-access";
+import {
+  assertElectionUnlockedOrNoPassword,
+  electionRowWithoutSecret,
+  hashElectionAccessPassword,
+  verifyElectionAccessPassword,
+} from "@/lib/election-access";
 import { fetchElectionDetailForAdmin } from "@/lib/election-detail";
 
 interface RouteContext {
@@ -141,6 +146,7 @@ function validateElectionTimes(
 
 /**
  * DELETE /api/elections/[id] - delete an election (cascades to positions, candidates, voters)
+ * Accepts Authorization Bearer token, x-election-password header, or body.password
  */
 export async function DELETE(req: NextRequest, ctx: RouteContext) {
   try {
@@ -149,8 +155,56 @@ export async function DELETE(req: NextRequest, ctx: RouteContext) {
 
     const { id } = await ctx.params;
 
-    const blocked = await assertElectionUnlockedOrNoPassword(req, id);
-    if (blocked) return blocked;
+    const { data: current, error: currentErr } = await supabase
+      .from("elections")
+      .select("id, access_password_hash")
+      .eq("id", id)
+      .single();
+
+    if (currentErr || !current) return NextResponse.json({ error: "Election not found" }, { status: 404 });
+
+    if (current.access_password_hash) {
+      let authorized = false;
+
+      // 1. Check body password if sent
+      try {
+        const body = await req.json();
+        if (typeof body?.password === "string" && body.password.length > 0) {
+          authorized = await verifyElectionAccessPassword(body.password, current.access_password_hash);
+          if (!authorized) {
+            return NextResponse.json(
+              { error: "Incorrect access password", code: "INVALID_PASSWORD" },
+              { status: 401 }
+            );
+          }
+        }
+      } catch {}
+
+      // 2. Check x-election-password header
+      if (!authorized) {
+        const headerPass = req.headers.get("x-election-password");
+        if (headerPass) {
+          authorized = await verifyElectionAccessPassword(headerPass, current.access_password_hash);
+          if (!authorized) {
+            return NextResponse.json(
+              { error: "Incorrect access password", code: "INVALID_PASSWORD" },
+              { status: 401 }
+            );
+          }
+        }
+      }
+
+      // 3. Check unlock token
+      if (!authorized) {
+        const blocked = await assertElectionUnlockedOrNoPassword(req, id);
+        if (blocked) return blocked;
+      }
+    }
+
+    await supabase.from("election_ballots").delete().eq("election_id", id);
+    await supabase.from("election_voter_assignments").delete().eq("election_id", id);
+    await supabase.from("election_candidates").delete().eq("election_id", id);
+    await supabase.from("election_positions").delete().eq("election_id", id);
 
     const { error } = await supabase.from("elections").delete().eq("id", id);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
