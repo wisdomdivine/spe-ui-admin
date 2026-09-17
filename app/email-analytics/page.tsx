@@ -229,7 +229,7 @@ export default function EmailAnalyticsPage() {
 
             {/* ── Sparkline Chart ── */}
             {daily.length > 1 && (
-              <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm p-4 sm:p-8">
+              <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm p-4 sm:p-8">
                 <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest mb-6">
                   Daily Activity
                 </h3>
@@ -238,8 +238,8 @@ export default function EmailAnalyticsPage() {
             )}
 
             {/* ── Campaign List ── */}
-            <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden">
-              <div className="p-4 sm:p-6 pb-4 border-b border-gray-50">
+            <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm overflow-hidden">
+              <div className="p-4 sm:p-6 pb-4 border-b border-gray-50 dark:border-transparent">
                 <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest flex items-center gap-2">
                   <IconMail size={14} className="text-blue-500" /> Campaigns
                 </h3>
@@ -254,7 +254,7 @@ export default function EmailAnalyticsPage() {
                   </p>
                 </div>
               ) : (
-                <div className="divide-y divide-gray-50">
+                <div className="divide-y divide-gray-50 dark:divide-transparent">
                   {campaigns.map((c) => (
                     <CampaignRow
                       key={c.batch_id}
@@ -305,7 +305,7 @@ function KpiCard({
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6"
+      className="bg-white rounded-2xl border border-gray-100 dark:border-transparent shadow-sm p-4 sm:p-6"
     >
       <div className="flex items-center gap-3 mb-2 sm:mb-3">
         <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center ${colorMap[color]}`}>
@@ -406,7 +406,7 @@ function CampaignRow({
           </div>
         </button>
 
-        <div className="flex items-center justify-between sm:justify-center gap-2 px-4 sm:px-0 sm:pr-6 py-2 sm:py-4 shrink-0 sm:border-l sm:border-transparent border-t sm:border-t-0 border-gray-50">
+        <div className="flex items-center justify-between sm:justify-center gap-2 px-4 sm:px-0 sm:pr-6 py-2 sm:py-4 shrink-0 sm:border-l sm:border-transparent border-t sm:border-t-0 border-gray-50 dark:border-transparent">
           {c.failed > 0 && (
             <button
               type="button"
@@ -437,7 +437,7 @@ function CampaignRow({
             exit={{ height: 0, opacity: 0 }}
             className="overflow-hidden"
           >
-            <div className="px-6 pb-6 pt-2 border-t border-gray-50">
+            <div className="px-6 pb-6 pt-2 border-t border-gray-50 dark:border-transparent">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
                 <MiniStat icon={IconSend} label="Delivered" value={String(c.sent)} color="text-blue-500" />
                 <MiniStat icon={IconEye} label="Unique Opens" value={String(c.uniqueOpens)} color="text-emerald-500" />

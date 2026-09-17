@@ -453,7 +453,7 @@ html.dark .prose a {
   color: #60a5fa !important;
 }
 
-/* ── Tables in dark mode: transparent row borders and dividing lines ── */
+/* ── Tables, lists, and card dividers in dark mode: transparent row borders and dividing lines ── */
 html.dark table > thead > tr,
 html.dark table > tbody > tr,
 html.dark table > tr,
@@ -464,7 +464,12 @@ html.dark tbody.divide-y > :not(:first-child),
 html.dark table.divide-y > :not(:first-child),
 html.dark .divide-y.divide-gray-50 > :not(:first-child),
 html.dark .divide-y.divide-gray-100 > :not(:first-child),
-html.dark .divide-y.divide-gray-200 > :not(:first-child) {
+html.dark .divide-y.divide-gray-200 > :not(:first-child),
+html.dark [class*="divide-y"] > :not(:first-child),
+html.dark .border-b.border-gray-50,
+html.dark .border-b.border-gray-100,
+html.dark .border-t.border-gray-50,
+html.dark .border-t.border-gray-100 {
   border-bottom-color: transparent !important;
   border-top-color: transparent !important;
 }
