@@ -4,8 +4,13 @@ import { useTheme } from "next-themes";
 import { IconSun, IconMoon } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 
-export default function ThemeToggle({ collapsed }: { collapsed?: boolean }) {
-  const { theme, setTheme } = useTheme();
+interface ThemeToggleProps {
+  className?: string;
+  collapsed?: boolean;
+}
+
+export default function ThemeToggle({ className = "", collapsed }: ThemeToggleProps) {
+  const { theme, resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
   // Avoid hydration mismatch — only render after mount
@@ -13,35 +18,29 @@ export default function ThemeToggle({ collapsed }: { collapsed?: boolean }) {
 
   if (!mounted) {
     return (
-      <div className={`flex items-center ${collapsed ? "justify-center px-3 py-3" : "gap-4 px-8 py-3"}`}>
-        <div className="w-5 h-5" />
-      </div>
+      <div
+        className={`w-10 h-10 rounded-xl flex items-center justify-center ${className}`}
+        aria-hidden="true"
+      />
     );
   }
 
-  const isDark = theme === "dark";
+  const currentTheme = resolvedTheme || theme;
+  const isDark = currentTheme === "dark";
 
   return (
     <button
+      type="button"
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      title={collapsed ? (isDark ? "Switch to light mode" : "Switch to dark mode") : undefined}
-      className={`w-full flex items-center ${
-        collapsed ? "justify-center px-3 py-3" : "gap-4 px-8 py-3"
-      } text-gray-400 hover:text-blue-600 transition-all group overflow-hidden relative outline-none`}
+      title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      className={`w-10 h-10 p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-colors flex items-center justify-center outline-none group ${className}`}
     >
-      <div className={`relative z-10 flex items-center ${collapsed ? "" : "gap-4"}`}>
-        {isDark ? (
-          <IconSun size={20} className="text-amber-400" />
-        ) : (
-          <IconMoon size={20} />
-        )}
-        {!collapsed && (
-          <span className="font-black text-[10px] uppercase tracking-[0.2em]">
-            {isDark ? "Light Mode" : "Dark Mode"}
-          </span>
-        )}
-      </div>
-      <div className="absolute inset-0 bg-blue-50 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
+      {isDark ? (
+        <IconSun size={18} className="text-amber-400 group-hover:rotate-45 transition-transform duration-300" />
+      ) : (
+        <IconMoon size={18} className="text-gray-400 group-hover:text-gray-900 group-hover:-rotate-12 transition-transform duration-300" />
+      )}
     </button>
   );
 }

@@ -158,7 +158,7 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
   const desktopContent = (
     <>
       {/* Logo Area & Collapse Toggle */}
-      <div className={`${collapsed ? "p-4 mb-2 flex items-center justify-center" : "p-8 lg:p-10 mb-4 lg:mb-6 flex items-center justify-between"}`}>
+      <div className={`${collapsed ? "p-4 mb-2 flex flex-col items-center gap-2" : "p-8 lg:p-10 mb-4 lg:mb-6 flex items-center justify-between"}`}>
         {!collapsed && (
           <Link href={role === "guest" ? "/guest/media" : "/"} className="block">
             <h1 className="text-xl font-black text-gray-900 tracking-tight leading-none mb-1">SPEUI</h1>
@@ -167,13 +167,16 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
             </p>
           </Link>
         )}
-        <button
-          onClick={onToggleCollapse}
-          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className={`p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-colors flex items-center justify-center ${collapsed ? "w-10 h-10" : ""}`}
-        >
-          {collapsed ? <IconChevronsRight size={18} /> : <IconChevronsLeft size={18} />}
-        </button>
+        <div className={`flex ${collapsed ? "flex-col" : "items-center"} gap-1`}>
+          <ThemeToggle />
+          <button
+            onClick={onToggleCollapse}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className={`p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-colors flex items-center justify-center ${collapsed ? "w-10 h-10" : ""}`}
+          >
+            {collapsed ? <IconChevronsRight size={18} /> : <IconChevronsLeft size={18} />}
+          </button>
+        </div>
       </div>
 
       {/* Navigation */}
@@ -195,7 +198,6 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
 
       {/* User Area */}
       <div>
-        <ThemeToggle collapsed={collapsed} />
         <LogoutButton collapsed={collapsed} />
       </div>
     </>
@@ -211,12 +213,15 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
             {role === "guest" ? "Guest Admin" : "Admin Panel"}
           </p>
         </Link>
-        <button
-          onClick={onMobileClose}
-          className="lg:hidden p-2 -mr-2 text-gray-400 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-colors"
-        >
-          <IconX size={20} />
-        </button>
+        <div className="flex items-center gap-1">
+          <ThemeToggle />
+          <button
+            onClick={onMobileClose}
+            className="lg:hidden p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-colors flex items-center justify-center w-10 h-10"
+          >
+            <IconX size={20} />
+          </button>
+        </div>
       </div>
 
       <LayoutGroup id="mobile-sidebar">
@@ -236,7 +241,6 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
       </LayoutGroup>
 
       <div>
-        <ThemeToggle />
         <LogoutButton />
       </div>
     </>

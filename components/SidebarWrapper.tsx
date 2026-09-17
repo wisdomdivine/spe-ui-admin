@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { IconMenu2 } from "@tabler/icons-react";
 import Sidebar from "./Sidebar";
+import ThemeToggle from "./ThemeToggle";
 
 const COLLAPSED_KEY = "sidebar_collapsed";
 
@@ -64,7 +65,7 @@ export default function SidebarWrapper({ children }: { children: React.ReactNode
             <h1 className="text-sm font-black text-gray-900 tracking-tight leading-none">SPEUI</h1>
             <p className="text-[8px] font-black text-blue-600 uppercase tracking-widest leading-none">Admin</p>
           </div>
-          <div className="w-10" /> {/* Spacer for centering */}
+          <ThemeToggle />
         </div>
       )}
 
