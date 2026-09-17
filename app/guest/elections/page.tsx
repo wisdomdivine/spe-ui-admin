@@ -1894,7 +1894,10 @@ function VotersTab({
   const filtered = voters.filter((v) => {
     if (!search) return true;
     const q = search.toLowerCase();
-    return v.name.toLowerCase().includes(q) || v.matric_number.toLowerCase().includes(q) || v.email.toLowerCase().includes(q);
+    const name = (v.name || (v as any).guest_voters?.name || "").toLowerCase();
+    const matric = (v.matric_number || (v as any).guest_voters?.matric_number || "").toLowerCase();
+    const email = (v.email || (v as any).guest_voters?.email || "").toLowerCase();
+    return name.includes(q) || matric.includes(q) || email.includes(q);
   });
 
   const rollVotedCount = voters.filter((v) => v.has_voted).length;
@@ -2004,28 +2007,35 @@ function VotersTab({
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((voter) => (
-                  <tr key={voter.assignment_id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors group">
-                    <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-bold text-gray-900">{voter.name}</td>
-                    <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-medium text-gray-600">{voter.matric_number}</td>
-                    <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-medium text-gray-500">{voter.email}</td>
-                    <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-medium text-gray-500">{voter.level || "-"}</td>
-                    <td className="px-4 sm:px-6 py-3 sm:py-3.5">
-                      <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${voter.has_voted ? "bg-green-50 text-green-600" : "bg-gray-100 text-gray-400"}`}>
-                        {voter.has_voted ? "Yes" : "No"}
-                      </span>
-                    </td>
-                    <td className="px-4 sm:px-6 py-3 sm:py-3.5">
-                      <button
-                        onClick={() => handleUnassign(voter.voter_id)}
-                        className="p-1.5 rounded-lg text-gray-300 hover:text-red-600 hover:bg-red-50 transition-all opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
-                        title="Unassign from election"
-                      >
-                        <IconX size={14} />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                {filtered.map((voter) => {
+                  const name = voter.name || (voter as any).guest_voters?.name || "-";
+                  const matric = voter.matric_number || (voter as any).guest_voters?.matric_number || "-";
+                  const email = voter.email || (voter as any).guest_voters?.email || "-";
+                  const level = voter.level || (voter as any).guest_voters?.level || "-";
+
+                  return (
+                    <tr key={voter.assignment_id || voter.voter_id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors group">
+                      <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-bold text-gray-900">{name}</td>
+                      <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-medium text-gray-600">{matric}</td>
+                      <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-medium text-gray-500">{email}</td>
+                      <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-medium text-gray-500">{level}</td>
+                      <td className="px-4 sm:px-6 py-3 sm:py-3.5">
+                        <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${voter.has_voted ? "bg-green-50 text-green-600" : "bg-gray-100 text-gray-400"}`}>
+                          {voter.has_voted ? "Yes" : "No"}
+                        </span>
+                      </td>
+                      <td className="px-4 sm:px-6 py-3 sm:py-3.5">
+                        <button
+                          onClick={() => handleUnassign(voter.voter_id)}
+                          className="p-1.5 rounded-lg text-gray-300 hover:text-red-600 hover:bg-red-50 transition-all opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+                          title="Unassign from election"
+                        >
+                          <IconX size={14} />
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
             {search && filtered.length === 0 && (

@@ -19,20 +19,37 @@ export async function GET(
       supabase.from("guest_elections").select("*").eq("id", id).single(),
       supabase.from("guest_election_positions").select("*").eq("election_id", id).order("sort_order"),
       supabase.from("guest_election_candidates").select("*").eq("election_id", id),
-      supabase.from("guest_election_voter_assignments").select("voter_id, has_voted, voted_at, guest_voters(*)").eq("election_id", id),
+      supabase.from("guest_election_voter_assignments").select("id, election_id, voter_id, has_voted, voted_at, created_at, guest_voters(*)").eq("election_id", id),
     ]);
 
     if (electionRes.error) return NextResponse.json({ error: electionRes.error.message }, { status: 404 });
+
+    const voters = (votersRes.data || []).map((row: any) => {
+      const v = row.guest_voters;
+      return {
+        assignment_id: String(row.id || `${id}_${row.voter_id}`),
+        election_id: String(row.election_id || id),
+        voter_id: String(row.voter_id),
+        has_voted: Boolean(row.has_voted),
+        voted_at: row.voted_at,
+        assigned_at: String(row.created_at || ""),
+        name: v?.name != null ? String(v.name) : "",
+        matric_number: v?.matric_number != null ? String(v.matric_number) : "",
+        email: v?.email != null ? String(v.email) : "",
+        level: v?.level != null ? String(v.level) : null,
+        department: v?.department != null ? String(v.department) : null,
+      };
+    });
 
     const election = {
       ...electionRes.data,
       has_access_password: Boolean(electionRes.data.access_password),
       positions: positionsRes.data || [],
       candidates: candidatesRes.data || [],
-      voters: votersRes.data || [],
+      voters,
       positions_count: positionsRes.data?.length || 0,
       candidates_count: candidatesRes.data?.length || 0,
-      voters_count: votersRes.data?.length || 0,
+      voters_count: voters.length,
     };
 
     return NextResponse.json(election);
