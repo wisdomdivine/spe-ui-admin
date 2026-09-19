@@ -1,6 +1,7 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
+import { isSessionRevoked } from "@/lib/session-invalidator";
 
 /* ──────────────────────────────────────────────────
    Custom JWT Authentication
@@ -26,6 +27,7 @@ export interface SessionPayload {
   sub: string;        // user id
   email: string;
   role: "admin" | "programs" | "editorial" | "dni" | "overall" | "partnership" | "electoral" | "membership" | "dev" | "guest";
+  pwh?: string;       // password hash suffix for instant invalidation if password changes
 }
 
 /* ── JWT Operations ───────────────────────────── */
@@ -45,6 +47,7 @@ export async function verifyJWT(token: string): Promise<SessionPayload | null> {
       sub: payload.sub as string,
       email: payload.email as string,
       role: payload.role as SessionPayload["role"],
+      pwh: typeof payload.pwh === "string" ? payload.pwh : undefined,
     };
   } catch {
     return null;
@@ -79,22 +82,42 @@ export function clearSessionCookie(res: NextResponse): void {
 /**
  * Read session from cookie in API routes / server components.
  * Uses next/headers cookies() - works in App Router server context.
+ * Checks realtime invalidation (deleted account or changed password).
  */
 export async function getSession(): Promise<SessionPayload | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(COOKIE_NAME)?.value;
   if (!token) return null;
-  return verifyJWT(token);
+  const payload = await verifyJWT(token);
+  if (!payload) return null;
+
+  // Dev user is authenticated via static dev password
+  if (payload.role === "dev") return payload;
+
+  // Realtime session revocation check
+  const revoked = await isSessionRevoked(payload.sub, payload.pwh);
+  if (revoked) return null;
+
+  return payload;
 }
 
 /**
  * Read session from a NextRequest (for middleware).
  * Does NOT use next/headers - uses the request cookie directly.
+ * Checks realtime invalidation (deleted account or changed password).
  */
 export async function getSessionFromRequest(req: NextRequest): Promise<SessionPayload | null> {
   const token = req.cookies.get(COOKIE_NAME)?.value;
   if (!token) return null;
-  return verifyJWT(token);
+  const payload = await verifyJWT(token);
+  if (!payload) return null;
+
+  if (payload.role === "dev") return payload;
+
+  const revoked = await isSessionRevoked(payload.sub, payload.pwh);
+  if (revoked) return null;
+
+  return payload;
 }
 
 /**
@@ -110,3 +133,4 @@ export async function requireAuth(): Promise<SessionPayload> {
   }
   return session;
 }
+

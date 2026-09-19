@@ -47,6 +47,7 @@ export async function POST(req: NextRequest) {
       sub: user.id,
       email: user.email,
       role: user.role as SessionPayload["role"],
+      pwh: user.password_hash ? user.password_hash.slice(-10) : undefined,
     });
 
     // Set cookie and return

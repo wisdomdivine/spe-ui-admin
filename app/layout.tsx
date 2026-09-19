@@ -1,4 +1,5 @@
 import SidebarWrapper from "../components/SidebarWrapper";
+import SessionWatcher from "../components/SessionWatcher";
 import type { Metadata } from "next";
 import { Host_Grotesk } from "next/font/google";
 import { ThemeProvider } from "next-themes";
@@ -69,6 +70,7 @@ export default function RootLayout({
     <html lang="en" translate="no" className="notranslate" suppressHydrationWarning>
       <body className={`${hostGrotesk.variable} font-sans antialiased text-gray-900 bg-[#f8faff]`}>
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+          <SessionWatcher />
           <SidebarWrapper>
             {children}
           </SidebarWrapper>
