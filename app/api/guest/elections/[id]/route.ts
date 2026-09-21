@@ -64,6 +64,9 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
     if (body.status !== undefined) updates.status = body.status;
     if (body.is_open !== undefined) updates.is_open = body.is_open;
     if (body.show_live_voter_names !== undefined) updates.show_live_voter_names = body.show_live_voter_names;
+    if (body.voter_auth_type !== undefined) {
+      updates.voter_auth_type = body.voter_auth_type === "email" ? "email" : "matric";
+    }
     if (body.election_date !== undefined) updates.election_date = body.election_date;
     if (body.start_time !== undefined) updates.start_time = body.start_time;
     if (body.end_time !== undefined) updates.end_time = body.end_time;

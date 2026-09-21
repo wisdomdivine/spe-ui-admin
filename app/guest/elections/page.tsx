@@ -31,6 +31,8 @@ import {
   IconUpload,
   IconDownload,
   IconLock,
+  IconMail,
+  IconHash,
 } from "@tabler/icons-react";
 import VoterPicker from "@/components/VoterPicker";
 import MediaPickerModal from "@/components/cms/MediaPickerModal";
@@ -58,6 +60,7 @@ interface Election {
   status: "Draft" | "Active" | "Completed";
   is_open: boolean;
   show_live_voter_names: boolean;
+  voter_auth_type?: "matric" | "email";
   election_date: string | null;
   start_time: string | null;
   end_time: string | null;
@@ -238,6 +241,7 @@ export default function GuestElectionsPage() {
   const [newAccessPassword, setNewAccessPassword] = useState("");
   const [newAccessPasswordConfirm, setNewAccessPasswordConfirm] = useState("");
   const [newHideResults, setNewHideResults] = useState(false);
+  const [newVoterAuthType, setNewVoterAuthType] = useState<"matric" | "email">("matric");
   const [passwordGateElectionId, setPasswordGateElectionId] = useState<string | null>(null);
   const [gatePassword, setGatePassword] = useState("");
   const [gateError, setGateError] = useState("");
@@ -297,6 +301,7 @@ export default function GuestElectionsPage() {
           end_time: newEndTime || null,
           access_password: accessPasswordPlain || undefined,
           hide_live_results_from_admin: newHideResults,
+          voter_auth_type: newVoterAuthType,
         }),
       });
       if (res.ok) {
@@ -324,6 +329,7 @@ export default function GuestElectionsPage() {
         setNewAccessPassword("");
         setNewAccessPasswordConfirm("");
         setNewHideResults(false);
+        setNewVoterAuthType("matric");
         setCreateError("");
         setShowCreate(false);
         fetchElections();
@@ -600,6 +606,64 @@ export default function GuestElectionsPage() {
                       </div>
                     </div>
 
+                    {/* Voter Authentication Method Selector */}
+                    <div>
+                      <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">
+                        Voter Authentication Method
+                      </label>
+                      <p className="text-xs text-gray-400 mb-2.5">
+                        Choose how accredited voters will identify themselves before receiving their login OTP code.
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setNewVoterAuthType("matric")}
+                          className={`flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all ${
+                            newVoterAuthType === "matric"
+                              ? "border-blue-600 bg-blue-50/50 ring-1 ring-blue-600"
+                              : "border-gray-200 hover:border-gray-300 bg-white"
+                          }`}
+                        >
+                          <div className={`mt-0.5 p-2 rounded-lg shrink-0 ${newVoterAuthType === "matric" ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-500"}`}>
+                            <IconHash size={16} />
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs font-bold text-gray-900">Matric Number</span>
+                              {newVoterAuthType === "matric" && (
+                                <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">Default</span>
+                              )}
+                            </div>
+                            <p className="text-[11px] text-gray-500 mt-0.5">
+                              Voters authenticate using their student matric number.
+                            </p>
+                          </div>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setNewVoterAuthType("email")}
+                          className={`flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all ${
+                            newVoterAuthType === "email"
+                              ? "border-blue-600 bg-blue-50/50 ring-1 ring-blue-600"
+                              : "border-gray-200 hover:border-gray-300 bg-white"
+                          }`}
+                        >
+                          <div className={`mt-0.5 p-2 rounded-lg shrink-0 ${newVoterAuthType === "email" ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-500"}`}>
+                            <IconMail size={16} />
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs font-bold text-gray-900">Email Address</span>
+                            </div>
+                            <p className="text-[11px] text-gray-500 mt-0.5">
+                              Voters authenticate using their accredited email address.
+                            </p>
+                          </div>
+                        </button>
+                      </div>
+                    </div>
+
                     <div>
                       <div className="flex items-start justify-between gap-4 p-4 rounded-xl border border-gray-200 bg-gray-50/50">
                         <div className="space-y-1">
@@ -734,6 +798,11 @@ export default function GuestElectionsPage() {
                             <IconLock size={10} /> Protected
                           </span>
                         )}
+                        {election.voter_auth_type === "email" ? (
+                          <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 flex items-center gap-1 shrink-0" title="Email authentication">
+                            <IconMail size={10} /> Email Auth
+                          </span>
+                        ) : null}
                       </div>
                       {election.description && (
                         <p className="text-sm text-gray-400 font-medium truncate mb-3">{election.description}</p>
@@ -1066,6 +1135,10 @@ function ElectionDetail({
                   {timeTag}
                 </span>
               )}
+              <span className="text-[10px] font-bold px-3 py-1 rounded-full shrink-0 bg-blue-50 text-blue-700 flex items-center gap-1">
+                {election.voter_auth_type === "email" ? <IconMail size={11} /> : <IconHash size={11} />}
+                Auth: {election.voter_auth_type === "email" ? "Email Address" : "Matric Number"}
+              </span>
             </div>
             {election.description && <p className="text-xs sm:text-sm text-gray-500 font-medium mt-1">{election.description}</p>}
           </div>

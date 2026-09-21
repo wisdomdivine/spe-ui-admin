@@ -65,6 +65,9 @@ export async function PATCH(req: NextRequest, ctx: RouteContext) {
     if (body.status !== undefined) updates.status = body.status;
     if (body.is_open !== undefined) updates.is_open = body.is_open;
     if (body.show_live_voter_names !== undefined) updates.show_live_voter_names = body.show_live_voter_names;
+    if (body.voter_auth_type !== undefined) {
+      updates.voter_auth_type = body.voter_auth_type === "email" ? "email" : "matric";
+    }
     // Once hide_live_results_from_admin is set to true, it is permanently locked and cannot be disabled
     if (body.hide_live_results_from_admin !== undefined && !current.hide_live_results_from_admin) {
       updates.hide_live_results_from_admin = Boolean(body.hide_live_results_from_admin);
