@@ -111,7 +111,7 @@ interface Voter {
   election_id: string;
   voter_id: string;
   name: string;
-  matric_number: string;
+  matric_number: string | null;
   email: string;
   level: string | null;
   department: string | null;
@@ -2096,7 +2096,11 @@ function VotersTab({
   const filtered = voters.filter((v) => {
     if (!search) return true;
     const q = search.toLowerCase();
-    return v.name.toLowerCase().includes(q) || v.matric_number.toLowerCase().includes(q) || v.email.toLowerCase().includes(q);
+    return (
+      v.name.toLowerCase().includes(q) ||
+      (v.matric_number?.toLowerCase() || "").includes(q) ||
+      v.email.toLowerCase().includes(q)
+    );
   });
 
   const rollVotedCount = voters.filter((v) => v.has_voted).length;
@@ -2215,7 +2219,7 @@ function VotersTab({
                 {filtered.map((voter) => (
                   <tr key={voter.assignment_id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors group">
                     <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-bold text-gray-900">{voter.name}</td>
-                    <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-medium text-gray-600">{voter.matric_number}</td>
+                    <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-medium text-gray-600">{voter.matric_number || "-"}</td>
                     <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-medium text-gray-500">{voter.email}</td>
                     <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-medium text-gray-500">{voter.level || "-"}</td>
                     <td className="px-4 sm:px-6 py-3 sm:py-3.5">

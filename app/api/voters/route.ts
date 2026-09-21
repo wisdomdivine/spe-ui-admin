@@ -63,15 +63,15 @@ export async function POST(req: NextRequest) {
     if (contentType.includes("application/json")) {
       const body = await req.json();
 
-      if (!body.name?.trim() || !body.matric_number?.trim() || !body.email?.trim()) {
-        return NextResponse.json({ error: "Name, matric number, and email are required" }, { status: 400 });
+      if (!body.name?.trim() || !body.email?.trim()) {
+        return NextResponse.json({ error: "Name and email are required" }, { status: 400 });
       }
 
       const { data, error } = await supabase
         .from("voters")
         .insert({
           name: body.name.trim(),
-          matric_number: body.matric_number.trim(),
+          matric_number: body.matric_number?.trim() || null,
           email: body.email.trim(),
           level: body.level?.trim() || null,
           department: body.department?.trim() || null,
@@ -123,17 +123,17 @@ export async function POST(req: NextRequest) {
       const department =
         normalized["department"] || normalized["dept"] || "";
 
-      return { name, matric_number: matric, email, level: level || null, department: department || null };
+      return { name, matric_number: matric || null, email, level: level || null, department: department || null };
     });
 
     // Filter out rows with missing required fields
-    const validVoters = voters.filter((v) => v.name && v.matric_number && v.email);
+    const validVoters = voters.filter((v) => v.name && v.email);
     const skipped = voters.length - validVoters.length;
 
     if (validVoters.length === 0) {
       return NextResponse.json(
         {
-          error: "No valid rows found. Ensure columns include: name, matric (or matric_number), email, level",
+          error: "No valid rows found. Ensure columns include at least: name and email (matric number is optional)",
           skipped: voters.length,
         },
         { status: 400 }
@@ -172,14 +172,11 @@ export async function PATCH(req: NextRequest) {
     if (!body.id) return NextResponse.json({ error: "Voter id is required" }, { status: 400 });
 
     const name = body.name !== undefined ? String(body.name).trim() : undefined;
-    const matric = body.matric_number !== undefined ? String(body.matric_number).trim() : undefined;
+    const matric = body.matric_number !== undefined ? (String(body.matric_number).trim() || null) : undefined;
     const email = body.email !== undefined ? String(body.email).trim() : undefined;
 
     if (name !== undefined && !name) {
       return NextResponse.json({ error: "Name cannot be empty" }, { status: 400 });
-    }
-    if (matric !== undefined && !matric) {
-      return NextResponse.json({ error: "Matric number cannot be empty" }, { status: 400 });
     }
     if (email !== undefined && !email) {
       return NextResponse.json({ error: "Email cannot be empty" }, { status: 400 });

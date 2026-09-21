@@ -26,7 +26,7 @@ import EmailCampaignEditor, { Recipient } from "@/components/EmailCampaignEditor
 interface Voter {
   id: string;
   name: string;
-  matric_number: string;
+  matric_number: string | null;
   email: string;
   level: string | null;
   department: string | null;
@@ -91,14 +91,19 @@ export default function VotersPage() {
 
   /* ── Actions ── */
   const handleAddVoter = async () => {
-    if (!newVoter.name.trim() || !newVoter.matric_number.trim() || !newVoter.email.trim()) return;
+    if (!newVoter.name.trim() || !newVoter.email.trim()) return;
     setAddError("");
     setAddingVoter(true);
     try {
       const res = await fetch("/api/voters", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newVoter),
+        body: JSON.stringify({
+          ...newVoter,
+          name: newVoter.name.trim(),
+          matric_number: newVoter.matric_number.trim() || null,
+          email: newVoter.email.trim(),
+        }),
       });
       if (res.ok) {
         setNewVoter({ name: "", matric_number: "", email: "", level: "", department: "" });
@@ -186,7 +191,7 @@ export default function VotersPage() {
     setEditingId(voter.id);
     setEditData({
       name: voter.name,
-      matric_number: voter.matric_number,
+      matric_number: voter.matric_number || "",
       email: voter.email,
       level: voter.level || "",
       department: voter.department || "",
@@ -351,12 +356,12 @@ export default function VotersPage() {
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Matric Number *</label>
+                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Matric Number (Optional)</label>
                     <input
                       type="text"
                       value={newVoter.matric_number}
                       onChange={(e) => setNewVoter({ ...newVoter, matric_number: e.target.value })}
-                      placeholder="e.g. U2020/1234"
+                      placeholder="e.g. U2020/1234 (optional)"
                       className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                     />
                   </div>
@@ -407,7 +412,7 @@ export default function VotersPage() {
                   </button>
                   <button
                     onClick={handleAddVoter}
-                    disabled={!newVoter.name.trim() || !newVoter.matric_number.trim() || !newVoter.email.trim() || addingVoter}
+                    disabled={!newVoter.name.trim() || !newVoter.email.trim() || addingVoter}
                     className="flex items-center gap-2 bg-blue-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-blue-700 disabled:opacity-50 transition-all"
                   >
                     {addingVoter ? <IconLoader2 size={16} className="animate-spin" /> : <IconPlus size={16} />}
@@ -497,7 +502,7 @@ export default function VotersPage() {
 
             <p className="text-[11px] text-gray-400 mb-4 flex items-center gap-1.5">
               <IconFileSpreadsheet size={12} />
-              Excel columns: name, matric (or matric_number), email, level, department
+              Excel columns: name, email (required); matric, level, department (optional)
             </p>
           </div>
 
