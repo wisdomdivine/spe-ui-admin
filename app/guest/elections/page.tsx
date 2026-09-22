@@ -89,6 +89,7 @@ interface Candidate {
   matric_number: string | null;
   image_url: string | null;
   manifesto: string | null;
+  bio?: string | null;
 }
 
 interface MediaFile {
@@ -1624,7 +1625,7 @@ function CandidatesTab({
         id: crypto.randomUUID(),
         name: candidate.name,
         image_url: candidate.image_url || "",
-        bio: candidate.manifesto || "",
+        bio: candidate.manifesto || candidate.bio || "",
       },
     ]);
     setShowModal(true);
@@ -1733,7 +1734,7 @@ function CandidatesTab({
     candidates: items.filter((c) => {
       if (c.position_id !== pos.id) return false;
       if (!normalizedSearch) return true;
-      return c.name.toLowerCase().includes(normalizedSearch) || (c.manifesto || "").toLowerCase().includes(normalizedSearch);
+      return c.name.toLowerCase().includes(normalizedSearch) || (c.manifesto || c.bio || "").toLowerCase().includes(normalizedSearch);
     }),
   }));
 
@@ -1815,7 +1816,7 @@ function CandidatesTab({
                     )}
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-gray-900 truncate">{c.name}</p>
-                      <p className="text-[11px] font-medium text-gray-400 truncate">{c.manifesto || "No bio yet"}</p>
+                      <p className="text-[11px] font-medium text-gray-400 truncate" title={c.manifesto || c.bio || undefined}>{c.manifesto || c.bio || "No bio yet"}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-1">

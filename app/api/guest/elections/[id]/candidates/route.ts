@@ -27,7 +27,12 @@ export async function GET(
       .eq("election_id", id);
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-    return NextResponse.json(data || []);
+    const mapped = (data || []).map((c: any) => ({
+      ...c,
+      bio: c.manifesto || c.bio || null,
+      manifesto: c.manifesto || c.bio || null,
+    }));
+    return NextResponse.json(mapped);
   } catch {
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
@@ -56,13 +61,18 @@ export async function POST(
         name: body.name.trim(),
         matric_number: body.matric_number || null,
         image_url: body.image_url || null,
-        manifesto: body.manifesto || "",
+        manifesto: body.manifesto || body.bio || "",
       })
       .select()
       .single();
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-    return NextResponse.json(data, { status: 201 });
+    const mapped = {
+      ...data,
+      bio: data.manifesto || data.bio || null,
+      manifesto: data.manifesto || data.bio || null,
+    };
+    return NextResponse.json(mapped, { status: 201 });
   } catch {
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
@@ -86,7 +96,11 @@ export async function PATCH(
     if (body.name !== undefined) updates.name = body.name.trim();
     if (body.matric_number !== undefined) updates.matric_number = body.matric_number || null;
     if (body.image_url !== undefined) updates.image_url = body.image_url || null;
-    if (body.manifesto !== undefined) updates.manifesto = body.manifesto || null;
+    if (body.manifesto !== undefined) {
+      updates.manifesto = body.manifesto || null;
+    } else if (body.bio !== undefined) {
+      updates.manifesto = body.bio || null;
+    }
 
     const { data, error } = await supabase
       .from("guest_election_candidates")
@@ -97,7 +111,12 @@ export async function PATCH(
       .single();
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-    return NextResponse.json(data);
+    const mapped = {
+      ...data,
+      bio: data.manifesto || data.bio || null,
+      manifesto: data.manifesto || data.bio || null,
+    };
+    return NextResponse.json(mapped);
   } catch {
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }

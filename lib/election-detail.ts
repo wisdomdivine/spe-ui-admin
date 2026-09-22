@@ -25,12 +25,18 @@ export async function fetchElectionDetailForAdmin(id: string): Promise<
 
   const safeElection = electionRowWithoutSecret(electionRes.data as Record<string, unknown>);
 
+  const candidates = (candidatesRes.data || []).map((c: any) => ({
+    ...c,
+    bio: c.manifesto || c.bio || null,
+    manifesto: c.manifesto || c.bio || null,
+  }));
+
   return {
     ok: true,
     data: {
       ...safeElection,
       positions: positionsRes.data || [],
-      candidates: candidatesRes.data || [],
+      candidates,
       voters: votersBundle.voters,
       ...(typeof ballotsCounted === "number" ? { ballots_counted: ballotsCounted } : {}),
     },
@@ -71,16 +77,22 @@ export async function fetchGuestElectionDetailForAdmin(id: string): Promise<
 
   const { access_password, ...safeElection } = electionRes.data;
 
+  const candidates = (candidatesRes.data || []).map((c: any) => ({
+    ...c,
+    bio: c.manifesto || c.bio || null,
+    manifesto: c.manifesto || c.bio || null,
+  }));
+
   return {
     ok: true,
     data: {
       ...safeElection,
       has_access_password: typeof access_password === "string" && access_password.length > 0,
       positions: positionsRes.data || [],
-      candidates: candidatesRes.data || [],
+      candidates,
       voters,
       positions_count: positionsRes.data?.length || 0,
-      candidates_count: candidatesRes.data?.length || 0,
+      candidates_count: candidates.length,
       voters_count: voters.length,
     },
   };
