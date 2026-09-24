@@ -50,7 +50,7 @@ export default function GuestVotersPage() {
 
   // Upload
   const [uploading, setUploading] = useState(false);
-  const [uploadResult, setUploadResult] = useState<{ imported?: number; skipped?: number; error?: string } | null>(null);
+  const [uploadResult, setUploadResult] = useState<{ imported?: number; skipped?: number; duplicates?: number; error?: string } | null>(null);
 
   // Bulk selection
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -126,7 +126,7 @@ export default function GuestVotersPage() {
       const res = await fetch("/api/guest/voters", { method: "POST", body: formData });
       const data = await res.json();
       if (res.ok) {
-        setUploadResult({ imported: data.imported, skipped: data.skipped });
+        setUploadResult({ imported: data.imported, skipped: data.skipped, duplicates: data.duplicates });
         fetchVoters();
       } else {
         setUploadResult({ error: data.error });
@@ -320,7 +320,8 @@ export default function GuestVotersPage() {
                   <div className="flex items-center gap-2">
                     <IconCircleCheck size={16} />
                     {uploadResult.imported} voter{uploadResult.imported !== 1 ? "s" : ""} imported
-                    {(uploadResult.skipped ?? 0) > 0 && ` (${uploadResult.skipped} skipped - missing data)`}
+                    {(uploadResult.duplicates ?? 0) > 0 && ` (${uploadResult.duplicates} duplicate${uploadResult.duplicates !== 1 ? "s" : ""} merged)`}
+                    {(uploadResult.skipped ?? 0) > 0 && ` (${uploadResult.skipped} skipped - missing name or email)`}
                   </div>
                   <button onClick={() => setUploadResult(null)} className="text-green-400 hover:text-green-600">
                     <IconX size={14} />

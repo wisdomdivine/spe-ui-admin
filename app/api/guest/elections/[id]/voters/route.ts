@@ -61,22 +61,32 @@ export async function POST(
     const body = await req.json();
 
     const voterIds: string[] = body.voter_ids || [];
-    if (voterIds.length === 0) {
+    const uniqueVoterIds = Array.from(new Set(voterIds));
+    if (uniqueVoterIds.length === 0) {
       return NextResponse.json({ error: "No voter IDs provided" }, { status: 400 });
     }
 
-    const assignments = voterIds.map((voterId) => ({
+    const assignments = uniqueVoterIds.map((voterId) => ({
       election_id: id,
       voter_id: voterId,
     }));
 
-    const { data, error } = await supabase
-      .from("guest_election_voter_assignments")
-      .upsert(assignments, { onConflict: "election_id,voter_id" })
-      .select();
+    // Chunk assignments into batches of 200
+    const BATCH_SIZE = 200;
+    let assignedTotal = 0;
 
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-    return NextResponse.json({ assigned: data?.length || 0 }, { status: 201 });
+    for (let i = 0; i < assignments.length; i += BATCH_SIZE) {
+      const chunk = assignments.slice(i, i + BATCH_SIZE);
+      const { data, error } = await supabase
+        .from("guest_election_voter_assignments")
+        .upsert(chunk, { onConflict: "election_id,voter_id" })
+        .select("id");
+
+      if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+      assignedTotal += data?.length || chunk.length;
+    }
+
+    return NextResponse.json({ assigned: assignedTotal }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }

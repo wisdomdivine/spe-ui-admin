@@ -96,7 +96,7 @@ export async function POST(req: NextRequest) {
 
     const normalizeKey = (key: string) => key.toLowerCase().trim().replace(/\s+/g, "_");
 
-    const voters = rows.map((row) => {
+    const rawVoters = rows.map((row) => {
       const normalized: Record<string, string> = {};
       for (const [key, value] of Object.entries(row)) {
         normalized[normalizeKey(String(key))] = String(value).trim();
@@ -104,41 +104,102 @@ export async function POST(req: NextRequest) {
 
       const name =
         normalized["name"] || normalized["full_name"] || normalized["student_name"] || normalized["fullname"] || "";
-      const matric =
+      const rawMatric =
         normalized["matric"] || normalized["matric_number"] || normalized["matric_no"] || normalized["matriculation_number"] || "";
-      const email =
+      const rawEmail =
         normalized["email"] || normalized["email_address"] || normalized["e-mail"] || "";
       const level =
         normalized["level"] || normalized["class"] || normalized["year"] || "";
       const department =
         normalized["department"] || normalized["dept"] || "";
 
-      return { name, matric_number: matric || null, email, level: level || null, department: department || null };
+      const cleanName = name.trim();
+      const cleanEmail = rawEmail.trim().toLowerCase();
+      const cleanMatric = rawMatric.trim() ? rawMatric.trim().toUpperCase() : null;
+      const cleanLevel = level.trim() || null;
+      const cleanDept = department.trim() || null;
+
+      return {
+        name: cleanName,
+        matric_number: cleanMatric,
+        email: cleanEmail,
+        level: cleanLevel,
+        department: cleanDept,
+      };
     });
 
-    const validVoters = voters.filter((v) => v.name && v.email);
-    const skipped = voters.length - validVoters.length;
+    const validVoters = rawVoters.filter((v) => v.name && v.email);
+    const skippedMissing = rawVoters.length - validVoters.length;
 
     if (validVoters.length === 0) {
       return NextResponse.json(
         {
           error: "No valid rows found. Ensure columns include at least: name and email (matric number is optional)",
-          skipped: voters.length,
+          skipped: rawVoters.length,
         },
         { status: 400 }
       );
     }
 
-    const { data, error } = await supabase
-      .from("guest_voters")
-      .upsert(validVoters, { onConflict: "matric_number" })
-      .select();
+    // In-memory deduplication to prevent PostgreSQL error:
+    // "ON CONFLICT DO UPDATE command cannot affect row a second time"
+    // which occurs when multiple rows proposed in the same batch share the same matric_number or email.
+    const matricMap = new Map<string, number>();
+    const emailMap = new Map<string, number>();
+    const deduplicatedVoters: typeof validVoters = [];
+    let duplicateCount = 0;
 
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    for (const voter of validVoters) {
+      let existingIndex: number | undefined;
+
+      if (voter.matric_number && matricMap.has(voter.matric_number)) {
+        existingIndex = matricMap.get(voter.matric_number);
+      } else if (voter.email && emailMap.has(voter.email)) {
+        existingIndex = emailMap.get(voter.email);
+      }
+
+      if (existingIndex !== undefined) {
+        duplicateCount++;
+        const existing = deduplicatedVoters[existingIndex];
+        deduplicatedVoters[existingIndex] = {
+          ...existing,
+          matric_number: existing.matric_number || voter.matric_number,
+          level: existing.level || voter.level,
+          department: existing.department || voter.department,
+        };
+        if (voter.matric_number && !existing.matric_number) {
+          matricMap.set(voter.matric_number, existingIndex);
+        }
+      } else {
+        const newIndex = deduplicatedVoters.length;
+        if (voter.matric_number) matricMap.set(voter.matric_number, newIndex);
+        if (voter.email) emailMap.set(voter.email, newIndex);
+        deduplicatedVoters.push(voter);
+      }
+    }
+
+    // Process in batches of 200 to prevent payload limits and connection timeouts
+    const BATCH_SIZE = 200;
+    let importedTotal = 0;
+
+    for (let i = 0; i < deduplicatedVoters.length; i += BATCH_SIZE) {
+      const chunk = deduplicatedVoters.slice(i, i + BATCH_SIZE);
+      const { data, error } = await supabase
+        .from("guest_voters")
+        .upsert(chunk, { onConflict: "matric_number" })
+        .select("id");
+
+      if (error) {
+        console.error("Error upserting guest voters chunk:", error);
+        return NextResponse.json({ error: error.message }, { status: 500 });
+      }
+      importedTotal += data?.length || chunk.length;
+    }
 
     return NextResponse.json({
-      imported: data?.length || 0,
-      skipped,
+      imported: importedTotal,
+      skipped: skippedMissing,
+      duplicates: duplicateCount,
       total_rows: rows.length,
     });
   } catch (e) {
