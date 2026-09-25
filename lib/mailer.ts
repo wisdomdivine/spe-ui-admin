@@ -1,5 +1,10 @@
 import nodemailer from "nodemailer";
+import { Resend } from "resend";
 import { supabase } from "@/lib/supabase";
+
+const resendClient = process.env.RESEND_API_KEY
+  ? new Resend(process.env.RESEND_API_KEY)
+  : null;
 
 function createTransport(config: {
   host: string;
@@ -112,6 +117,30 @@ async function verifyTransporter() {
 }
 
 async function sendMailWithFailover(mailOptions: Record<string, unknown>) {
+  if (resendClient) {
+    try {
+      const toAddresses = Array.isArray(mailOptions.to)
+        ? (mailOptions.to as string[])
+        : [mailOptions.to as string];
+
+      const res = await resendClient.emails.send({
+        from: (mailOptions.from as string) || FROM_ADDRESS,
+        to: toAddresses,
+        subject: (mailOptions.subject as string) || "",
+        html: (mailOptions.html as string) || "",
+        text: (mailOptions.text as string) || undefined,
+        headers: (mailOptions.headers as Record<string, string>) || undefined,
+      });
+
+      if (res.error) {
+        throw new Error(res.error.message || "Resend delivery error");
+      }
+      return;
+    } catch (resendErr) {
+      console.warn("Resend delivery failed, attempting SMTP failover:", resendErr);
+    }
+  }
+
   try {
     await primaryTransporter.sendMail(mailOptions);
   } catch (err) {
@@ -121,6 +150,7 @@ async function sendMailWithFailover(mailOptions: Record<string, unknown>) {
     await backupTransporter.sendMail(mailOptions);
   }
 }
+
 
 /**
  * Send a single email via SMTP.
