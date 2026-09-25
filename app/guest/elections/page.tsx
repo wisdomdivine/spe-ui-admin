@@ -2896,8 +2896,8 @@ function ResultsTab({ electionId }: { electionId: string }) {
 
       {/* Turnout Overview */}
       <div className="bg-white p-4 sm:p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm">
-        <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest mb-4 sm:mb-6 flex items-center gap-2">
-          <IconTrendingUp size={14} className="text-blue-500" /> Turnout Overview
+        <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest mb-4 sm:mb-6">
+          Turnout Overview
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
           <div>
@@ -2933,7 +2933,7 @@ function ResultsTab({ electionId }: { electionId: string }) {
           </div>
           <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden">
             <motion.div
-              className="h-full bg-gradient-to-r from-blue-500 to-emerald-500 rounded-full"
+              className="h-full bg-blue-600 rounded-full"
               initial={{ width: 0 }}
               animate={{ width: `${turnout.percentage}%` }}
               transition={{ duration: 0.8, ease: "easeOut" }}
@@ -2961,8 +2961,8 @@ function ResultsTab({ electionId }: { electionId: string }) {
         <>
           {/* Position pills + selected-position results */}
           <div className="bg-white p-4 sm:p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-50 shadow-sm">
-            <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest mb-4 flex items-center gap-2">
-              <IconBriefcase size={14} className="text-blue-500" /> Positions
+            <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest mb-4">
+              Positions
             </h3>
             {positions.length === 0 ? (
               <p className="text-sm text-gray-400 font-medium">No positions configured yet.</p>
