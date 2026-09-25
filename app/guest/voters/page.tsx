@@ -71,11 +71,12 @@ export default function GuestVotersPage() {
       const params = new URLSearchParams();
       if (search) params.set("search", search);
       if (levelFilter) params.set("level", levelFilter);
+      params.set("all", "true");
       const res = await fetch(`/api/guest/voters?${params}`);
       if (res.ok) {
         const data = await res.json();
-        setVoters(data.voters);
-        setTotal(data.total);
+        setVoters(data.voters || []);
+        setTotal(data.total || 0);
       }
     } catch {}
     setLoading(false);

@@ -2059,6 +2059,9 @@ function VotersTab({
 }) {
   const [showPicker, setShowPicker] = useState(false);
   const [search, setSearch] = useState("");
+  const [assigningAll, setAssigningAll] = useState(false);
+  const [uploadingExcel, setUploadingExcel] = useState(false);
+  const [actionMessage, setActionMessage] = useState<string | null>(null);
 
   const assignedVoterIds = useMemo(() => new Set(voters.map((v) => v.voter_id)), [voters]);
 
@@ -2070,6 +2073,55 @@ function VotersTab({
     });
     setShowPicker(false);
     onRefresh();
+  };
+
+  const handleAssignAll = async () => {
+    if (!confirm("Assign all voters currently in the global pool to this election?")) return;
+    setAssigningAll(true);
+    setActionMessage(null);
+    try {
+      const res = await fetch(`/api/guest/elections/${electionId}/voters`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...electionAuthHeaders(electionId) },
+        body: JSON.stringify({ assign_all: true }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setActionMessage(`Successfully assigned ${data.assigned} voters to this election.`);
+        onRefresh();
+      } else {
+        alert(data.error || "Failed to assign all voters");
+      }
+    } catch {
+      alert("Failed to assign all voters");
+    } finally {
+      setAssigningAll(false);
+    }
+  };
+
+  const handleUploadExcel = async (file: File) => {
+    setUploadingExcel(true);
+    setActionMessage(null);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch(`/api/guest/elections/${electionId}/voters`, {
+        method: "POST",
+        headers: electionAuthHeaders(electionId),
+        body: formData,
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setActionMessage(`Imported ${data.imported} voters and assigned ${data.assigned} to this election.`);
+        onRefresh();
+      } else {
+        alert(data.error || "Failed to upload voters");
+      }
+    } catch {
+      alert("Failed to upload voters");
+    } finally {
+      setUploadingExcel(false);
+    }
   };
 
   const handleUnassign = async (voterId: string) => {
@@ -2116,16 +2168,44 @@ function VotersTab({
           <div>
             <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest mb-1">Assigned Voters</h3>
             <p className="text-xs text-gray-400 font-medium">
-              Pick voters from the global pool to assign to this election.
+              Pick voters from the global pool or upload an Excel roster directly.
               {voters.length > 0 && ` ${aggregateVoted} of ${voters.length} have voted.`}
             </p>
+            {actionMessage && (
+              <p className="text-xs text-emerald-600 font-bold mt-1">
+                {actionMessage}
+              </p>
+            )}
           </div>
           <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
+            <button
+              onClick={handleAssignAll}
+              disabled={assigningAll}
+              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-emerald-600 text-white px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm hover:bg-emerald-700 transition-colors shadow-lg shadow-emerald-200 shrink-0 disabled:opacity-50"
+            >
+              {assigningAll ? <IconLoader2 size={16} className="animate-spin" /> : <IconUsers size={16} />}
+              Assign All from Pool
+            </button>
+            <label className="flex-1 sm:flex-initial flex items-center justify-center gap-2 cursor-pointer bg-blue-50 text-blue-600 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm hover:bg-blue-100 transition-colors shrink-0">
+              <IconUpload size={16} />
+              {uploadingExcel ? "Uploading..." : "Upload Excel"}
+              <input
+                type="file"
+                accept=".xlsx,.xls,.csv"
+                className="hidden"
+                disabled={uploadingExcel}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) handleUploadExcel(file);
+                  e.target.value = "";
+                }}
+              />
+            </label>
             <button
               onClick={() => setShowPicker(true)}
               className="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-blue-600 text-white px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200 shrink-0"
             >
-              <IconUserPlus size={16} /> Assign Voters
+              <IconUserPlus size={16} /> Select From Pool
             </button>
             {voters.length > 0 && (
               <button

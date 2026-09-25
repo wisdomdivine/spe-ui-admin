@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
 import { requireSessionAndGuestElectionUnlock } from "@/lib/election-api-guard";
+import { fetchAllGuestElectionAssignmentsWithVotersFlat } from "@/lib/postgrest-election-pagination";
+import * as XLSX from "xlsx";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -18,27 +20,9 @@ export async function GET(
     const block = await requireSessionAndGuestElectionUnlock(req, id);
     if (block) return block;
 
-    const { data: assignments, error } = await supabase
-      .from("guest_election_voter_assignments")
-      .select("voter_id, has_voted, voted_at, guest_voters(*)")
-      .eq("election_id", id);
+    const { voters, error } = await fetchAllGuestElectionAssignmentsWithVotersFlat(id);
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-
-    const voters = (assignments || []).map((row: any) => {
-      const v = row.guest_voters;
-      return {
-        id: v?.id || row.voter_id,
-        assignment_id: `${id}_${row.voter_id}`,
-        name: v?.name || "Unknown",
-        matric_number: v?.matric_number || "",
-        email: v?.email || "",
-        level: v?.level || "",
-        department: v?.department || "",
-        has_voted: Boolean(row.has_voted),
-        voted_at: row.voted_at,
-      };
-    });
 
     return NextResponse.json(voters);
   } catch {
@@ -48,6 +32,10 @@ export async function GET(
 
 /**
  * POST /api/guest/elections/[id]/voters - assign voter(s) to this guest election
+ * Supports:
+ * - JSON: { voter_ids: string[] }
+ * - JSON: { assign_all: true } -> assigns all voters from global pool to this election
+ * - Multipart FormData: file -> uploads Excel, deduplicates into pool, and assigns to this election
  */
 export async function POST(
   req: NextRequest,
@@ -58,7 +46,159 @@ export async function POST(
     const block = await requireSessionAndGuestElectionUnlock(req, id);
     if (block) return block;
 
+    const contentType = req.headers.get("content-type") || "";
+
+    // ── Direct Excel upload to this election ──
+    if (contentType.includes("multipart/form-data")) {
+      const formData = await req.formData();
+      const file = formData.get("file") as File | null;
+      if (!file) return NextResponse.json({ error: "No file uploaded" }, { status: 400 });
+
+      const arrayBuffer = await file.arrayBuffer();
+      const workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: "array" });
+      const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+      const rows: Record<string, unknown>[] = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+
+      if (rows.length === 0) {
+        return NextResponse.json({ error: "Excel file is empty" }, { status: 400 });
+      }
+
+      const normalizeKey = (key: string) => key.toLowerCase().trim().replace(/\s+/g, "_");
+
+      const rawVoters = rows.map((row) => {
+        const normalized: Record<string, string> = {};
+        for (const [key, value] of Object.entries(row)) {
+          normalized[normalizeKey(String(key))] = String(value).trim();
+        }
+
+        const name =
+          normalized["name"] || normalized["full_name"] || normalized["student_name"] || normalized["fullname"] || "";
+        const rawMatric =
+          normalized["matric"] || normalized["matric_number"] || normalized["matric_no"] || normalized["matriculation_number"] || "";
+        const rawEmail =
+          normalized["email"] || normalized["email_address"] || normalized["e-mail"] || "";
+        const level =
+          normalized["level"] || normalized["class"] || normalized["year"] || "";
+        const department =
+          normalized["department"] || normalized["dept"] || "";
+
+        return {
+          name: name.trim(),
+          matric_number: rawMatric.trim() ? rawMatric.trim().toUpperCase() : null,
+          email: rawEmail.trim().toLowerCase(),
+          level: level.trim() || null,
+          department: department.trim() || null,
+        };
+      });
+
+      const validVoters = rawVoters.filter((v) => v.name && v.email);
+      if (validVoters.length === 0) {
+        return NextResponse.json({ error: "No valid voter rows found" }, { status: 400 });
+      }
+
+      // Deduplicate in memory
+      const matricMap = new Map<string, number>();
+      const emailMap = new Map<string, number>();
+      const deduplicatedVoters: typeof validVoters = [];
+      let duplicateCount = 0;
+
+      for (const voter of validVoters) {
+        let existingIndex: number | undefined;
+        if (voter.matric_number && matricMap.has(voter.matric_number)) {
+          existingIndex = matricMap.get(voter.matric_number);
+        } else if (voter.email && emailMap.has(voter.email)) {
+          existingIndex = emailMap.get(voter.email);
+        }
+
+        if (existingIndex !== undefined) {
+          duplicateCount++;
+          const existing = deduplicatedVoters[existingIndex];
+          deduplicatedVoters[existingIndex] = {
+            ...existing,
+            matric_number: existing.matric_number || voter.matric_number,
+            level: existing.level || voter.level,
+            department: existing.department || voter.department,
+          };
+        } else {
+          const newIdx = deduplicatedVoters.length;
+          if (voter.matric_number) matricMap.set(voter.matric_number, newIdx);
+          if (voter.email) emailMap.set(voter.email, newIdx);
+          deduplicatedVoters.push(voter);
+        }
+      }
+
+      // Upsert into guest_voters pool in batches of 200
+      const voterIds: string[] = [];
+      for (let i = 0; i < deduplicatedVoters.length; i += 200) {
+        const chunk = deduplicatedVoters.slice(i, i + 200);
+        const { data, error } = await supabase
+          .from("guest_voters")
+          .upsert(chunk, { onConflict: "matric_number" })
+          .select("id");
+        if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+        if (data) voterIds.push(...data.map((r) => r.id));
+      }
+
+      // Assign to this election in batches of 200
+      const assignments = voterIds.map((vId) => ({ election_id: id, voter_id: vId }));
+      let assignedTotal = 0;
+      for (let i = 0; i < assignments.length; i += 200) {
+        const chunk = assignments.slice(i, i + 200);
+        const { data, error } = await supabase
+          .from("guest_election_voter_assignments")
+          .upsert(chunk, { onConflict: "election_id,voter_id" })
+          .select("id");
+        if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+        assignedTotal += data?.length || chunk.length;
+      }
+
+      return NextResponse.json({
+        imported: deduplicatedVoters.length,
+        assigned: assignedTotal,
+        duplicates: duplicateCount,
+      }, { status: 201 });
+    }
+
+    // ── JSON handling (voter_ids or assign_all) ──
     const body = await req.json();
+
+    if (body.assign_all) {
+      // Fetch all voters in the pool past the 1,000 row cap using loop pagination
+      const allVoterIds: string[] = [];
+      let from = 0;
+      for (;;) {
+        const { data, error } = await supabase
+          .from("guest_voters")
+          .select("id")
+          .order("id", { ascending: true })
+          .range(from, from + 999);
+
+        if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+        const batch = data || [];
+        allVoterIds.push(...batch.map((b) => b.id));
+        if (batch.length < 1000) break;
+        from += 1000;
+      }
+
+      const assignments = allVoterIds.map((vId) => ({
+        election_id: id,
+        voter_id: vId,
+      }));
+
+      let assignedTotal = 0;
+      for (let i = 0; i < assignments.length; i += 200) {
+        const chunk = assignments.slice(i, i + 200);
+        const { data, error } = await supabase
+          .from("guest_election_voter_assignments")
+          .upsert(chunk, { onConflict: "election_id,voter_id" })
+          .select("id");
+
+        if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+        assignedTotal += data?.length || chunk.length;
+      }
+
+      return NextResponse.json({ assigned: assignedTotal }, { status: 201 });
+    }
 
     const voterIds: string[] = body.voter_ids || [];
     const uniqueVoterIds = Array.from(new Set(voterIds));

@@ -46,11 +46,11 @@ export default function VoterPicker({ assignedVoterIds, onAssign, onClose, apiEn
       const params = new URLSearchParams();
       if (search) params.set("search", search);
       if (levelFilter) params.set("level", levelFilter);
-      params.set("limit", "1000");
+      params.set("all", "true");
       const res = await fetch(`${apiEndpoint}?${params}`);
       if (res.ok) {
         const data = await res.json();
-        setVoters(data.voters);
+        setVoters(data.voters || []);
       }
     } catch {}
     setLoading(false);

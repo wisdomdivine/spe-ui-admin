@@ -14,27 +14,45 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const search = searchParams.get("search")?.trim() || "";
     const level = searchParams.get("level")?.trim() || "";
-    const limit = Math.min(parseInt(searchParams.get("limit") || "500", 10), 2000);
+    const rawLimit = searchParams.get("limit");
+    const isAll = searchParams.get("all") === "true" || rawLimit === "all" || rawLimit === "-1";
+    const limit = isAll ? 50000 : Math.min(parseInt(rawLimit || "500", 10), 50000);
     const offset = parseInt(searchParams.get("offset") || "0", 10);
 
-    let query = supabase
-      .from("guest_voters")
-      .select("*", { count: "exact" })
-      .order("created_at", { ascending: false })
-      .range(offset, offset + limit - 1);
+    const rows: Record<string, unknown>[] = [];
+    let currentOffset = offset;
+    let totalCount: number | null = null;
 
-    if (level) {
-      query = query.eq("level", level);
+    while (rows.length < limit) {
+      const batchSize = Math.min(limit - rows.length, 1000);
+      let query = supabase
+        .from("guest_voters")
+        .select("*", { count: "exact" })
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false });
+
+      if (level) {
+        query = query.eq("level", level);
+      }
+
+      if (search) {
+        query = query.or(`name.ilike.%${search}%,matric_number.ilike.%${search}%,email.ilike.%${search}%`);
+      }
+
+      const res = await query.range(currentOffset, currentOffset + batchSize - 1);
+      if (res.error) return NextResponse.json({ error: res.error.message }, { status: 500 });
+
+      if (totalCount === null && typeof res.count === "number") {
+        totalCount = res.count;
+      }
+
+      const batch = res.data || [];
+      rows.push(...batch);
+      if (batch.length < batchSize) break;
+      currentOffset += batch.length;
     }
 
-    if (search) {
-      query = query.or(`name.ilike.%${search}%,matric_number.ilike.%${search}%,email.ilike.%${search}%`);
-    }
-
-    const { data, error, count } = await query;
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-
-    return NextResponse.json({ voters: data || [], total: count || 0 });
+    return NextResponse.json({ voters: rows, total: totalCount ?? rows.length });
   } catch {
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }

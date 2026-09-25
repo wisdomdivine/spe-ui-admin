@@ -115,3 +115,71 @@ export async function fetchAllElectionAssignmentsWithVotersFlat(electionId: stri
 
   return { voters, error: null };
 }
+
+const GUEST_ASSIGNMENT_WITH_VOTER_SELECT =
+  "id, election_id, voter_id, has_voted, voted_at, created_at, guest_voters(id, name, matric_number, email, level, department)";
+
+/** Full guest assignment list with embedded voter profile — paginated so counts and tabs stay accurate past 1000 voters. */
+export async function fetchAllGuestElectionAssignmentsWithVotersFlat(electionId: string): Promise<{
+  voters: FlatAssignedVoter[];
+  error: Error | null;
+}> {
+  const raw: Record<string, unknown>[] = [];
+  let from = 0;
+  for (;;) {
+    const { data, error } = await supabase
+      .from("guest_election_voter_assignments")
+      .select(GUEST_ASSIGNMENT_WITH_VOTER_SELECT)
+      .eq("election_id", electionId)
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(from, from + POSTGREST_PAGE_SIZE - 1);
+
+    if (error) return { voters: [], error: new Error(error.message) };
+    const batch = data ?? [];
+    raw.push(...batch);
+    if (batch.length < POSTGREST_PAGE_SIZE) break;
+    from += POSTGREST_PAGE_SIZE;
+  }
+
+  const voters: FlatAssignedVoter[] = raw.map((row) => {
+    const voter = row.guest_voters as Record<string, unknown> | null;
+    return {
+      assignment_id: String(row.id),
+      election_id: String(row.election_id),
+      voter_id: String(row.voter_id),
+      has_voted: Boolean(row.has_voted),
+      assigned_at: String(row.created_at ?? ""),
+      name: voter?.name != null ? String(voter.name) : "",
+      matric_number: voter?.matric_number != null ? String(voter.matric_number) : "",
+      email: voter?.email != null ? String(voter.email) : "",
+      level: voter?.level != null ? String(voter.level) : null,
+      department: voter?.department != null ? String(voter.department) : null,
+    };
+  });
+
+  return { voters, error: null };
+}
+
+export async function fetchAllGuestElectionAssignmentsTurnout(electionId: string): Promise<{
+  rows: AssignmentTurnoutRow[];
+  error: Error | null;
+}> {
+  const rows: AssignmentTurnoutRow[] = [];
+  let from = 0;
+  for (;;) {
+    const { data, error } = await supabase
+      .from("guest_election_voter_assignments")
+      .select("id, has_voted")
+      .eq("election_id", electionId)
+      .order("id", { ascending: true })
+      .range(from, from + POSTGREST_PAGE_SIZE - 1);
+
+    if (error) return { rows: [], error: new Error(error.message) };
+    const batch = (data ?? []) as AssignmentTurnoutRow[];
+    rows.push(...batch);
+    if (batch.length < POSTGREST_PAGE_SIZE) break;
+    from += POSTGREST_PAGE_SIZE;
+  }
+  return { rows, error: null };
+}
