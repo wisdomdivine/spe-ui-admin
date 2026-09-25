@@ -191,18 +191,19 @@ function computeTimeTag(election: { status: string; election_date: string | null
 }
 
 /** Client-side validation for date/time */
-function validateSchedule(date: string, startTime: string, endTime: string): string | null {
+function validateSchedule(date: string, startTime: string, endTime: string, isEditingExisting = false): string | null {
   if (!date || !startTime || !endTime) return "All schedule fields are required.";
   const today = todayStr();
   if (date < today) return "Election date cannot be in the past.";
   if (startTime === endTime) return "Start and end time cannot be the same.";
   if (endTime <= startTime) return "End time must be after start time.";
-  if (date === today) {
+  if (date === today && !isEditingExisting) {
     const now = nowTimeStr();
     if (startTime < now) return "Start time has already passed. Pick a future time or a later date.";
   }
   return null;
 }
+
 
 const SPE_ELECTION_UNLOCK_PREFIX = "spe_election_unlock:";
 
@@ -1058,14 +1059,27 @@ function ElectionDetail({
 
   const handleScheduleSave = async () => {
     setSchedError("");
-    const err = validateSchedule(schedDate, schedStart, schedEnd);
+    const err = validateSchedule(schedDate, schedStart, schedEnd, true);
     if (err) { setSchedError(err); return; }
 
     setSchedSaving(true);
+    const bodyUpdates: Record<string, unknown> = {
+      election_date: schedDate,
+      start_time: schedStart,
+      end_time: schedEnd,
+    };
+
+    if (status === "Completed") {
+      bodyUpdates.status = "Active";
+      bodyUpdates.is_open = true;
+      setStatus("Active");
+      setIsOpen(true);
+    }
+
     const res = await fetch(`/api/elections/${election.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json", ...electionAuthHeaders(election.id) },
-      body: JSON.stringify({ election_date: schedDate, start_time: schedStart, end_time: schedEnd }),
+      body: JSON.stringify(bodyUpdates),
     });
     if (res.ok) {
       setEditingSchedule(false);
