@@ -2542,7 +2542,7 @@ function ResultsTab({ electionId }: { electionId: string }) {
     const pageHeight = pdf.internal.pageSize.getHeight();
     const totalPages = Math.max(3, data.positions.length + 2);
 
-    const logoUrl = `${window.location.origin}/spe-black.jpg`;
+    const logoUrl = `${window.location.origin}/afas-logo.png`;
     let logoDataUrl: string | null = null;
     try {
       const res = await fetch(logoUrl);
@@ -2557,13 +2557,13 @@ function ResultsTab({ electionId }: { electionId: string }) {
       logoDataUrl = null;
     }
 
-    const watermarkUrl = `${window.location.origin}${ELECTION_PDF_WATERMARK_PATH}`;
+    const watermarkUrl = `${window.location.origin}/afas-logo.png`;
     const watermark = await buildElectionPdfWatermarkDataUrl(watermarkUrl);
 
     const drawWatermark = () => {
       if (!watermark) return;
-      const maxW = pageWidth * 0.82;
-      const maxH = pageHeight * 0.52;
+      const maxW = pageWidth * 0.75;
+      const maxH = pageHeight * 0.48;
       let drawW = maxW;
       let drawH = drawW * watermark.aspect;
       if (drawH > maxH) {
@@ -2584,13 +2584,18 @@ function ResultsTab({ electionId }: { electionId: string }) {
 
     const drawHeaderBrand = () => {
       if (logoDataUrl) {
-        pdf.addImage(logoDataUrl, "JPEG", 40, 24, 82, 82);
+        pdf.addImage(logoDataUrl, "PNG", 40, 18, 58, 58);
       }
       pdf.setFont("helvetica", "bold");
-      pdf.setTextColor(11, 58, 143);
-      pdf.setFontSize(11);
-      pdf.text("SPE-UI", pageWidth - 40, 52, { align: "right" });
-      pdf.text("ELECTORAL COMMITTEE", pageWidth - 40, 67, { align: "right" });
+      pdf.setTextColor(180, 15, 105);
+      pdf.setFontSize(10);
+      pdf.text("ASSOCIATION OF FACULTY OF ARTS STUDENTS", pageWidth - 40, 38, { align: "right" });
+      pdf.setFontSize(8.5);
+      pdf.setTextColor(71, 85, 105);
+      pdf.text("INDEPENDENT ELECTORAL COMMISSION", pageWidth - 40, 51, { align: "right" });
+      pdf.setFontSize(8);
+      pdf.setTextColor(100, 116, 139);
+      pdf.text("UNIVERSITY OF IBADAN", pageWidth - 40, 63, { align: "right" });
     };
 
     const prettyDate = (() => {
@@ -2607,15 +2612,29 @@ function ResultsTab({ electionId }: { electionId: string }) {
 
     const timeWindow = formatVotingPeriodPdf(data.election.start_time, data.election.end_time);
 
-    // Page 1: title-only cover
+    // Page 1: Cover Page
     drawWatermark();
+    if (logoDataUrl) {
+      const coverLogoW = 95;
+      const coverLogoH = 95;
+      pdf.addImage(logoDataUrl, "PNG", (pageWidth - coverLogoW) / 2, pageHeight / 2 - 150, coverLogoW, coverLogoH);
+    }
     pdf.setFont("helvetica", "bold");
-    pdf.setTextColor(11, 58, 143);
-    pdf.setFontSize(34);
-    pdf.text("ELECTION RESULT", pageWidth / 2, pageHeight / 2 - 20, { align: "center" });
-    pdf.setFontSize(18);
+    pdf.setTextColor(180, 15, 105);
+    pdf.setFontSize(13);
+    pdf.text("ASSOCIATION OF FACULTY OF ARTS STUDENTS", pageWidth / 2, pageHeight / 2 - 32, { align: "center" });
+    pdf.setFontSize(10);
+    pdf.setTextColor(100, 116, 139);
+    pdf.text("UNIVERSITY OF IBADAN · ELECTORAL COMMISSION", pageWidth / 2, pageHeight / 2 - 14, { align: "center" });
+
+    pdf.setFont("helvetica", "bold");
+    pdf.setTextColor(180, 15, 105);
+    pdf.setFontSize(28);
+    pdf.text("OFFICIAL ELECTION RESULT", pageWidth / 2, pageHeight / 2 + 30, { align: "center" });
+
+    pdf.setFontSize(15);
     pdf.setTextColor(51, 65, 85);
-    pdf.text(String(data.election.title || "Election"), pageWidth / 2, pageHeight / 2 + 20, { align: "center" });
+    pdf.text(String(data.election.title || "Election"), pageWidth / 2, pageHeight / 2 + 62, { align: "center" });
     drawFooter(1);
 
     // Page 2: Election Overview
@@ -2624,7 +2643,7 @@ function ResultsTab({ electionId }: { electionId: string }) {
     drawHeaderBrand();
 
     pdf.setFont("helvetica", "bold");
-    pdf.setTextColor(11, 58, 143);
+    pdf.setTextColor(180, 15, 105);
     pdf.setFontSize(22);
     pdf.text("ELECTION OVERVIEW", pageWidth / 2, 230, { align: "center" });
 
@@ -2650,7 +2669,7 @@ function ResultsTab({ electionId }: { electionId: string }) {
         halign: "left",
       },
       columnStyles: {
-        0: { fontStyle: "bold", textColor: [11, 58, 143], cellWidth: 180 },
+        0: { fontStyle: "bold", textColor: [180, 15, 105], cellWidth: 180 },
         1: { cellWidth: 315 },
       },
       margin: { left: 50, right: 50 },
@@ -2681,7 +2700,7 @@ function ResultsTab({ electionId }: { electionId: string }) {
       const startY = Math.max(170, (pageHeight - blockHeight) / 2);
 
       pdf.setFontSize(18);
-      pdf.setTextColor(11, 58, 143);
+      pdf.setTextColor(180, 15, 105);
       pdf.text(`${String(pos.title).toUpperCase()} ELECTION RESULT`, pageWidth / 2, startY, { align: "center" });
 
       pdf.setFont("helvetica", "bold");
@@ -2694,7 +2713,7 @@ function ResultsTab({ electionId }: { electionId: string }) {
         head: [["S/N", "CANDIDATE NAME", "VOTES RECEIVED", "PERCENTAGE (%)"]],
         body: rows,
         theme: "grid",
-        headStyles: { fillColor: [11, 58, 143], textColor: 255, fontStyle: "bold", fontSize: 10, halign: "center" },
+        headStyles: { fillColor: [180, 15, 105], textColor: 255, fontStyle: "bold", fontSize: 10, halign: "center" },
         bodyStyles: { fontSize: 10, textColor: [30, 41, 59], halign: "center" },
         styles: { cellPadding: 6, lineColor: [203, 213, 225], lineWidth: 0.8, halign: "center" },
         columnStyles: {
@@ -2709,8 +2728,8 @@ function ResultsTab({ electionId }: { electionId: string }) {
       drawFooter(idx + 3);
     });
 
-    const safeTitle = String(data.election.title || "Election-Result").replace(/[^a-z0-9-_]+/gi, "-");
-    pdf.save(`${safeTitle}-Election-Result.pdf`);
+    const safeTitle = String(data.election.title || "AFAS-Election-Result").replace(/[^a-z0-9-_]+/gi, "-");
+    pdf.save(`${safeTitle}-Official-Result.pdf`);
   };
 
   useEffect(() => {
