@@ -2552,7 +2552,6 @@ function ResultsTab({ electionId }: { electionId: string }) {
     const pdf = new jsPDF({ unit: "pt", format: "a4" });
     const pageWidth = pdf.internal.pageSize.getWidth();
     const pageHeight = pdf.internal.pageSize.getHeight();
-    const totalPages = Math.max(3, data.positions.length + 2);
 
     const logoUrl = `${window.location.origin}/spe-black.jpg`;
     let logoDataUrl: string | null = null;
@@ -2585,13 +2584,6 @@ function ResultsTab({ electionId }: { electionId: string }) {
       const x = (pageWidth - drawW) / 2;
       const y = (pageHeight - drawH) / 2;
       pdf.addImage(watermark.dataUrl, "PNG", x, y, drawW, drawH);
-    };
-
-    const drawFooter = (pageNum: number) => {
-      pdf.setFont("helvetica", "normal");
-      pdf.setFontSize(10);
-      pdf.setTextColor(100, 116, 139);
-      pdf.text(`Page ${pageNum} of ${totalPages}`, pageWidth / 2, pageHeight - 24, { align: "center" });
     };
 
     const drawHeaderBrand = () => {
@@ -2627,8 +2619,7 @@ function ResultsTab({ electionId }: { electionId: string }) {
     pdf.text("ELECTION RESULT", pageWidth / 2, pageHeight / 2 - 20, { align: "center" });
     pdf.setFontSize(18);
     pdf.setTextColor(51, 65, 85);
-    pdf.text(String(data.election.title || "Election"), pageWidth / 2, pageHeight / 2 + 20, { align: "center" });
-    drawFooter(1);
+
 
     // Page 2: Election Overview
     pdf.addPage();
@@ -2667,7 +2658,7 @@ function ResultsTab({ electionId }: { electionId: string }) {
       },
       margin: { left: 50, right: 50 },
     });
-    drawFooter(2);
+
 
     // Pages 3..N: one position per page
     const positionsForPdf =
@@ -2718,8 +2709,18 @@ function ResultsTab({ electionId }: { electionId: string }) {
         margin: { left: 40, right: 40 },
       });
 
-      drawFooter(idx + 3);
+      // Table rendered for position
     });
+
+    // Add page numbers on all pages in a single dynamic final pass
+    const pageCount = pdf.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+      pdf.setPage(i);
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(10);
+      pdf.setTextColor(100, 116, 139);
+      pdf.text(`Page ${i} of ${pageCount}`, pageWidth / 2, pageHeight - 24, { align: "center" });
+    }
 
     const safeTitle = String(data.election.title || "Election-Result").replace(/[^a-z0-9-_]+/gi, "-");
     pdf.save(`${safeTitle}-Election-Result.pdf`);
@@ -2796,12 +2797,15 @@ function ResultsTab({ electionId }: { electionId: string }) {
   const yMax = Math.max(1, maxSelectedVotes);
   const yAxisTicksAsc = [...buildVoteChartTicks(yMax)].sort((a, b) => a - b);
 
-  const chartData = displayCandidates.map((c) => ({
-    shortLabel: c.name.length > 12 ? `${c.name.slice(0, 12)}…` : c.name,
-    fullName: c.name,
-    votes: c.votes,
-    fill: c.id === "placeholder" ? "#cbd5e1" : c.id === "none_of_above" ? "#f59e0b" : "#3b82f6",
-  }));
+  const chartData = displayCandidates.map((c) => {
+    const rawName = c.name || (c.id === "none_of_above" ? "Void" : "Candidate");
+    return {
+      shortLabel: rawName.length > 12 ? `${rawName.slice(0, 12)}...` : rawName,
+      fullName: rawName,
+      votes: c.votes,
+      fill: c.id === "placeholder" ? "#cbd5e1" : c.id === "none_of_above" ? "#f59e0b" : "#3b82f6",
+    };
+  });
 
   const listVoteSum = displayCandidates
     .filter((c) => c.id !== "placeholder")
@@ -2895,7 +2899,7 @@ function ResultsTab({ electionId }: { electionId: string }) {
         {tallySpread && (
           <div className="mt-4 sm:mt-5 rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3 text-[11px] text-amber-950 leading-relaxed">
             <p className="font-black uppercase tracking-wider text-amber-900 mb-1">
-              Races show different vote totals ({tallyMin}–{tallyMax})
+              Races show different vote totals ({tallyMin} to {tallyMax})
             </p>
             <p>
               Ballots counted uses the <span className="font-semibold">minimum</span> across races ({tallyMin}). Review positions with higher totals
@@ -3116,7 +3120,7 @@ function ResultsTab({ electionId }: { electionId: string }) {
                             isPlaceholder ? "text-gray-400" : isNoneOfAbove ? "text-amber-700" : "text-gray-600"
                           }`}
                         >
-                          {isPlaceholder ? "—" : cand.name}
+                          {isPlaceholder ? "-" : cand.name}
                         </span>
                       </div>
                     );

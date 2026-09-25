@@ -7,6 +7,9 @@ import {
 import { supabase } from "@/lib/supabase";
 import { computeElectionStatus } from "@/lib/election-status";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 interface RouteContext {
   params: Promise<{ id: string }>;
 }
@@ -160,8 +163,15 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
 
     const timeline: Record<string, number> = {};
     for (const vote of votes) {
-      const hour = new Date(vote.created_at).toISOString().slice(0, 13) + ":00";
-      timeline[hour] = (timeline[hour] || 0) + 1;
+      if (vote.created_at) {
+        try {
+          const dt = new Date(vote.created_at);
+          if (!isNaN(dt.getTime())) {
+            const hour = dt.toISOString().slice(0, 13) + ":00:00Z";
+            timeline[hour] = (timeline[hour] || 0) + 1;
+          }
+        } catch {}
+      }
     }
     const timelineArray = Object.entries(timeline)
       .sort(([a], [b]) => a.localeCompare(b))

@@ -7,6 +7,9 @@ import {
   fetchAllGuestElectionBallots,
 } from "@/lib/postgrest-election-pagination";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 interface RouteContext {
   params: Promise<{ id: string }>;
 }
@@ -171,8 +174,13 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
     const timeline: Record<string, number> = {};
     for (const b of ballots) {
       if (b.created_at) {
-        const hour = new Date(b.created_at).toISOString().slice(0, 13) + ":00";
-        timeline[hour] = (timeline[hour] || 0) + 1;
+        try {
+          const dt = new Date(b.created_at);
+          if (!isNaN(dt.getTime())) {
+            const hour = dt.toISOString().slice(0, 13) + ":00:00Z";
+            timeline[hour] = (timeline[hour] || 0) + 1;
+          }
+        } catch {}
       }
     }
     const timelineArray = Object.entries(timeline)
