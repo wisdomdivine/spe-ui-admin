@@ -85,7 +85,7 @@ export async function PATCH(req: NextRequest, ctx: RouteContext) {
     // Only validate date/time if a scheduling field is actually being changed
     const isScheduleChange = body.election_date !== undefined || body.start_time !== undefined || body.end_time !== undefined;
     if (isScheduleChange && (newDate || newStart || newEnd)) {
-      const v = validateElectionTimes(newDate, newStart, newEnd);
+      const v = validateElectionTimes(newDate, newStart, newEnd, true);
       if (v) return NextResponse.json({ error: v }, { status: 400 });
     }
 
@@ -118,13 +118,14 @@ function validateElectionTimes(
   date?: string | null,
   startTime?: string | null,
   endTime?: string | null,
+  isEditingExisting = false,
 ): string | null {
   if (!date || !startTime || !endTime) {
     return "Election date, start time, and end time must all be provided together.";
   }
 
   const today = new Date().toISOString().slice(0, 10);
-  if (date < today) {
+  if (!isEditingExisting && date < today) {
     return "Election date cannot be in the past.";
   }
 
@@ -136,7 +137,7 @@ function validateElectionTimes(
     return "End time must be after start time.";
   }
 
-  if (date === today) {
+  if (!isEditingExisting && date === today) {
     const now = new Date();
     const nowTime = now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
     if (startTime < nowTime) {

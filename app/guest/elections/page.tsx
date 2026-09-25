@@ -196,7 +196,7 @@ function computeTimeTag(election: { status: string; election_date: string | null
 function validateSchedule(date: string, startTime: string, endTime: string, isEditingExisting = false): string | null {
   if (!date || !startTime || !endTime) return "All schedule fields are required.";
   const today = todayStr();
-  if (date < today) return "Election date cannot be in the past.";
+  if (!isEditingExisting && date < today) return "Election date cannot be in the past.";
   if (startTime === endTime) return "Start and end time cannot be the same.";
   if (endTime <= startTime) return "End time must be after start time.";
   if (date === today && !isEditingExisting) {
@@ -1068,7 +1068,7 @@ function ElectionDetail({
       end_time: schedEnd,
     };
 
-    if (status === "Completed") {
+    if (status === "Completed" || election.status === "Completed") {
       bodyUpdates.status = "Active";
       bodyUpdates.is_open = true;
       setStatus("Active");
@@ -1267,7 +1267,7 @@ function ElectionDetail({
                   <input
                     type="date"
                     value={schedDate}
-                    min={todayStr()}
+                    min={election.election_date ? undefined : todayStr()}
                     onChange={(e) => { setSchedDate(e.target.value); setSchedError(""); }}
                     className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                   />
