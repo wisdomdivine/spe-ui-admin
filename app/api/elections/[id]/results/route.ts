@@ -110,7 +110,7 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
     const voteTallyMax = positionTotals.length === 0 ? 0 : Math.max(...positionTotals);
 
     const ballotsFromLedger = voteTallyMin;
-    const votedCount = ballotsFromLedger;
+    const votedCount = voteTallyMin > 0 ? voteTallyMin : assignments.filter((a) => a.has_voted).length;
     const notVotedCount = Math.max(0, totalVoters - votedCount);
     const turnoutPercent = totalVoters > 0 ? Math.round((votedCount / totalVoters) * 100) : 0;
 
