@@ -105,6 +105,7 @@ export default function EmailCampaignEditor({
   const [sending, setSending] = useState(false);
   const [sendResult, setSendResult] = useState<{ queued: number; total: number; batchId: string } | null>(null);
   const [sendError, setSendError] = useState("");
+  const [deliveryProgress, setDeliveryProgress] = useState<{ sent: number; total: number } | null>(null);
 
   // Editor ref
   const editorRef = useRef<HTMLDivElement>(null);
@@ -116,7 +117,28 @@ export default function EmailCampaignEditor({
     }
   }, []);
 
-  // Send campaign - queues emails then kicks off processing
+  const startDeliveryPump = async (processUrl: string, total: number) => {
+    let currentSent = 0;
+    setDeliveryProgress({ sent: 0, total });
+    try {
+      let done = false;
+      while (!done) {
+        const res = await fetch(`${processUrl}?limit=30`, { method: "POST" });
+        if (!res.ok) break;
+        const pData = await res.json();
+        const batchSent = (pData.sent || 0) + (pData.failed || 0);
+        currentSent += batchSent;
+        setDeliveryProgress({ sent: currentSent, total });
+        if (batchSent === 0 || (pData.remaining ?? 0) <= 0) {
+          done = true;
+        }
+      }
+    } catch {
+      // Background pump completed or stopped; status available in Analytics
+    }
+  };
+
+  // Send campaign - queues emails then kicks off delivery pump
   const handleSend = async () => {
     if (!subject.trim() || !htmlContent.trim() || selectedIds.size === 0) return;
     setSending(true);
@@ -146,12 +168,15 @@ export default function EmailCampaignEditor({
       } else {
         setSendResult(data);
         onSendComplete?.();
+        const processEndpoint = sendEndpoint.replace("/send", "/process");
+        startDeliveryPump(processEndpoint, data.total || selectedRecipients.length);
       }
     } catch {
       setSendError("Network error. Please try again.");
     }
     setSending(false);
   };
+
 
   // Filtered recipients
   const filteredRecipients = recipients.filter((r) =>
@@ -325,6 +350,7 @@ export default function EmailCampaignEditor({
                 sendResult={sendResult}
                 sendError={sendError}
                 onSend={handleSend}
+                deliveryProgress={deliveryProgress}
               />
               <div className="flex justify-between mt-6">
                 {!sendResult && (
@@ -872,6 +898,7 @@ function ReviewStep({
   sending,
   sendResult,
   sendError,
+  deliveryProgress,
   onSend,
 }: {
   subject: string;
@@ -880,6 +907,7 @@ function ReviewStep({
   sending: boolean;
   sendResult: { queued: number; total: number; batchId: string } | null;
   sendError: string;
+  deliveryProgress?: { sent: number; total: number } | null;
   onSend: () => void;
 }) {
   return (
@@ -964,8 +992,22 @@ function ReviewStep({
           <p className="text-gray-500 font-medium mb-2">
             {sendResult.queued} email{sendResult.queued !== 1 ? "s" : ""} queued for delivery.
           </p>
+          {deliveryProgress && (
+            <div className="max-w-md mx-auto my-4 bg-gray-50 rounded-xl p-4 border border-gray-100">
+              <div className="flex justify-between text-xs font-bold text-gray-600 mb-1.5">
+                <span>Delivering emails...</span>
+                <span>{deliveryProgress.sent} / {deliveryProgress.total}</span>
+              </div>
+              <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                <div
+                  className="bg-blue-600 h-2 transition-all duration-300 rounded-full"
+                  style={{ width: `${Math.min(100, Math.round((deliveryProgress.sent / Math.max(1, deliveryProgress.total)) * 100))}%` }}
+                />
+              </div>
+            </div>
+          )}
           <p className="text-gray-400 text-xs">
-            Emails are being processed in the background. Failed sends will be retried automatically.
+            Emails are delivering now. You can leave this page at any time; delivery progress can be monitored and resumed in Email Analytics.
           </p>
         </div>
       )}

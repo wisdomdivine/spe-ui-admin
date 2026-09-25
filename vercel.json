@@ -4,6 +4,10 @@
     {
       "path": "/api/email-queue/process",
       "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/guest/email-queue/process",
+      "schedule": "0 0 * * *"
     }
   ]
 }

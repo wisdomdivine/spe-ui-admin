@@ -20,34 +20,62 @@ export async function GET(req: NextRequest) {
     const days = parseInt(searchParams.get("days") || "30", 10);
     const since = new Date(Date.now() - days * 86400000).toISOString();
 
-    // ── 1. Fetch campaigns (grouped by batch_id) ──
-    let query = supabase
-      .from("guest_email_queue")
-      .select("id, batch_id, subject, source, status, to_email, created_at, sent_at, error")
-      .gte("created_at", since)
-      .order("created_at", { ascending: false });
+    // 1. Fetch campaigns (grouped by batch_id) with pagination past 1000 limit
+    type EmailQueueRow = {
+      id: string;
+      batch_id: string;
+      subject: string;
+      source: string;
+      status: string;
+      to_email: string;
+      created_at: string;
+      sent_at: string | null;
+      error: string | null;
+    };
 
-    if (source) query = query.eq("source", source);
-    if (batchId) query = query.eq("batch_id", batchId);
+    const emails: EmailQueueRow[] = [];
+    let from = 0;
+    const PAGE_SIZE = 1000;
 
-    const { data: emails, error: emailErr } = await query;
-    if (emailErr) throw new Error(emailErr.message);
-    if (!emails || emails.length === 0) {
+    for (;;) {
+      let query = supabase
+        .from("guest_email_queue")
+        .select("id, batch_id, subject, source, status, to_email, created_at, sent_at, error")
+        .gte("created_at", since)
+        .order("created_at", { ascending: false })
+        .range(from, from + PAGE_SIZE - 1);
+
+      if (source) query = query.eq("source", source);
+      if (batchId) query = query.eq("batch_id", batchId);
+
+      const { data, error } = await query;
+      if (error) throw new Error(error.message);
+      const batch = (data || []) as EmailQueueRow[];
+      emails.push(...batch);
+      if (batch.length < PAGE_SIZE) break;
+      from += PAGE_SIZE;
+    }
+
+    if (emails.length === 0) {
       return NextResponse.json({ campaigns: [], totals: getEmptyTotals(), daily: [] });
     }
 
-    // ── 2. Fetch opens ──
+    // 2. Fetch opens and clicks in safe chunks of 200 IDs
     const queueIds = emails.map((e) => e.id);
-    const { data: opens } = await supabase
-      .from("guest_email_opens")
-      .select("queue_id, opened_at")
-      .in("queue_id", queueIds);
+    const opens: { queue_id: string; opened_at: string }[] = [];
+    const clicks: { queue_id: string; url: string; clicked_at: string }[] = [];
+    const CHUNK_SIZE = 200;
 
-    // ── 3. Fetch clicks ──
-    const { data: clicks } = await supabase
-      .from("guest_email_clicks")
-      .select("queue_id, url, clicked_at")
-      .in("queue_id", queueIds);
+    for (let i = 0; i < queueIds.length; i += CHUNK_SIZE) {
+      const chunk = queueIds.slice(i, i + CHUNK_SIZE);
+      const [opensRes, clicksRes] = await Promise.all([
+        supabase.from("guest_email_opens").select("queue_id, opened_at").in("queue_id", chunk),
+        supabase.from("guest_email_clicks").select("queue_id, url, clicked_at").in("queue_id", chunk),
+      ]);
+      if (opensRes.data) opens.push(...opensRes.data);
+      if (clicksRes.data) clicks.push(...clicksRes.data);
+    }
+
 
     // ── 4. Build per-campaign stats ──
     const opensMap = new Map<string, number>();

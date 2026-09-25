@@ -61,6 +61,18 @@ function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+async function runConcurrent<T>(items: T[], limit: number, fn: (item: T) => Promise<void>) {
+  let index = 0;
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (index < items.length) {
+      const i = index++;
+      await fn(items[i]);
+    }
+  });
+  await Promise.all(workers);
+}
+
+
 function isTransientSmtpError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message.toLowerCase() : "";
   const code = (err as { code?: string } | undefined)?.code?.toLowerCase() || "";
@@ -243,7 +255,7 @@ async function sendBatch(emails: Array<Record<string, string>>): Promise<{
   let failed = 0;
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://speui.org";
 
-  for (const email of emails) {
+  await runConcurrent(emails, 3, async (email) => {
     try {
       const unsubscribeUrl = email.to_id
         ? `${baseUrl}/api/unsubscribe?id=${email.to_id}`
@@ -319,7 +331,7 @@ async function sendBatch(emails: Array<Record<string, string>>): Promise<{
 
       failed++;
     }
-  }
+  });
 
   // Count remaining pending
   const { count } = await supabase
@@ -439,7 +451,7 @@ export async function processGuestQueue(limit = 50): Promise<{
   let failed = 0;
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://speui.org";
 
-  for (const email of emails) {
+  await runConcurrent(emails, 3, async (email) => {
     try {
       // 1. Rewrite <a href="..."> links for click tracking
       let trackedHtml = (email.html_body || "").replace(
@@ -503,7 +515,7 @@ export async function processGuestQueue(limit = 50): Promise<{
 
       failed++;
     }
-  }
+  });
 
   const { count } = await supabase
     .from("guest_email_queue")

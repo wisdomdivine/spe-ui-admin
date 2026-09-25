@@ -83,6 +83,9 @@ export default function EmailAnalyticsPage() {
   const [showResetModal, setShowResetModal] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [deletingBatchId, setDeletingBatchId] = useState<string | null>(null);
+  const [processingQueue, setProcessingQueue] = useState(false);
+  const [processProgress, setProcessProgress] = useState<string | null>(null);
+
 
   const fetchAnalytics = useCallback(async () => {
     setLoading(true);
@@ -125,6 +128,38 @@ export default function EmailAnalyticsPage() {
       setRetryingBatchId(null);
     }
   }, [fetchAnalytics]);
+
+  const processPendingQueue = useCallback(async () => {
+    if (processingQueue) return;
+    setProcessingQueue(true);
+    setProcessProgress("Starting queue delivery...");
+    try {
+      let done = false;
+      let totalProcessed = 0;
+      while (!done) {
+        const res = await fetch("/api/email-queue/process?limit=30", { method: "POST" });
+        if (!res.ok) {
+          const d = await res.json().catch(() => ({}));
+          throw new Error(d.error || "Queue processing error");
+        }
+        const data = await res.json();
+        totalProcessed += (data.sent || 0) + (data.failed || 0);
+        setProcessProgress(`Delivered ${totalProcessed} emails (${data.remaining ?? 0} remaining)...`);
+        if ((data.sent === 0 && data.failed === 0) || (data.remaining ?? 0) <= 0) {
+          done = true;
+        }
+      }
+      setProcessProgress(null);
+      await fetchAnalytics();
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Error processing queue";
+      window.alert(msg);
+      setProcessProgress(null);
+    } finally {
+      setProcessingQueue(false);
+    }
+  }, [processingQueue, fetchAnalytics]);
+
 
   const handleResetAll = async () => {
     setResetting(true);
@@ -311,9 +346,43 @@ export default function EmailAnalyticsPage() {
           </div>
         ) : (
           <>
+            {/* Delivery in progress banner */}
+
+            {totals && totals.totalPending > 0 && (
+              <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6">
+                <div>
+                  <p className="text-sm font-black text-blue-900 flex items-center gap-2">
+                    <IconClock size={16} className="text-blue-600" /> Delivery In Progress ({totals.totalPending} pending)
+                  </p>
+                  <p className="text-xs text-blue-700 mt-1">
+                    {processProgress || "Some emails from your campaign are waiting in queue. Click below to continue delivering them."}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={processPendingQueue}
+                  disabled={processingQueue}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs uppercase tracking-wider shrink-0 disabled:opacity-60 transition-colors"
+                >
+                  {processingQueue ? (
+                    <>
+                      <IconLoader2 size={16} className="animate-spin" />
+                      Delivering...
+                    </>
+                  ) : (
+                    <>
+                      <IconSend size={16} />
+                      Send Remaining ({totals.totalPending})
+                    </>
+                  )}
+                </button>
+              </div>
+            )}
+
             {/* ── KPI Cards ── */}
             {totals && (
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+
                 <KpiCard
                   icon={IconSend}
                   label="Sent"
@@ -387,10 +456,13 @@ export default function EmailAnalyticsPage() {
                       }
                       retrying={retryingBatchId === c.batch_id}
                       onRetryFailed={() => retryFailedForBatch(c.batch_id)}
+                      onSendPending={processPendingQueue}
+                      processing={processingQueue}
                       onDelete={() => handleDeleteBatch(c.batch_id, c.subject)}
                       deleting={deletingBatchId === c.batch_id}
                     />
                   ))}
+
                 </div>
               )}
             </div>
@@ -452,6 +524,8 @@ function CampaignRow({
   onToggle,
   retrying,
   onRetryFailed,
+  onSendPending,
+  processing,
   onDelete,
   deleting,
 }: {
@@ -460,9 +534,12 @@ function CampaignRow({
   onToggle: () => void;
   retrying: boolean;
   onRetryFailed: () => void;
+  onSendPending?: () => void;
+  processing?: boolean;
   onDelete?: () => void;
   deleting?: boolean;
 }) {
+
   const openRate = c.sent > 0 ? ((c.uniqueOpens / c.sent) * 100).toFixed(1) : "0";
   const clickRate = c.sent > 0 ? ((c.clicks / c.sent) * 100).toFixed(1) : "0";
 
@@ -535,6 +612,17 @@ function CampaignRow({
         </button>
 
         <div className="flex items-center justify-between sm:justify-center gap-2 px-4 sm:px-0 sm:pr-6 py-2 sm:py-4 shrink-0 sm:border-l sm:border-transparent border-t sm:border-t-0 border-gray-50 dark:border-transparent">
+          {c.pending > 0 && onSendPending && (
+            <button
+              type="button"
+              onClick={onSendPending}
+              disabled={processing}
+              className="flex items-center gap-1.5 rounded-xl bg-blue-50 text-blue-700 px-3 py-1.5 sm:py-2 text-xs font-black uppercase tracking-wide hover:bg-blue-100 disabled:opacity-60 transition-colors"
+            >
+              {processing ? <IconLoader2 size={14} className="animate-spin" /> : <IconSend size={14} />}
+              Send Remaining ({c.pending})
+            </button>
+          )}
           {c.failed > 0 && (
             <button
               type="button"
@@ -546,6 +634,7 @@ function CampaignRow({
               Retry failed
             </button>
           )}
+
           {onDelete && (
             <button
               type="button"
