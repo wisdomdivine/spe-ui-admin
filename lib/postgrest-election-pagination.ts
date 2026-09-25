@@ -183,3 +183,34 @@ export async function fetchAllGuestElectionAssignmentsTurnout(electionId: string
   }
   return { rows, error: null };
 }
+
+export type GuestElectionBallotRow = {
+  id: string;
+  position_id: string;
+  candidate_id: string | null;
+  created_at: string;
+};
+
+export async function fetchAllGuestElectionBallots(electionId: string): Promise<{
+  rows: GuestElectionBallotRow[];
+  error: Error | null;
+}> {
+  const rows: GuestElectionBallotRow[] = [];
+  let from = 0;
+  for (;;) {
+    const { data, error } = await supabase
+      .from("guest_election_ballots")
+      .select("id, position_id, candidate_id, created_at")
+      .eq("election_id", electionId)
+      .order("id", { ascending: true })
+      .range(from, from + POSTGREST_PAGE_SIZE - 1);
+
+    if (error) return { rows: [], error: new Error(error.message) };
+    const batch = (data ?? []) as GuestElectionBallotRow[];
+    rows.push(...batch);
+    if (batch.length < POSTGREST_PAGE_SIZE) break;
+    from += POSTGREST_PAGE_SIZE;
+  }
+  return { rows, error: null };
+}
+

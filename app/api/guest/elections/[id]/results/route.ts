@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
 import { computeElectionStatus } from "@/lib/election-status";
 import { requireSessionAndGuestElectionUnlock } from "@/lib/election-api-guard";
+import {
+  fetchAllGuestElectionAssignmentsTurnout,
+  fetchAllGuestElectionBallots,
+} from "@/lib/postgrest-election-pagination";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -24,7 +28,7 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
     const block = await requireSessionAndGuestElectionUnlock(req, id);
     if (block) return block;
 
-    const [electionRes, positionsRes, candidatesRes, ballotsRes, votersRes] = await Promise.all([
+    const [electionRes, positionsRes, candidatesRes, ballotsBundle, assignmentsBundle] = await Promise.all([
       supabase
         .from("guest_elections")
         .select("id, title, status, election_date, start_time, end_time, hide_live_results_from_admin")
@@ -39,17 +43,17 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
         .from("guest_election_candidates")
         .select("id, position_id, name, image_url")
         .eq("election_id", id),
-      supabase
-        .from("guest_election_ballots")
-        .select("id, position_id, candidate_id, created_at")
-        .eq("election_id", id),
-      supabase
-        .from("guest_election_voter_assignments")
-        .select("id, has_voted")
-        .eq("election_id", id),
+      fetchAllGuestElectionBallots(id),
+      fetchAllGuestElectionAssignmentsTurnout(id),
     ]);
 
     if (electionRes.error) return NextResponse.json({ error: electionRes.error.message }, { status: 404 });
+    if (ballotsBundle.error) {
+      return NextResponse.json({ error: ballotsBundle.error.message }, { status: 500 });
+    }
+    if (assignmentsBundle.error) {
+      return NextResponse.json({ error: assignmentsBundle.error.message }, { status: 500 });
+    }
 
     const election = electionRes.data;
     const computedStatus = computeElectionStatus(election);
@@ -57,10 +61,11 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
 
     const positions = positionsRes.data || [];
     const candidates = candidatesRes.data || [];
-    const ballots = ballotsRes.data || [];
-    const assignments = votersRes.data || [];
+    const ballots = ballotsBundle.rows;
+    const assignments = assignmentsBundle.rows;
 
     const totalVoters = assignments.length;
+
 
     // Build per-position results
     const positionResults = positions.map((pos) => {
