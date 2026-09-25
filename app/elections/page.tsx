@@ -2078,6 +2078,8 @@ function VotersTab({
 }) {
   const [showPicker, setShowPicker] = useState(false);
   const [search, setSearch] = useState("");
+  const [votedFilter, setVotedFilter] = useState<"all" | "voted" | "not_voted">("all");
+  const [sortVotedFirst, setSortVotedFirst] = useState(true);
   const [assigningAll, setAssigningAll] = useState(false);
   const [uploadingExcel, setUploadingExcel] = useState(false);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
@@ -2160,17 +2162,37 @@ function VotersTab({
     onRefresh();
   };
 
-  const filtered = voters.filter((v) => {
-    if (!search) return true;
-    const q = search.toLowerCase();
-    return (
-      v.name.toLowerCase().includes(q) ||
-      (v.matric_number?.toLowerCase() || "").includes(q) ||
-      v.email.toLowerCase().includes(q)
-    );
-  });
-
   const rollVotedCount = voters.filter((v) => v.has_voted).length;
+  const rollNotVotedCount = voters.length - rollVotedCount;
+
+  const filtered = useMemo(() => {
+    let result = voters;
+    if (votedFilter === "voted") {
+      result = result.filter((v) => v.has_voted);
+    } else if (votedFilter === "not_voted") {
+      result = result.filter((v) => !v.has_voted);
+    }
+
+    if (search) {
+      const q = search.toLowerCase();
+      result = result.filter((v) => {
+        return (
+          v.name.toLowerCase().includes(q) ||
+          (v.matric_number?.toLowerCase() || "").includes(q) ||
+          v.email.toLowerCase().includes(q)
+        );
+      });
+    }
+
+    if (sortVotedFirst) {
+      result = [...result].sort((a, b) => {
+        if (a.has_voted === b.has_voted) return 0;
+        return a.has_voted ? -1 : 1;
+      });
+    }
+
+    return result;
+  }, [voters, votedFilter, search, sortVotedFirst]);
   const aggregateVoted =
     typeof ballotsCounted === "number" && Number.isFinite(ballotsCounted) ? ballotsCounted : rollVotedCount;
   const turnoutRatio =
@@ -2267,20 +2289,69 @@ function VotersTab({
             </h3>
           </div>
           {voters.length > 0 && (
-            <div className="relative mb-4">
-              <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by name, matric, or email..."
-                className="w-full pl-11 pr-10 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
-              />
-              {search && (
-                <button onClick={() => setSearch("")} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500">
-                  <IconX size={14} />
+            <div className="space-y-3 mb-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setVotedFilter("all")}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                    votedFilter === "all"
+                      ? "bg-blue-600 text-white shadow-sm shadow-blue-200"
+                      : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                  }`}
+                >
+                  All ({voters.length})
                 </button>
-              )}
+                <button
+                  type="button"
+                  onClick={() => setVotedFilter("voted")}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                    votedFilter === "voted"
+                      ? "bg-emerald-600 text-white shadow-sm shadow-emerald-200"
+                      : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                  }`}
+                >
+                  Voted ({rollVotedCount})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVotedFilter("not_voted")}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                    votedFilter === "not_voted"
+                      ? "bg-gray-800 text-white shadow-sm shadow-gray-400"
+                      : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                  }`}
+                >
+                  Not Voted ({rollNotVotedCount})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSortVotedFirst((prev) => !prev)}
+                  className={`ml-auto px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                    sortVotedFirst
+                      ? "border-blue-200 bg-blue-50 text-blue-700"
+                      : "border-gray-200 text-gray-400 hover:text-gray-600"
+                  }`}
+                >
+                  {sortVotedFirst ? "Sorting: Voted First" : "Sorting: Default"}
+                </button>
+              </div>
+
+              <div className="relative">
+                <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search by name, matric, or email..."
+                  className="w-full pl-11 pr-10 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                />
+                {search && (
+                  <button onClick={() => setSearch("")} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500">
+                    <IconX size={14} />
+                  </button>
+                )}
+              </div>
             </div>
           )}
         </div>
@@ -2300,7 +2371,13 @@ function VotersTab({
                   <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Matric</th>
                   <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Email</th>
                   <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Level</th>
-                  <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Voted</th>
+                  <th
+                    onClick={() => setSortVotedFirst((prev) => !prev)}
+                    className="cursor-pointer select-none text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest hover:text-blue-600 transition-colors"
+                    title="Click to toggle sorting by voted status"
+                  >
+                    Voted {sortVotedFirst ? "↓" : ""}
+                  </th>
                   <th className="px-4 sm:px-6 py-3"></th>
                 </tr>
               </thead>
