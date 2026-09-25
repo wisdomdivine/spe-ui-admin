@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
+import { showAlert, showConfirm } from "@/components/CustomDialog";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   IconMail,
@@ -109,13 +110,13 @@ export default function GuestEmailAnalyticsPage() {
       });
       if (!res.ok) {
         const d = await res.json().catch(() => ({}));
-        window.alert(typeof d.error === "string" ? d.error : "Failed to reset stats");
+        await showAlert(typeof d.error === "string" ? d.error : "Failed to reset stats");
         return;
       }
       setShowResetModal(false);
       await fetchAnalytics();
     } catch {
-      window.alert("Network error");
+      await showAlert("Network error");
     } finally {
       setResetting(false);
     }
@@ -123,9 +124,9 @@ export default function GuestEmailAnalyticsPage() {
 
   const handleDeleteBatch = async (batchId: string, subject: string) => {
     if (
-      !window.confirm(
+      !(await showConfirm(
         `Delete campaign "${subject}"?\n\nThis will remove this campaign and all its delivery, open, and click stats.`
-      )
+      ))
     ) {
       return;
     }
@@ -136,7 +137,7 @@ export default function GuestEmailAnalyticsPage() {
       });
       if (!res.ok) {
         const d = await res.json().catch(() => ({}));
-        window.alert(typeof d.error === "string" ? d.error : "Failed to delete campaign");
+        await showAlert(typeof d.error === "string" ? d.error : "Failed to delete campaign");
         return;
       }
       if (expandedBatch === batchId) {
@@ -144,7 +145,7 @@ export default function GuestEmailAnalyticsPage() {
       }
       await fetchAnalytics();
     } catch {
-      window.alert("Network error");
+      await showAlert("Network error");
     } finally {
       setDeletingBatchId(null);
     }
@@ -160,11 +161,11 @@ export default function GuestEmailAnalyticsPage() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        window.alert(typeof data.error === "string" ? data.error : "Retry failed");
+        await showAlert(typeof data.error === "string" ? data.error : "Retry failed");
         return;
       }
       if (data.retried === 0 && data.message) {
-        window.alert(data.message);
+        await showAlert(data.message);
         return;
       }
       await fetchAnalytics();
@@ -197,7 +198,7 @@ export default function GuestEmailAnalyticsPage() {
       await fetchAnalytics();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Error processing queue";
-      window.alert(msg);
+      await showAlert(msg);
       setProcessProgress(null);
     } finally {
       setProcessingQueue(false);

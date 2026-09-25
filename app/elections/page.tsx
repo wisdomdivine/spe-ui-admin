@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { showAlert, showConfirm } from "@/components/CustomDialog";
 import {
   IconLoader2,
   IconPlus,
@@ -1411,7 +1412,7 @@ function PositionsTab({ electionId, positions, onRefresh }: { electionId: string
   };
 
   const handleDelete = async (positionId: string) => {
-    if (!confirm("Delete this position and all its candidates?")) return;
+    if (!(await showConfirm("Delete this position and all its candidates?"))) return;
     const prevItems = items;
     setItems((prev) => prev.filter((pos) => pos.id !== positionId));
     const res = await fetch(`/api/elections/${electionId}/positions?position_id=${positionId}`, {
@@ -1733,7 +1734,7 @@ function CandidatesTab({
   };
 
   const handleDelete = async (candidateId: string) => {
-    if (!confirm("Remove this candidate?")) return;
+    if (!(await showConfirm("Remove this candidate?"))) return;
     const prevItems = items;
     setItems((prev) => prev.filter((cand) => cand.id !== candidateId));
     const res = await fetch(`/api/elections/${electionId}/candidates?candidate_id=${candidateId}`, {
@@ -2100,7 +2101,7 @@ function VotersTab({
   };
 
   const handleAssignAll = async () => {
-    if (!confirm("Assign all voters currently in the global pool to this election?")) return;
+    if (!(await showConfirm("Assign all voters currently in the global pool to this election?"))) return;
     setAssigningAll(true);
     setActionMessage(null);
     try {
@@ -2114,10 +2115,10 @@ function VotersTab({
         setActionMessage(`Successfully assigned ${data.assigned} voters to this election.`);
         onRefresh();
       } else {
-        alert(data.error || "Failed to assign all voters");
+        await showAlert(data.error || "Failed to assign all voters");
       }
     } catch {
-      alert("Failed to assign all voters");
+      await showAlert("Failed to assign all voters");
     } finally {
       setAssigningAll(false);
     }
@@ -2139,10 +2140,10 @@ function VotersTab({
         setActionMessage(`Imported ${data.imported} voters and assigned ${data.assigned} to this election.`);
         onRefresh();
       } else {
-        alert(data.error || "Failed to upload voters");
+        await showAlert(data.error || "Failed to upload voters");
       }
     } catch {
-      alert("Failed to upload voters");
+      await showAlert("Failed to upload voters");
     } finally {
       setUploadingExcel(false);
     }
@@ -2157,7 +2158,7 @@ function VotersTab({
   };
 
   const handleClearAll = async () => {
-    if (!confirm(`Unassign all ${voters.length} voters from this election?`)) return;
+    if (!(await showConfirm(`Unassign all ${voters.length} voters from this election?`))) return;
     await fetch(`/api/elections/${electionId}/voters?clear=true`, {
       method: "DELETE",
       headers: electionAuthHeaders(electionId),

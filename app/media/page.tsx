@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { showAlert } from "@/components/CustomDialog";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   IconUpload, 
@@ -71,7 +72,7 @@ export default function MediaLibraryPage() {
     if (!uploadedFiles) return;
 
     if (uploadedFiles.length > 5) {
-      alert("Please upload a maximum of 5 files at once.");
+      await showAlert("Please upload a maximum of 5 files at once.");
       return;
     }
 

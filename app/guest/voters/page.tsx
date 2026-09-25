@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { showAlert, showConfirm } from "@/components/CustomDialog";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   IconLoader2,
@@ -139,11 +140,11 @@ export default function GuestVotersPage() {
   };
 
   const handleDeleteSingle = async (id: string) => {
-    if (!confirm("Delete this voter from the pool? They will be removed from all elections.")) return;
+    if (!(await showConfirm("Delete this voter from the pool? They will be removed from all elections."))) return;
     const res = await fetch(`/api/guest/voters?id=${encodeURIComponent(id)}`, { method: "DELETE" });
     if (!res.ok) {
       const d = await res.json().catch(() => ({}));
-      alert(d.error || "Delete failed");
+      await showAlert(d.error || "Delete failed");
       return;
     }
     setSelectedIds((prev) => { const s = new Set(prev); s.delete(id); return s; });
@@ -152,14 +153,14 @@ export default function GuestVotersPage() {
 
   const handleBulkDelete = async () => {
     if (selectedIds.size === 0) return;
-    if (!confirm(`Delete ${selectedIds.size} voter${selectedIds.size > 1 ? "s" : ""}? They will be removed from all elections.`))
+    if (!(await showConfirm(`Delete ${selectedIds.size} voter${selectedIds.size > 1 ? "s" : ""}? They will be removed from all elections.`)))
       return;
     setBulkDeleting(true);
     const ids = [...selectedIds].map(encodeURIComponent).join(",");
     const res = await fetch(`/api/guest/voters?ids=${ids}`, { method: "DELETE" });
     if (!res.ok) {
       const d = await res.json().catch(() => ({}));
-      alert(d.error || "Bulk delete failed");
+      await showAlert(d.error || "Bulk delete failed");
       setBulkDeleting(false);
       return;
     }

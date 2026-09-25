@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { showConfirm } from "@/components/CustomDialog";
 import { motion, AnimatePresence } from "framer-motion";
 import { IconPlus, IconSearch, IconFilter, IconEdit, IconCopy, IconTrash, IconEye, IconLoader2, IconCheck, IconLink, IconFileText, IconChartBar, IconThumbUp } from "@tabler/icons-react";
 import Link from "next/link";
@@ -74,7 +75,7 @@ export default function BlogsPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Delete this post?")) return;
+    if (!(await showConfirm("Delete this post?"))) return;
     try {
       const res = await fetch(`/api/blogs/${id}`, { method: "DELETE" });
       if (res.ok) {

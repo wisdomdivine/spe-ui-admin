@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import { showConfirm } from "@/components/CustomDialog";
 import {
   IconTrophy,
   IconSearch,
@@ -49,7 +50,7 @@ export default function LeaderboardPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Remove this leaderboard entry?")) return;
+    if (!(await showConfirm("Remove this leaderboard entry?"))) return;
     try {
       const res = await fetch(`/api/leaderboard?id=${id}`, { method: "DELETE" });
       if (res.ok) setEntries(entries.filter((e) => e.id !== id));
