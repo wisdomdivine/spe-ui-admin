@@ -2899,7 +2899,7 @@ function ResultsTab({ electionId }: { electionId: string }) {
         <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest mb-4 sm:mb-6">
           Turnout Overview
         </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
           <div>
             <p className="text-2xl sm:text-3xl font-black text-gray-900">{turnout.percentage}%</p>
             <p className="text-[11px] sm:text-xs font-bold text-gray-400 mt-1">Voter Turnout</p>
@@ -2911,6 +2911,10 @@ function ResultsTab({ electionId }: { electionId: string }) {
           <div>
             <p className="text-2xl sm:text-3xl font-black text-gray-400">{turnout.not_voted}</p>
             <p className="text-[11px] sm:text-xs font-bold text-gray-400 mt-1">Haven&apos;t Voted</p>
+          </div>
+          <div>
+            <p className="text-2xl sm:text-3xl font-black text-blue-600">{total_votes}</p>
+            <p className="text-[11px] sm:text-xs font-bold text-gray-400 mt-1">Selections (all races)</p>
           </div>
         </div>
 
