@@ -29,7 +29,7 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
     if (block) return block;
 
     const [electionRes, positionsRes, candidatesRes, assignmentsBundle, votesBundle] = await Promise.all([
-      supabase.from("elections").select("id, title, status, election_date, start_time, end_time, hide_live_results_from_admin").eq("id", id).single(),
+      supabase.from("elections").select("id, title, status, election_date, start_time, end_time, hide_live_results_from_admin, is_open").eq("id", id).single(),
       supabase.from("election_positions").select("id, title, sort_order").eq("election_id", id).order("sort_order"),
       supabase.from("election_candidates").select("id, position_id, name, image_url").eq("election_id", id),
       fetchAllElectionAssignmentsTurnout(id),
@@ -99,7 +99,8 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
 
     const election = electionRes.data;
     const computedStatus = computeElectionStatus(election);
-    const isResultsHidden = Boolean(election.hide_live_results_from_admin) && computedStatus !== "Completed";
+    const isClosed = !election.is_open || election.status === "Completed" || computedStatus === "Completed";
+    const isResultsHidden = Boolean(election.hide_live_results_from_admin) && !isClosed;
 
     const positionTotals = positionResults.map((p) => p.total_votes);
     const voteTallyMin = positionTotals.length === 0 ? 0 : Math.min(...positionTotals);

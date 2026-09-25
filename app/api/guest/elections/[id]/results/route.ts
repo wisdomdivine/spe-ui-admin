@@ -31,7 +31,7 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
     const [electionRes, positionsRes, candidatesRes, ballotsBundle, assignmentsBundle] = await Promise.all([
       supabase
         .from("guest_elections")
-        .select("id, title, status, election_date, start_time, end_time, hide_live_results_from_admin")
+        .select("id, title, status, election_date, start_time, end_time, hide_live_results_from_admin, is_open")
         .eq("id", id)
         .single(),
       supabase
@@ -57,7 +57,8 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
 
     const election = electionRes.data;
     const computedStatus = computeElectionStatus(election);
-    const isResultsHidden = Boolean(election.hide_live_results_from_admin) && computedStatus !== "Completed";
+    const isClosed = !election.is_open || election.status === "Completed" || computedStatus === "Completed";
+    const isResultsHidden = Boolean(election.hide_live_results_from_admin) && !isClosed;
 
     const positions = positionsRes.data || [];
     const candidates = candidatesRes.data || [];
