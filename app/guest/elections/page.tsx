@@ -33,9 +33,12 @@ import {
   IconLock,
   IconMail,
   IconHash,
+  IconConfetti,
+  IconSparkles,
 } from "@tabler/icons-react";
 import VoterPicker from "@/components/VoterPicker";
 import MediaPickerModal from "@/components/cms/MediaPickerModal";
+import GlitterConfetti from "@/components/GlitterConfetti";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import {
@@ -2440,7 +2443,7 @@ function VotersTab({
    ══════════════════════════════════════════════════════════════════════ */
 
 interface ResultsData {
-  election: { id: string; title: string; status: string; election_date: string | null; start_time: string | null; end_time: string | null; hide_live_results_from_admin?: boolean };
+  election: { id: string; title: string; status: string; is_open?: boolean; election_date: string | null; start_time: string | null; end_time: string | null; hide_live_results_from_admin?: boolean };
   is_results_hidden?: boolean;
   turnout: {
     total_voters: number;
@@ -2521,6 +2524,8 @@ function ResultsTab({ electionId }: { electionId: string }) {
   const [refreshing, setRefreshing] = useState(false);
   const [selectedPositionId, setSelectedPositionId] = useState<string>("");
   const [resultsView, setResultsView] = useState<"chart" | "list">("chart");
+  const [confettiBurstKey, setConfettiBurstKey] = useState<number>(0);
+  const firedConfettiRef = useRef(false);
 
   const fetchResults = async (isRefresh = false) => {
     if (isRefresh) setRefreshing(true); else setLoading(true);
@@ -2529,7 +2534,15 @@ function ResultsTab({ electionId }: { electionId: string }) {
         headers: electionAuthHeaders(electionId),
         cache: "no-store",
       });
-      if (res.ok) setData(await res.json());
+      if (res.ok) {
+        const json = await res.json();
+        setData(json);
+        const isDone = json?.election?.status === "Completed" || json?.election?.is_open === false;
+        if (isDone && !firedConfettiRef.current) {
+          firedConfettiRef.current = true;
+          setConfettiBurstKey((k) => k + 1);
+        }
+      }
     } catch {}
     setLoading(false);
     setRefreshing(false);
@@ -2814,8 +2827,43 @@ function ResultsTab({ electionId }: { electionId: string }) {
     .filter((c) => c.id !== "placeholder")
     .reduce((acc, c) => acc + c.votes, 0);
 
+  const isElectionDone =
+    Boolean(data) &&
+    (data?.election.status === "Completed" || data?.election.is_open === false);
+
   return (
     <div className="space-y-6">
+      {confettiBurstKey > 0 && <GlitterConfetti key={confettiBurstKey} />}
+
+      {/* Celebratory Banner on Completion */}
+      {isElectionDone && (
+        <div className="bg-gradient-to-r from-emerald-500/10 via-purple-500/10 to-pink-500/10 border border-emerald-500/20 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xs">
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-emerald-200">
+              <IconConfetti size={22} />
+            </div>
+            <div>
+              <h4 className="text-sm font-black text-gray-900 tracking-tight flex items-center gap-2">
+                Election Concluded &amp; Results Certified
+                <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black uppercase tracking-wider">
+                  Final
+                </span>
+              </h4>
+              <p className="text-xs text-gray-500 font-medium mt-0.5">
+                Voting is officially closed. All ballots are counted, winner standings calculated, and the official report is ready for export.
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => setConfettiBurstKey((prev) => prev + 1)}
+            className="px-4 py-2 rounded-xl bg-white hover:bg-gray-50 text-gray-800 text-xs font-bold border border-gray-200 shadow-xs transition-all flex items-center gap-1.5 shrink-0 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+          >
+            <IconSparkles size={14} className="text-amber-500" />
+            Celebrate
+          </button>
+        </div>
+      )}
+
       {/* Refresh bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <p className="text-xs text-gray-400 font-medium">
