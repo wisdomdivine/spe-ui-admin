@@ -833,25 +833,41 @@ function MiniStat({
 }
 
 function MiniChart({ data }: { data: DailyPoint[] }) {
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const maxVal = Math.max(...data.map((d) => Math.max(d.sent, d.opens, d.clicks)), 1);
+  const activeItem = hoveredIndex !== null ? data[hoveredIndex] : data[data.length - 1];
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-6 text-xs font-bold text-gray-400">
-        <span className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-blue-600 dark:bg-blue-500" /> Sent
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 dark:bg-emerald-400" /> Opens
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-purple-500 dark:bg-purple-400" /> Clicks
-        </span>
+      {/* Legend & Active Readout */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-6 text-xs font-bold text-gray-400">
+          <span className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-500" /> Sent
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400" /> Opens
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-purple-500 dark:bg-purple-400" /> Clicks
+          </span>
+        </div>
+
+        {activeItem && (
+          <div className="text-xs font-medium text-gray-500 dark:text-gray-400">
+            <span className="font-bold text-gray-900 dark:text-white">
+              {new Date(activeItem.date + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+            </span>
+            : {activeItem.sent} sent · {activeItem.opens} opens · {activeItem.clicks} clicks
+          </div>
+        )}
       </div>
 
-      <div className="overflow-x-auto pb-2">
-        <div className="flex items-end justify-start gap-3 sm:gap-6 h-48 sm:h-56 pt-6 pb-2 min-w-full">
+      {/* Bars row */}
+      <div className="overflow-x-auto pb-1">
+        <div className="flex items-end justify-start gap-4 sm:gap-8 h-40 pt-4 pb-1 min-w-full">
           {data.map((d, i) => {
+            const isHovered = hoveredIndex === i;
             const sentH = maxVal > 0 ? (d.sent / maxVal) * 100 : 0;
             const openH = maxVal > 0 ? (d.opens / maxVal) * 100 : 0;
             const clickH = maxVal > 0 ? (d.clicks / maxVal) * 100 : 0;
@@ -864,63 +880,60 @@ function MiniChart({ data }: { data: DailyPoint[] }) {
             return (
               <div
                 key={d.date || i}
-                className="flex-1 min-w-[70px] max-w-[140px] h-full flex flex-col items-center justify-end gap-2 group relative"
+                onMouseEnter={() => setHoveredIndex(i)}
+                onMouseLeave={() => setHoveredIndex(null)}
+                className="flex flex-col items-center justify-end h-full gap-2 cursor-pointer group shrink-0 min-w-[56px]"
               >
-                {/* Tooltip */}
-                <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-[10px] font-bold py-1.5 px-3 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-20 shadow-lg border border-gray-800">
-                  {dateLabel}: {d.sent} sent · {d.opens} opens · {d.clicks} clicks
-                </div>
-
-                {/* Bars group */}
-                <div className="w-full flex-1 flex items-end justify-center gap-1.5 px-1 py-1 rounded-xl bg-gray-50/60 dark:bg-[#1a1a32]/60 border border-gray-100 dark:border-gray-800/40">
-                  {/* Sent Bar */}
-                  <div className="flex-1 flex flex-col justify-end items-center h-full">
+                {/* Bars group without any bounding box or border */}
+                <div className="flex items-end justify-center gap-1.5 h-full px-1">
+                  <div className="w-2 sm:w-2.5 flex flex-col justify-end h-full">
                     <motion.div
                       initial={{ height: "0%" }}
-                      animate={{ height: d.sent > 0 ? `${Math.max(sentH, 8)}%` : "3px" }}
-                      transition={{ duration: 0.4, ease: "easeOut" }}
-                      className={`w-full rounded-md transition-all ${
+                      animate={{ height: d.sent > 0 ? `${Math.max(sentH, 6)}%` : "2px" }}
+                      transition={{ duration: 0.3, ease: "easeOut" }}
+                      className={`w-full rounded-t-sm transition-opacity ${
                         d.sent > 0
-                          ? "bg-blue-600 hover:bg-blue-700 dark:bg-blue-500"
-                          : "bg-gray-200 dark:bg-gray-700/50"
+                          ? isHovered ? "bg-blue-500 opacity-100" : "bg-blue-600 dark:bg-blue-500 opacity-90"
+                          : "bg-gray-100 dark:bg-gray-800"
                       }`}
-                      title={`Sent: ${d.sent}`}
                     />
                   </div>
 
-                  {/* Opens Bar */}
-                  <div className="flex-1 flex flex-col justify-end items-center h-full">
+                  <div className="w-2 sm:w-2.5 flex flex-col justify-end h-full">
                     <motion.div
                       initial={{ height: "0%" }}
-                      animate={{ height: d.opens > 0 ? `${Math.max(openH, 8)}%` : "3px" }}
-                      transition={{ duration: 0.4, ease: "easeOut" }}
-                      className={`w-full rounded-md transition-all ${
+                      animate={{ height: d.opens > 0 ? `${Math.max(openH, 6)}%` : "2px" }}
+                      transition={{ duration: 0.3, ease: "easeOut" }}
+                      className={`w-full rounded-t-sm transition-opacity ${
                         d.opens > 0
-                          ? "bg-emerald-500 hover:bg-emerald-600 dark:bg-emerald-400"
-                          : "bg-gray-200 dark:bg-gray-700/50"
+                          ? isHovered ? "bg-emerald-400 opacity-100" : "bg-emerald-500 dark:bg-emerald-400 opacity-90"
+                          : "bg-gray-100 dark:bg-gray-800"
                       }`}
-                      title={`Opens: ${d.opens}`}
                     />
                   </div>
 
-                  {/* Clicks Bar */}
-                  <div className="flex-1 flex flex-col justify-end items-center h-full">
+                  <div className="w-2 sm:w-2.5 flex flex-col justify-end h-full">
                     <motion.div
                       initial={{ height: "0%" }}
-                      animate={{ height: d.clicks > 0 ? `${Math.max(clickH, 8)}%` : "3px" }}
-                      transition={{ duration: 0.4, ease: "easeOut" }}
-                      className={`w-full rounded-md transition-all ${
+                      animate={{ height: d.clicks > 0 ? `${Math.max(clickH, 6)}%` : "2px" }}
+                      transition={{ duration: 0.3, ease: "easeOut" }}
+                      className={`w-full rounded-t-sm transition-opacity ${
                         d.clicks > 0
-                          ? "bg-purple-500 hover:bg-purple-600 dark:bg-purple-400"
-                          : "bg-gray-200 dark:bg-gray-700/50"
+                          ? isHovered ? "bg-purple-400 opacity-100" : "bg-purple-500 dark:bg-purple-400 opacity-90"
+                          : "bg-gray-100 dark:bg-gray-800"
                       }`}
-                      title={`Clicks: ${d.clicks}`}
                     />
                   </div>
                 </div>
 
                 {/* Date Label */}
-                <span className="text-[10px] font-bold text-gray-400 truncate max-w-full">
+                <span
+                  className={`text-[11px] font-bold transition-colors ${
+                    isHovered
+                      ? "text-gray-900 dark:text-white"
+                      : "text-gray-400 dark:text-gray-500"
+                  }`}
+                >
                   {dateLabel}
                 </span>
               </div>
