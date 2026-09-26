@@ -8,20 +8,18 @@ import {
   IconEye,
   IconPointer,
   IconAlertTriangle,
-  IconTrendingUp,
   IconClock,
-  IconCircleCheck,
   IconCircleX,
   IconLoader2,
   IconChartBar,
   IconExternalLink,
   IconChevronDown,
   IconChevronUp,
-  IconFilter,
   IconRefresh,
   IconRotate2,
   IconSend,
   IconTrash,
+  IconCheck,
 } from "@tabler/icons-react";
 import CustomDropdown from "@/components/CustomDropdown";
 
@@ -272,7 +270,6 @@ export default function EmailAnalyticsPage() {
   }, [fetchAnalytics]);
 
   const fmt = (n: number) => n.toLocaleString();
-  const pct = (n: number, d: number) => (d > 0 ? ((n / d) * 100).toFixed(1) + "%" : "-");
 
   return (
     <div className="p-4 sm:p-6 lg:p-12">
@@ -281,11 +278,11 @@ export default function EmailAnalyticsPage() {
         animate={{ opacity: 1, y: 0 }}
         className="max-w-7xl mx-auto space-y-8"
       >
-        {/* ── Header ── */}
+        {/* Header */}
         <header className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-3">
-              <h2 className="text-3xl sm:text-4xl font-black text-gray-900 tracking-tight">Email Analytics</h2>
+              <h2 className="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white tracking-tight">Email Analytics</h2>
             </div>
             <p className="text-gray-500 font-medium text-sm sm:text-base">
               Track open rates, click rates, and delivery metrics across campaigns.
@@ -406,7 +403,6 @@ export default function EmailAnalyticsPage() {
         ) : (
           <>
             {/* Delivery in progress banner */}
-
             {totals && totals.totalPending > 0 && (
               <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6">
                 <div>
@@ -438,10 +434,9 @@ export default function EmailAnalyticsPage() {
               </div>
             )}
 
-            {/* ── KPI Cards ── */}
+            {/* KPI Cards */}
             {totals && (
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-
                 <KpiCard
                   icon={IconSend}
                   label="Sent"
@@ -477,30 +472,37 @@ export default function EmailAnalyticsPage() {
               </div>
             )}
 
-            {/* ── Sparkline Chart ── */}
-            {daily.length > 1 && (
-              <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm p-4 sm:p-8">
-                <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest mb-6">
+            {/* Daily Activity */}
+            {daily.length > 0 && (
+              <div className="bg-white dark:bg-[#131326] rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent p-4 sm:p-8">
+                <h3 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-widest mb-6">
                   Daily Activity
                 </h3>
                 <MiniChart data={daily} />
               </div>
             )}
 
-            {/* ── Campaign List ── */}
-            <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm overflow-hidden">
+            {/* Campaign List */}
+            <div className="bg-white dark:bg-[#131326] rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent overflow-hidden">
               <div className="p-4 sm:p-6 pb-4 border-b border-gray-50 dark:border-transparent flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   {campaigns.length > 0 && (
-                    <input
-                      type="checkbox"
-                      checked={campaigns.length > 0 && selectedBatchIds.size === campaigns.length}
-                      onChange={toggleSelectAll}
-                      className="w-4 h-4 rounded text-blue-600 border-gray-300 focus:ring-blue-500 cursor-pointer"
+                    <button
+                      type="button"
+                      onClick={toggleSelectAll}
+                      className={`w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-all cursor-pointer ${
+                        selectedBatchIds.size === campaigns.length && campaigns.length > 0
+                          ? "bg-blue-600 border-blue-600"
+                          : "border-gray-300 dark:border-gray-600 hover:border-blue-400"
+                      }`}
                       title="Select all campaigns"
-                    />
+                    >
+                      {selectedBatchIds.size === campaigns.length && campaigns.length > 0 && (
+                        <IconCheck size={12} className="text-white stroke-[3]" />
+                      )}
+                    </button>
                   )}
-                  <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest flex items-center gap-2">
+                  <h3 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-widest flex items-center gap-2">
                     <IconMail size={14} className="text-blue-500" /> Campaigns
                   </h3>
                 </div>
@@ -514,7 +516,7 @@ export default function EmailAnalyticsPage() {
                       type="button"
                       onClick={handleBulkDelete}
                       disabled={bulkDeleting}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 text-red-700 text-xs font-bold hover:bg-red-100 disabled:opacity-50 transition-colors"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 text-red-700 text-xs font-bold hover:bg-red-100 disabled:opacity-50 transition-colors cursor-pointer"
                     >
                       {bulkDeleting ? (
                         <IconLoader2 size={13} className="animate-spin" />
@@ -529,9 +531,9 @@ export default function EmailAnalyticsPage() {
 
               {campaigns.length === 0 ? (
                 <div className="text-center py-20">
-                  <IconMail size={48} className="mx-auto text-gray-200 mb-4" />
+                  <IconMail size={48} className="mx-auto text-gray-200 dark:text-gray-800 mb-4" />
                   <p className="text-gray-400 font-bold">No campaigns found</p>
-                  <p className="text-gray-300 text-sm mt-1">
+                  <p className="text-gray-300 dark:text-gray-700 text-sm mt-1">
                     Send your first email campaign to see analytics here.
                   </p>
                 </div>
@@ -582,25 +584,25 @@ function KpiCard({
   color: "blue" | "emerald" | "violet" | "red" | "amber";
 }) {
   const colorMap = {
-    blue: "bg-blue-50 text-blue-600",
-    emerald: "bg-emerald-50 text-emerald-600",
-    violet: "bg-violet-50 text-violet-600",
-    red: "bg-red-50 text-red-600",
-    amber: "bg-amber-50 text-amber-600",
+    blue: "bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400",
+    emerald: "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400",
+    violet: "bg-violet-50 text-violet-600 dark:bg-violet-950/40 dark:text-violet-400",
+    red: "bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400",
+    amber: "bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400",
   };
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-white rounded-2xl border border-gray-100 dark:border-transparent shadow-sm p-4 sm:p-6"
+      className="bg-white dark:bg-[#131326] rounded-2xl border border-gray-100 dark:border-transparent shadow-sm p-4 sm:p-6"
     >
       <div className="flex items-center gap-3 mb-2 sm:mb-3">
         <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center ${colorMap[color]}`}>
           <Icon size={16} />
         </div>
       </div>
-      <p className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">{value}</p>
+      <p className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white tracking-tight">{value}</p>
       <p className="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-widest mt-1">{label}</p>
       {sub && <p className="text-[10px] sm:text-xs text-gray-400 mt-1">{sub}</p>}
     </motion.div>
@@ -635,31 +637,29 @@ function CampaignRow({
   selected?: boolean;
   onToggleSelect?: () => void;
 }) {
-
   const openRate = c.sent > 0 ? ((c.uniqueOpens / c.sent) * 100).toFixed(1) : "0";
   const clickRate = c.sent > 0 ? ((c.clicks / c.sent) * 100).toFixed(1) : "0";
-
-  const sourceColors: Record<string, string> = {
-    newsletter: "bg-blue-50 text-blue-600",
-    voters: "bg-emerald-50 text-emerald-600",
-  };
-
   const failures = c.failedDeliveries ?? [];
 
   return (
     <div>
-      <div className={`flex flex-col sm:flex-row items-stretch transition-colors ${selected ? "bg-blue-50/30" : "hover:bg-gray-50"}`}>
+      <div className={`flex flex-col sm:flex-row items-stretch transition-colors ${selected ? "bg-blue-50/30 dark:bg-blue-950/20" : "hover:bg-gray-50 dark:hover:bg-gray-900/30"}`}>
         <div className="flex items-center pl-4 sm:pl-6 py-4 shrink-0">
-          <input
-            type="checkbox"
-            checked={!!selected}
-            onChange={(e) => {
+          <button
+            type="button"
+            onClick={(e) => {
               e.stopPropagation();
               onToggleSelect?.();
             }}
-            className="w-4 h-4 rounded text-blue-600 border-gray-300 focus:ring-blue-500 cursor-pointer"
+            className={`w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-all cursor-pointer ${
+              selected
+                ? "bg-blue-600 border-blue-600"
+                : "border-gray-300 dark:border-gray-600 hover:border-blue-400"
+            }`}
             title="Select campaign"
-          />
+          >
+            {selected && <IconCheck size={12} className="text-white stroke-[3]" />}
+          </button>
         </div>
         <button
           type="button"
@@ -668,12 +668,8 @@ function CampaignRow({
         >
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-3 mb-1.5">
-              <h4 className="font-bold text-gray-900 truncate">{c.subject}</h4>
-              <span
-                className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0 ${
-                  sourceColors[c.source] || "bg-gray-100 text-gray-500"
-                }`}
-              >
+              <h4 className="font-bold text-gray-900 dark:text-white truncate">{c.subject}</h4>
+              <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0 bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400">
                 {c.source}
               </span>
             </div>
@@ -709,11 +705,11 @@ function CampaignRow({
 
           <div className="flex items-center gap-4 sm:gap-6 text-center self-start sm:self-auto shrink-0">
             <div>
-              <p className="text-base sm:text-lg font-black text-gray-900">{openRate}%</p>
+              <p className="text-base sm:text-lg font-black text-gray-900 dark:text-white">{openRate}%</p>
               <p className="text-[9px] sm:text-[10px] font-bold text-gray-400 uppercase">Opens</p>
             </div>
             <div>
-              <p className="text-base sm:text-lg font-black text-gray-900">{clickRate}%</p>
+              <p className="text-base sm:text-lg font-black text-gray-900 dark:text-white">{clickRate}%</p>
               <p className="text-[9px] sm:text-[10px] font-bold text-gray-400 uppercase">Clicks</p>
             </div>
           </div>
@@ -725,7 +721,7 @@ function CampaignRow({
               type="button"
               onClick={onSendPending}
               disabled={processing}
-              className="flex items-center gap-1.5 rounded-xl bg-blue-50 text-blue-700 px-3 py-1.5 sm:py-2 text-xs font-black uppercase tracking-wide hover:bg-blue-100 disabled:opacity-60 transition-colors"
+              className="flex items-center gap-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 px-3 py-1.5 sm:py-2 text-xs font-black uppercase tracking-wide hover:bg-blue-100 disabled:opacity-60 transition-colors"
             >
               {processing ? <IconLoader2 size={14} className="animate-spin" /> : <IconSend size={14} />}
               Send Remaining ({c.pending})
@@ -736,7 +732,7 @@ function CampaignRow({
               type="button"
               onClick={onRetryFailed}
               disabled={retrying}
-              className="flex items-center gap-1.5 rounded-xl bg-red-50 text-red-700 px-3 py-1.5 sm:py-2 text-xs font-black uppercase tracking-wide hover:bg-red-100 disabled:opacity-60 transition-colors"
+              className="flex items-center gap-1.5 rounded-xl bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 px-3 py-1.5 sm:py-2 text-xs font-black uppercase tracking-wide hover:bg-red-100 disabled:opacity-60 transition-colors"
             >
               {retrying ? <IconLoader2 size={14} className="animate-spin" /> : <IconRotate2 size={14} />}
               Retry failed
@@ -761,7 +757,7 @@ function CampaignRow({
           <button
             type="button"
             onClick={onToggle}
-            className="text-gray-400 hover:text-gray-600 p-1.5 rounded-lg"
+            className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 p-1.5 rounded-lg"
             aria-expanded={expanded}
           >
             {expanded ? <IconChevronUp size={18} /> : <IconChevronDown size={18} />}
@@ -789,12 +785,8 @@ function CampaignRow({
                 <div className="mb-6">
                   <h5 className="text-[10px] font-black text-red-600 dark:text-red-400 uppercase tracking-widest mb-3 flex items-center gap-2">
                     <IconAlertTriangle size={12} />
-                    Delivery failures (SMTP / recipient)
+                    Delivery failures
                   </h5>
-                  <p className="text-xs text-gray-500 dark:text-gray-300 mb-3">
-                    These addresses did not accept the message. The error below is what the mail server returned (e.g.
-                    invalid mailbox, quota, or greylisting).
-                  </p>
                   <div className="space-y-2">
                     {failures.map((f) => (
                       <div
@@ -867,65 +859,107 @@ function MiniStat({
 }
 
 /* ═══════════════════════════════════════════════════════
-   MINI CHART (pure CSS bar chart)
+   MINI CHART
    ═══════════════════════════════════════════════════════ */
 function MiniChart({ data }: { data: DailyPoint[] }) {
-  const maxSent = Math.max(...data.map((d) => d.sent), 1);
-  const maxOpens = Math.max(...data.map((d) => d.opens), 1);
+  const maxVal = Math.max(...data.map((d) => Math.max(d.sent, d.opens, d.clicks)), 1);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {/* Legend */}
       <div className="flex items-center gap-6 text-xs font-bold text-gray-400">
         <span className="flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded-sm bg-blue-500" /> Sent
+          <span className="w-2.5 h-2.5 rounded-full bg-blue-600 dark:bg-blue-500" /> Sent
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded-sm bg-emerald-500" /> Opens
+          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 dark:bg-emerald-400" /> Opens
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded-sm bg-violet-500" /> Clicks
+          <span className="w-2.5 h-2.5 rounded-full bg-purple-500 dark:bg-purple-400" /> Clicks
         </span>
       </div>
 
       {/* Chart */}
-      <div className="flex items-end gap-1 h-32">
-        {data.map((d, i) => {
-          const sentH = (d.sent / maxSent) * 100;
-          const openH = (d.opens / maxSent) * 100;
-          const clickH = (d.clicks / maxSent) * 100;
+      <div className="overflow-x-auto pb-2">
+        <div className="flex items-end justify-start gap-3 sm:gap-6 h-48 sm:h-56 pt-6 pb-2 min-w-full">
+          {data.map((d, i) => {
+            const sentH = maxVal > 0 ? (d.sent / maxVal) * 100 : 0;
+            const openH = maxVal > 0 ? (d.opens / maxVal) * 100 : 0;
+            const clickH = maxVal > 0 ? (d.clicks / maxVal) * 100 : 0;
 
-          return (
-            <div
-              key={i}
-              className="flex-1 flex items-end gap-px group relative"
-              title={`${d.date}: ${d.sent} sent, ${d.opens} opens, ${d.clicks} clicks`}
-            >
-              <div
-                className="flex-1 bg-blue-200 group-hover:bg-blue-500 rounded-t transition-colors"
-                style={{ height: `${Math.max(sentH, 2)}%` }}
-              />
-              <div
-                className="flex-1 bg-emerald-200 group-hover:bg-emerald-500 rounded-t transition-colors"
-                style={{ height: `${Math.max(openH, 2)}%` }}
-              />
-              <div
-                className="flex-1 bg-violet-200 group-hover:bg-violet-500 rounded-t transition-colors"
-                style={{ height: `${Math.max(clickH, 2)}%` }}
-              />
-            </div>
-          );
-        })}
-      </div>
+            const dateLabel = new Date(d.date + "T00:00:00").toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+            });
 
-      {/* X-axis labels (first, middle, last) */}
-      {data.length > 2 && (
-        <div className="flex justify-between text-[10px] text-gray-300 font-medium">
-          <span>{data[0].date}</span>
-          <span>{data[Math.floor(data.length / 2)].date}</span>
-          <span>{data[data.length - 1].date}</span>
+            return (
+              <div
+                key={d.date || i}
+                className="flex-1 min-w-[70px] max-w-[140px] h-full flex flex-col items-center justify-end gap-2 group relative"
+              >
+                {/* Tooltip */}
+                <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-[10px] font-bold py-1.5 px-3 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-20 shadow-lg border border-gray-800">
+                  {dateLabel}: {d.sent} sent · {d.opens} opens · {d.clicks} clicks
+                </div>
+
+                {/* Bars group */}
+                <div className="w-full flex-1 flex items-end justify-center gap-1.5 px-1 py-1 rounded-xl bg-gray-50/60 dark:bg-[#1a1a32]/60 border border-gray-100 dark:border-gray-800/40">
+                  {/* Sent Bar */}
+                  <div className="flex-1 flex flex-col justify-end items-center h-full">
+                    <motion.div
+                      initial={{ height: "0%" }}
+                      animate={{ height: d.sent > 0 ? `${Math.max(sentH, 8)}%` : "3px" }}
+                      transition={{ duration: 0.4, ease: "easeOut" }}
+                      className={`w-full rounded-md transition-all ${
+                        d.sent > 0
+                          ? "bg-blue-600 hover:bg-blue-700 dark:bg-blue-500"
+                          : "bg-gray-200 dark:bg-gray-700/50"
+                      }`}
+                      title={`Sent: ${d.sent}`}
+                    />
+                  </div>
+
+                  {/* Opens Bar */}
+                  <div className="flex-1 flex flex-col justify-end items-center h-full">
+                    <motion.div
+                      initial={{ height: "0%" }}
+                      animate={{ height: d.opens > 0 ? `${Math.max(openH, 8)}%` : "3px" }}
+                      transition={{ duration: 0.4, ease: "easeOut" }}
+                      className={`w-full rounded-md transition-all ${
+                        d.opens > 0
+                          ? "bg-emerald-500 hover:bg-emerald-600 dark:bg-emerald-400"
+                          : "bg-gray-200 dark:bg-gray-700/50"
+                      }`}
+                      title={`Opens: ${d.opens}`}
+                    />
+                  </div>
+
+                  {/* Clicks Bar */}
+                  <div className="flex-1 flex flex-col justify-end items-center h-full">
+                    <motion.div
+                      initial={{ height: "0%" }}
+                      animate={{ height: d.clicks > 0 ? `${Math.max(clickH, 8)}%` : "3px" }}
+                      transition={{ duration: 0.4, ease: "easeOut" }}
+                      className={`w-full rounded-md transition-all ${
+                        d.clicks > 0
+                          ? "bg-purple-500 hover:bg-purple-600 dark:bg-purple-400"
+                          : "bg-gray-200 dark:bg-gray-700/50"
+                      }`}
+                      title={`Clicks: ${d.clicks}`}
+                    />
+                  </div>
+                </div>
+
+                {/* Date Label */}
+                <span className="text-[10px] font-bold text-gray-400 truncate max-w-full">
+                  {dateLabel}
+                </span>
+              </div>
+            );
+          })}
         </div>
-      )}
+      </div>
     </div>
   );
 }
+
