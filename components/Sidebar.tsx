@@ -53,7 +53,7 @@ const SidebarItem = ({
       } transition-colors duration-200 ${
         isActive 
           ? "text-white" 
-          : "text-gray-400 hover:bg-gray-50/80 hover:text-gray-900"
+          : "text-gray-400 dark:text-gray-400 hover:bg-gray-50/80 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-white"
       }`}
     >
       {isActive && (
@@ -71,13 +71,13 @@ const SidebarItem = ({
       )}
       <div className={`relative z-10 flex items-center ${collapsed ? "justify-center" : "space-x-4"}`}>
         <div className={`transition-transform duration-200 ${
-          isActive ? "text-white scale-110" : "text-gray-400 group-hover:text-gray-900"
+          isActive ? "text-white scale-110" : "text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"
         }`}>
           <Icon size={20} strokeWidth={isActive ? 2.5 : 1.8} />
         </div>
         {!collapsed && (
           <span className={`text-xs uppercase tracking-widest transition-all duration-200 ${
-            isActive ? "font-black text-white" : "font-bold text-gray-500 group-hover:text-gray-900"
+            isActive ? "font-black text-white" : "font-bold text-gray-500 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"
           }`}>
             {label}
           </span>
@@ -91,7 +91,7 @@ const SidebarItem = ({
             className={`transition-all duration-200 ${
               isActive 
                 ? "text-white/80 translate-x-0 opacity-100" 
-                : "text-gray-300 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0"
+                : "text-gray-300 dark:text-gray-600 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0"
             }`} 
           />
         </div>
@@ -161,7 +161,7 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
       <div className={`${collapsed ? "p-4 mb-2 flex flex-col items-center gap-2" : "p-8 lg:p-10 mb-4 lg:mb-6 flex items-center justify-between"}`}>
         {!collapsed && (
           <Link href={role === "guest" ? "/guest/media" : "/"} className="block">
-            <h1 className="text-xl font-black text-gray-900 tracking-tight leading-none mb-1">SPEUI</h1>
+            <h1 className="text-xl font-black text-gray-900 dark:text-white tracking-tight leading-none mb-1">SPEUI</h1>
             <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest leading-none">
               {role === "guest" ? "Guest Admin" : "Admin Panel"}
             </p>
@@ -172,7 +172,7 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
           <button
             onClick={onToggleCollapse}
             title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className={`p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-colors flex items-center justify-center ${collapsed ? "w-10 h-10" : ""}`}
+            className={`p-2 text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-white/5 rounded-xl transition-colors flex items-center justify-center cursor-pointer ${collapsed ? "w-10 h-10" : ""}`}
           >
             {collapsed ? <IconChevronsRight size={18} /> : <IconChevronsLeft size={18} />}
           </button>
@@ -182,7 +182,7 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
       {/* Navigation */}
       <LayoutGroup id="desktop-sidebar">
         <nav className={`flex-1 ${collapsed ? "px-2" : "px-4 lg:px-6"} space-y-2`}>
-          {!collapsed && <p className="px-6 text-[10px] font-black text-gray-300 uppercase tracking-[0.2em] mb-4">Main Menu</p>}
+          {!collapsed && <p className="px-6 text-[10px] font-black text-gray-300 dark:text-gray-600 uppercase tracking-[0.2em] mb-4">Main Menu</p>}
           {menuItems.map((item) => (
             <SidebarItem
               key={item.href}
@@ -208,7 +208,7 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
     <>
       <div className="p-8 lg:p-10 mb-4 lg:mb-6 flex items-center justify-between">
         <Link href={role === "guest" ? "/guest/media" : "/"} onClick={onMobileClose} className="block">
-          <h1 className="text-xl font-black text-gray-900 tracking-tight leading-none mb-1">SPEUI</h1>
+          <h1 className="text-xl font-black text-gray-900 dark:text-white tracking-tight leading-none mb-1">SPEUI</h1>
           <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest leading-none">
             {role === "guest" ? "Guest Admin" : "Admin Panel"}
           </p>
@@ -217,7 +217,7 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
           <ThemeToggle />
           <button
             onClick={onMobileClose}
-            className="lg:hidden p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-colors flex items-center justify-center w-10 h-10"
+            className="lg:hidden p-2 text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-white/5 rounded-xl transition-colors flex items-center justify-center w-10 h-10 cursor-pointer"
           >
             <IconX size={20} />
           </button>
@@ -226,7 +226,7 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
 
       <LayoutGroup id="mobile-sidebar">
         <nav className="flex-1 px-4 lg:px-6 space-y-2">
-          <p className="px-6 text-[10px] font-black text-gray-300 uppercase tracking-[0.2em] mb-4">Main Menu</p>
+          <p className="px-6 text-[10px] font-black text-gray-300 dark:text-gray-600 uppercase tracking-[0.2em] mb-4">Main Menu</p>
           {menuItems.map((item) => (
             <SidebarItem
               key={item.href}
@@ -250,7 +250,7 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
     <>
       {/* Desktop sidebar - always visible */}
       <aside
-        className="hidden lg:flex h-screen bg-white flex-col fixed top-0 left-0 z-40 overflow-y-auto scrollbar-hide transition-all duration-300 border-none"
+        className="hidden lg:flex h-screen bg-white dark:bg-[#0f0f1c] flex-col fixed top-0 left-0 z-40 overflow-y-auto scrollbar-hide transition-all duration-300 border-none"
         style={{ width: collapsed ? "5rem" : "20rem" }}
       >
         {desktopContent}
@@ -266,14 +266,14 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               onClick={onMobileClose}
-              className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm lg:hidden"
+              className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden"
             />
             <motion.aside
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="fixed top-0 left-0 z-50 w-80 max-w-[85vw] h-screen bg-white flex flex-col overflow-y-auto scrollbar-hide lg:hidden border-none"
+              className="fixed top-0 left-0 z-50 w-80 max-w-[85vw] h-screen bg-white dark:bg-[#0f0f1c] flex flex-col overflow-y-auto scrollbar-hide lg:hidden border-none"
             >
               {mobileContent}
             </motion.aside>

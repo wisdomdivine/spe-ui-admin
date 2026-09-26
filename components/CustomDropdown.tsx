@@ -49,7 +49,7 @@ export default function CustomDropdown<T extends string | number>({
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className={`w-full bg-white border border-gray-200 rounded-2xl px-4 py-3 font-bold text-sm text-gray-700 flex items-center justify-between gap-3 focus:border-blue-500 outline-none transition-colors hover:bg-gray-50/80 cursor-pointer ${buttonClassName}`}
+        className={`w-full bg-white dark:bg-[#131326] border border-gray-200 dark:border-transparent rounded-2xl px-4 py-3 font-bold text-sm text-gray-700 dark:text-gray-200 flex items-center justify-between gap-3 focus:border-blue-500 outline-none transition-colors hover:bg-gray-50/80 dark:hover:bg-white/5 cursor-pointer ${buttonClassName}`}
       >
         <div className="flex items-center gap-2 truncate">
           {icon}
@@ -57,7 +57,7 @@ export default function CustomDropdown<T extends string | number>({
         </div>
         <IconChevronDown
           size={16}
-          className={`text-gray-400 shrink-0 transition-transform duration-150 ${
+          className={`text-gray-400 dark:text-gray-500 shrink-0 transition-transform duration-150 ${
             open ? "rotate-180" : ""
           }`}
         />
@@ -72,7 +72,7 @@ export default function CustomDropdown<T extends string | number>({
             transition={{ duration: 0.12 }}
             className={`absolute z-50 ${
               align === "right" ? "right-0" : "left-0"
-            } mt-2 min-w-full w-max max-w-xs bg-white border border-gray-100 rounded-2xl p-1.5 space-y-0.5 max-h-60 overflow-y-auto`}
+            } mt-2 min-w-full w-max max-w-xs bg-white dark:bg-[#131326] border border-gray-100 dark:border-gray-800 rounded-2xl p-1.5 space-y-0.5 max-h-60 overflow-y-auto`}
           >
             {options.map((opt) => {
               const isSelected = String(opt.value) === String(value);
@@ -86,12 +86,12 @@ export default function CustomDropdown<T extends string | number>({
                   }}
                   className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer text-left ${
                     isSelected
-                      ? "bg-blue-50 text-blue-700"
-                      : "text-gray-700 hover:bg-gray-50 hover:text-gray-950"
+                      ? "bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400"
+                      : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5 hover:text-gray-950 dark:hover:text-white"
                   }`}
                 >
                   <span className="truncate">{opt.label}</span>
-                  {isSelected && <IconCheck size={14} className="text-blue-600 shrink-0" />}
+                  {isSelected && <IconCheck size={14} className="text-blue-600 dark:text-blue-400 shrink-0" />}
                 </button>
               );
             })}

@@ -540,13 +540,13 @@ export default function GuestElectionsPage() {
           <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 sm:gap-6 mb-8 sm:mb-10">
             <div className="space-y-1 sm:space-y-2">
               <div className="flex items-center gap-3">
-                <h2 className="text-3xl sm:text-4xl font-black text-gray-900 tracking-tight">Elections</h2>
+                <h2 className="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white tracking-tight">Elections</h2>
               </div>
-              <p className="text-xs sm:text-sm text-gray-500 font-medium">Manage electoral sessions, candidates, and voter rolls.</p>
+              <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 font-medium">Manage electoral sessions, candidates, and voter rolls.</p>
             </div>
             <button
               onClick={() => setShowCreate(true)}
-              className="flex items-center justify-center gap-2 bg-blue-600 text-white px-5 sm:px-6 py-2.5 sm:py-3 rounded-2xl font-bold text-xs sm:text-sm hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200 shrink-0"
+              className="flex items-center justify-center gap-2 bg-blue-600 text-white px-5 sm:px-6 py-2.5 sm:py-3 rounded-2xl font-bold text-xs sm:text-sm hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200 dark:shadow-none shrink-0 cursor-pointer"
             >
               <IconPlus size={18} /> New Election
             </button>
@@ -561,8 +561,8 @@ export default function GuestElectionsPage() {
                 exit={{ opacity: 0, height: 0 }}
                 className="mb-8 overflow-hidden"
               >
-                <div className="bg-white p-5 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm">
-                  <h3 className="text-lg font-black text-gray-900 mb-6">Create Election</h3>
+                <div className="bg-white dark:bg-[#131326] p-5 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm">
+                  <h3 className="text-lg font-black text-gray-900 dark:text-white mb-6">Create Election</h3>
                   <div className="space-y-4">
                     <div>
                       <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Title *</label>
@@ -571,7 +571,7 @@ export default function GuestElectionsPage() {
                         value={newTitle}
                         onChange={(e) => setNewTitle(e.target.value)}
                         placeholder="e.g. 2026 Executive Election"
-                        className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                        className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-white dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                       />
                     </div>
                     <div>
@@ -581,13 +581,13 @@ export default function GuestElectionsPage() {
                         onChange={(e) => setNewDesc(e.target.value)}
                         placeholder="Optional description..."
                         rows={2}
-                        className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none resize-none"
+                        className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-white dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none resize-none"
                       />
                     </div>
 
                     <div>
                       <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                        Access password <span className="text-gray-300 normal-case font-medium">(optional)</span>
+                        Access password <span className="text-gray-300 dark:text-gray-500 normal-case font-medium">(optional)</span>
                       </label>
                       <p className="text-xs text-gray-400 mt-1 mb-2">
                         If set, anyone opening this election in the admin must enter this password (min 6 characters).
@@ -599,7 +599,7 @@ export default function GuestElectionsPage() {
                           value={newAccessPassword}
                           onChange={(e) => { setNewAccessPassword(e.target.value); setCreateError(""); }}
                           placeholder="Leave blank for none"
-                          className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                          className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-white dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                         />
                         <input
                           type="password"
@@ -607,7 +607,7 @@ export default function GuestElectionsPage() {
                           value={newAccessPasswordConfirm}
                           onChange={(e) => { setNewAccessPasswordConfirm(e.target.value); setCreateError(""); }}
                           placeholder="Confirm password"
-                          className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                          className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-white dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                         />
                       </div>
                     </div>
@@ -624,23 +624,23 @@ export default function GuestElectionsPage() {
                         <button
                           type="button"
                           onClick={() => setNewVoterAuthType("matric")}
-                          className={`flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all ${
+                          className={`flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                             newVoterAuthType === "matric"
-                              ? "border-blue-600 bg-blue-50/50 ring-1 ring-blue-600"
-                              : "border-gray-200 hover:border-gray-300 bg-white"
+                              ? "border-blue-600 bg-blue-50/50 dark:bg-blue-950/40 ring-1 ring-blue-600"
+                              : "border-gray-200 dark:border-transparent hover:border-gray-300 dark:hover:border-gray-700 bg-white dark:bg-[#1a1a32]"
                           }`}
                         >
-                          <div className={`mt-0.5 p-2 rounded-lg shrink-0 ${newVoterAuthType === "matric" ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-500"}`}>
+                          <div className={`mt-0.5 p-2 rounded-lg shrink-0 ${newVoterAuthType === "matric" ? "bg-blue-600 text-white" : "bg-gray-100 dark:bg-[#252542] text-gray-500 dark:text-gray-400"}`}>
                             <IconHash size={16} />
                           </div>
                           <div>
                             <div className="flex items-center gap-2">
-                              <span className="text-xs font-bold text-gray-900">Matric Number</span>
+                              <span className="text-xs font-bold text-gray-900 dark:text-white">Matric Number</span>
                               {newVoterAuthType === "matric" && (
-                                <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">Default</span>
+                                <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300">Default</span>
                               )}
                             </div>
-                            <p className="text-[11px] text-gray-500 mt-0.5">
+                            <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
                               Voters authenticate using their student matric number.
                             </p>
                           </div>
@@ -649,20 +649,20 @@ export default function GuestElectionsPage() {
                         <button
                           type="button"
                           onClick={() => setNewVoterAuthType("email")}
-                          className={`flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all ${
+                          className={`flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                             newVoterAuthType === "email"
-                              ? "border-blue-600 bg-blue-50/50 ring-1 ring-blue-600"
-                              : "border-gray-200 hover:border-gray-300 bg-white"
+                              ? "border-blue-600 bg-blue-50/50 dark:bg-blue-950/40 ring-1 ring-blue-600"
+                              : "border-gray-200 dark:border-transparent hover:border-gray-300 dark:hover:border-gray-700 bg-white dark:bg-[#1a1a32]"
                           }`}
                         >
-                          <div className={`mt-0.5 p-2 rounded-lg shrink-0 ${newVoterAuthType === "email" ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-500"}`}>
+                          <div className={`mt-0.5 p-2 rounded-lg shrink-0 ${newVoterAuthType === "email" ? "bg-blue-600 text-white" : "bg-gray-100 dark:bg-[#252542] text-gray-500 dark:text-gray-400"}`}>
                             <IconMail size={16} />
                           </div>
                           <div>
                             <div className="flex items-center gap-2">
-                              <span className="text-xs font-bold text-gray-900">Email Address</span>
+                              <span className="text-xs font-bold text-gray-900 dark:text-white">Email Address</span>
                             </div>
-                            <p className="text-[11px] text-gray-500 mt-0.5">
+                            <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
                               Voters authenticate using their accredited email address.
                             </p>
                           </div>
@@ -671,15 +671,15 @@ export default function GuestElectionsPage() {
                     </div>
 
                     <div>
-                      <div className="flex items-start justify-between gap-4 p-4 rounded-xl border border-gray-200 bg-gray-50/50">
+                      <div className="flex items-start justify-between gap-4 p-4 rounded-xl border border-gray-200 dark:border-transparent bg-gray-50/50 dark:bg-[#1a1a32]">
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
-                            <IconLock size={14} className="text-gray-600" />
-                            <label htmlFor="guest-hide-results-toggle" className="text-xs font-bold text-gray-900 cursor-pointer">
+                            <IconLock size={14} className="text-gray-600 dark:text-gray-400" />
+                            <label htmlFor="guest-hide-results-toggle" className="text-xs font-bold text-gray-900 dark:text-white cursor-pointer">
                               Hide Results from Admin Until Ended
                             </label>
                           </div>
-                          <p className="text-xs text-gray-500">
+                          <p className="text-xs text-gray-500 dark:text-gray-400">
                             When enabled, live voting scores, tallies, and winners remain hidden from all admins while the election is active. Full results unlock automatically once the election is completed. Once created, this cannot be changed.
                           </p>
                         </div>
@@ -691,7 +691,7 @@ export default function GuestElectionsPage() {
                             onChange={(e) => setNewHideResults(e.target.checked)}
                             className="sr-only peer"
                           />
-                          <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                          <div className="w-11 h-6 bg-gray-200 dark:bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
                         </label>
                       </div>
                     </div>
@@ -700,7 +700,7 @@ export default function GuestElectionsPage() {
                     <div>
                       <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
                         <IconCalendar size={10} /> Schedule
-                        <span className="text-gray-300 normal-case font-medium">(optional - set later)</span>
+                        <span className="text-gray-300 dark:text-gray-500 normal-case font-medium">(optional - set later)</span>
                       </label>
                       <div className="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
@@ -710,7 +710,7 @@ export default function GuestElectionsPage() {
                             value={newDate}
                             min={todayStr()}
                             onChange={(e) => { setNewDate(e.target.value); setCreateError(""); }}
-                            className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                            className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-white dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                           />
                         </div>
                         <div>
@@ -719,7 +719,7 @@ export default function GuestElectionsPage() {
                             type="time"
                             value={newStartTime}
                             onChange={(e) => { setNewStartTime(e.target.value); setCreateError(""); }}
-                            className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                            className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-white dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                           />
                         </div>
                         <div>
@@ -728,7 +728,7 @@ export default function GuestElectionsPage() {
                             type="time"
                             value={newEndTime}
                             onChange={(e) => { setNewEndTime(e.target.value); setCreateError(""); }}
-                            className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                            className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-white dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                           />
                         </div>
                       </div>
@@ -736,7 +736,7 @@ export default function GuestElectionsPage() {
 
                     {/* Validation error */}
                     {createError && (
-                      <div className="flex items-center gap-2 text-red-600 bg-red-50 p-3 rounded-xl text-sm font-medium">
+                      <div className="flex items-center gap-2 text-red-600 bg-red-50 dark:bg-red-950/40 dark:text-red-300 p-3 rounded-xl text-sm font-medium">
                         <IconAlertCircle size={14} /> {createError}
                       </div>
                     )}
@@ -744,14 +744,14 @@ export default function GuestElectionsPage() {
                     <div className="flex gap-3 justify-end">
                       <button
                         onClick={() => { setShowCreate(false); setCreateError(""); setNewAccessPassword(""); setNewAccessPasswordConfirm(""); }}
-                        className="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-50"
+                        className="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer"
                       >
                         Cancel
                       </button>
                       <button
                         onClick={handleCreate}
                         disabled={!newTitle.trim() || creating}
-                        className="flex items-center gap-2 bg-blue-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-blue-700 disabled:opacity-50 transition-all"
+                        className="flex items-center gap-2 bg-blue-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-blue-700 disabled:opacity-50 transition-all cursor-pointer"
                       >
                         {creating ? <IconLoader2 size={16} className="animate-spin" /> : <IconPlus size={16} />}
                         Create
@@ -769,10 +769,10 @@ export default function GuestElectionsPage() {
               <IconLoader2 className="animate-spin text-blue-600" size={32} />
             </div>
           ) : elections.length === 0 ? (
-            <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-gray-100">
-              <IconChecklist size={48} className="mx-auto text-gray-200 mb-4" />
+            <div className="text-center py-24 bg-white dark:bg-[#131326] rounded-[3rem] border-2 border-dashed border-gray-100 dark:border-gray-800">
+              <IconChecklist size={48} className="mx-auto text-gray-200 dark:text-gray-700 mb-4" />
               <p className="text-gray-400 font-bold">No elections yet</p>
-              <p className="text-gray-300 text-sm mt-1">Create your first electoral session to get started.</p>
+              <p className="text-gray-300 dark:text-gray-600 text-sm mt-1">Create your first electoral session to get started.</p>
             </div>
           ) : (
             <div className="space-y-4">
@@ -783,7 +783,7 @@ export default function GuestElectionsPage() {
                   key={election.id}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="bg-white p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-50 shadow-sm hover:shadow-lg transition-all group"
+                  className="bg-white dark:bg-[#131326] p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-50 dark:border-transparent shadow-sm hover:shadow-lg transition-all group"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div
@@ -791,7 +791,7 @@ export default function GuestElectionsPage() {
                       onClick={() => openElection(election.id)}
                     >
                       <div className="flex items-center gap-3 mb-2">
-                        <h3 className="text-lg font-black text-gray-900 group-hover:text-blue-600 transition-colors truncate">
+                        <h3 className="text-lg font-black text-gray-900 dark:text-white group-hover:text-blue-600 transition-colors truncate">
                           {election.title}
                         </h3>
                         {timeTag && (
@@ -800,18 +800,18 @@ export default function GuestElectionsPage() {
                           </span>
                         )}
                         {election.has_access_password && (
-                          <span className="text-[10px] font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600 flex items-center gap-1 shrink-0" title="Access password required to open">
+                          <span className="text-[10px] font-bold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center gap-1 shrink-0" title="Access password required to open">
                             <IconLock size={10} /> Protected
                           </span>
                         )}
                         {election.voter_auth_type === "email" ? (
-                          <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 flex items-center gap-1 shrink-0" title="Email authentication">
+                          <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 flex items-center gap-1 shrink-0" title="Email authentication">
                             <IconMail size={10} /> Email Auth
                           </span>
                         ) : null}
                       </div>
                       {election.description && (
-                        <p className="text-sm text-gray-400 font-medium truncate mb-3">{election.description}</p>
+                        <p className="text-sm text-gray-400 dark:text-gray-400 font-medium truncate mb-3">{election.description}</p>
                       )}
                       <div className="flex items-center gap-6 flex-wrap">
                         <span className="text-xs font-bold text-gray-400 flex items-center gap-1.5">
@@ -864,12 +864,12 @@ export default function GuestElectionsPage() {
                           setTogglingId(null);
                         }}
                         disabled={togglingId === election.id || election.status === "Completed"}
-                        className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all ${
+                        className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                           election.status === "Completed"
-                            ? "bg-blue-50 text-blue-700"
+                            ? "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300"
                             : election.is_open
-                              ? "bg-emerald-50 text-emerald-600 hover:bg-emerald-100"
-                              : "bg-gray-50 text-gray-400 hover:bg-gray-100"
+                              ? "bg-emerald-50 text-emerald-600 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-400"
+                              : "bg-gray-50 text-gray-400 hover:bg-gray-100 dark:bg-[#1a1a32] dark:hover:bg-gray-800"
                         } ${(togglingId === election.id || election.status === "Completed") ? "opacity-50 pointer-events-none" : ""}`}
                         title={election.status === "Completed" ? "Completed election" : election.is_open ? "Close election" : "Open election"}
                       >
@@ -884,14 +884,14 @@ export default function GuestElectionsPage() {
                       </button>
                       <button
                         onClick={() => promptDelete(election)}
-                        className="p-2.5 rounded-xl text-gray-300 hover:text-red-600 hover:bg-red-50 transition-all"
+                        className="p-2.5 rounded-xl text-gray-300 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-all cursor-pointer"
                         title="Delete"
                       >
                         <IconTrash size={18} />
                       </button>
                       <button
                         onClick={() => openElection(election.id)}
-                        className="p-2.5 rounded-xl text-gray-300 hover:text-blue-600 hover:bg-blue-50 transition-all"
+                        className="p-2.5 rounded-xl text-gray-300 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/30 transition-all cursor-pointer"
                         title="Manage"
                       >
                         <IconChevronRight size={18} />
@@ -1141,25 +1141,25 @@ function ElectionDetail({
     <div className="p-3 sm:p-6 lg:p-12">
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-6xl mx-auto">
         {/* Back + Header */}
-        <button onClick={onBack} className="flex items-center gap-2 text-xs sm:text-sm font-bold text-gray-400 hover:text-blue-600 mb-4 sm:mb-6 transition-colors">
+        <button onClick={onBack} className="flex items-center gap-2 text-xs sm:text-sm font-bold text-gray-400 hover:text-blue-600 mb-4 sm:mb-6 transition-colors cursor-pointer">
           <IconArrowLeft size={16} /> Back to Elections
         </button>
 
         <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-              <h2 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight break-words">{election.title}</h2>
+              <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white tracking-tight break-words">{election.title}</h2>
               {timeTag && (
                 <span className={`text-[10px] font-bold px-3 py-1 rounded-full shrink-0 ${TIME_TAG_COLORS[timeTag]}`}>
                   {timeTag}
                 </span>
               )}
-              <span className="text-[10px] font-bold px-3 py-1 rounded-full shrink-0 bg-blue-50 text-blue-700 flex items-center gap-1">
+              <span className="text-[10px] font-bold px-3 py-1 rounded-full shrink-0 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 flex items-center gap-1">
                 {election.voter_auth_type === "email" ? <IconMail size={11} /> : <IconHash size={11} />}
                 Auth: {election.voter_auth_type === "email" ? "Email Address" : "Matric Number"}
               </span>
             </div>
-            {election.description && <p className="text-xs sm:text-sm text-gray-500 font-medium mt-1">{election.description}</p>}
+            {election.description && <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 font-medium mt-1">{election.description}</p>}
           </div>
           <div className="flex items-center gap-3 self-start sm:self-auto shrink-0">
             <select
@@ -1168,10 +1168,10 @@ function ElectionDetail({
               onChange={(e) => handleControlStateChange(e.target.value as "Open" | "Closed" | "Completed")}
               className={`px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest border-0 cursor-pointer ${
                 currentControlState === "Open"
-                  ? "bg-emerald-50 text-emerald-700"
+                  ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400"
                   : currentControlState === "Closed"
-                    ? "bg-gray-100 text-gray-500"
-                    : CONTROL_STATUS_COLORS.Completed
+                    ? "bg-gray-100 text-gray-500 dark:bg-[#1a1a32] dark:text-gray-400"
+                    : "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300"
               } ${savingControl ? "opacity-50 pointer-events-none" : ""}`}
             >
               <option value="Open">Open</option>
@@ -1182,7 +1182,7 @@ function ElectionDetail({
               <button
                 type="button"
                 onClick={onDelete}
-                className="px-3.5 py-2.5 rounded-xl text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 hover:text-red-700 transition-colors flex items-center gap-1.5"
+                className="px-3.5 py-2.5 rounded-xl text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 hover:text-red-700 dark:bg-red-950/30 dark:text-red-400 dark:hover:bg-red-900/40 transition-colors flex items-center gap-1.5 cursor-pointer"
                 title="Delete Election"
               >
                 <IconTrash size={15} />
@@ -1192,21 +1192,21 @@ function ElectionDetail({
           </div>
         </header>
 
-        <div className="bg-white p-4 sm:p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm mb-6 sm:mb-8">
+        <div className="bg-white dark:bg-[#131326] p-4 sm:p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm mb-6 sm:mb-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest">Ballot Activity Privacy</h3>
-              <p className="mt-1 text-xs sm:text-sm font-medium text-gray-500">
+              <h3 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-widest">Ballot Activity Privacy</h3>
+              <p className="mt-1 text-xs sm:text-sm font-medium text-gray-500 dark:text-gray-400">
                 Toggle voter names in the voting booth sidebar animation feed.
               </p>
             </div>
             <button
               onClick={handleToggleLiveVoterNames}
               disabled={savingPrivacy}
-              className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-black uppercase tracking-wider transition-all self-start sm:self-auto shrink-0 ${
+              className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-black uppercase tracking-wider transition-all self-start sm:self-auto shrink-0 cursor-pointer ${
                 showLiveVoterNames
-                  ? "bg-blue-50 text-blue-700 hover:bg-blue-100"
-                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                  ? "bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-950/40 dark:text-blue-300"
+                  : "bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-[#1a1a32] dark:text-gray-400"
               } ${savingPrivacy ? "opacity-50 cursor-not-allowed" : ""}`}
             >
               {showLiveVoterNames ? <IconToggleRight size={16} /> : <IconToggleLeft size={16} />}
@@ -1216,9 +1216,9 @@ function ElectionDetail({
         </div>
 
         {/* Schedule Card */}
-        <div className="bg-white p-4 sm:p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm mb-6 sm:mb-8">
+        <div className="bg-white dark:bg-[#131326] p-4 sm:p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm mb-6 sm:mb-8">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest flex items-center gap-2">
+            <h3 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-widest flex items-center gap-2">
               <IconStopwatch size={14} className="text-blue-500" /> Schedule
             </h3>
             {!editingSchedule && (
@@ -1230,7 +1230,7 @@ function ElectionDetail({
                   setSchedError("");
                   setEditingSchedule(true);
                 }}
-                className="flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700 transition-colors"
+                className="flex items-center gap-1.5 text-xs font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 transition-colors cursor-pointer"
               >
                 <IconPencil size={12} /> {election.election_date ? "Edit" : "Set Schedule"}
               </button>
@@ -1242,16 +1242,16 @@ function ElectionDetail({
               <div className="flex flex-wrap items-center gap-4 sm:gap-6">
                 <div className="flex items-center gap-2">
                   <IconCalendar size={16} className="text-gray-400" />
-                  <span className="text-xs sm:text-sm font-bold text-gray-700">{formatDateNice(election.election_date)}</span>
+                  <span className="text-xs sm:text-sm font-bold text-gray-700 dark:text-gray-200">{formatDateNice(election.election_date)}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <IconClock size={16} className="text-gray-400" />
-                  <span className="text-xs sm:text-sm font-bold text-gray-700">{formatTime12(election.start_time.slice(0, 5))}</span>
+                  <span className="text-xs sm:text-sm font-bold text-gray-700 dark:text-gray-200">{formatTime12(election.start_time.slice(0, 5))}</span>
                   <span className="text-gray-400">–</span>
-                  <span className="text-xs sm:text-sm font-bold text-gray-700">{formatTime12(election.end_time.slice(0, 5))}</span>
+                  <span className="text-xs sm:text-sm font-bold text-gray-700 dark:text-gray-200">{formatTime12(election.end_time.slice(0, 5))}</span>
                 </div>
                 {timeTag === "Live" && (
-                  <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-full animate-pulse">
+                  <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1.5 rounded-full animate-pulse">
                     <span className="w-2 h-2 bg-emerald-500 rounded-full" /> Live Now
                   </span>
                 )}
@@ -1269,7 +1269,7 @@ function ElectionDetail({
                     value={schedDate}
                     min={election.election_date ? undefined : todayStr()}
                     onChange={(e) => { setSchedDate(e.target.value); setSchedError(""); }}
-                    className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                    className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-white dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                   />
                 </div>
                 <div>
@@ -1278,7 +1278,7 @@ function ElectionDetail({
                     type="time"
                     value={schedStart}
                     onChange={(e) => { setSchedStart(e.target.value); setSchedError(""); }}
-                    className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                    className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-white dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                   />
                 </div>
                 <div>
@@ -1287,13 +1287,13 @@ function ElectionDetail({
                     type="time"
                     value={schedEnd}
                     onChange={(e) => { setSchedEnd(e.target.value); setSchedError(""); }}
-                    className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                    className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-white dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                   />
                 </div>
               </div>
 
               {schedError && (
-                <div className="flex items-center gap-2 text-red-600 bg-red-50 p-3 rounded-xl text-sm font-medium">
+                <div className="flex items-center gap-2 text-red-600 bg-red-50 dark:bg-red-950/40 dark:text-red-300 p-3 rounded-xl text-sm font-medium">
                   <IconAlertCircle size={14} /> {schedError}
                 </div>
               )}
@@ -1302,14 +1302,14 @@ function ElectionDetail({
                 <button
                   onClick={handleScheduleSave}
                   disabled={schedSaving}
-                  className="flex items-center gap-2 bg-blue-600 text-white px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm hover:bg-blue-700 disabled:opacity-50 transition-all"
+                  className="flex items-center gap-2 bg-blue-600 text-white px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm hover:bg-blue-700 disabled:opacity-50 transition-all cursor-pointer"
                 >
                   {schedSaving ? <IconLoader2 size={14} className="animate-spin" /> : <IconCircleCheck size={14} />}
                   Save Schedule
                 </button>
                 <button
                   onClick={() => { setEditingSchedule(false); setSchedError(""); }}
-                  className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-gray-500 hover:bg-gray-50"
+                  className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1317,7 +1317,7 @@ function ElectionDetail({
                   <button
                     onClick={handleClearSchedule}
                     disabled={schedSaving}
-                    className="ml-auto text-xs font-bold text-red-400 hover:text-red-600 transition-colors"
+                    className="ml-auto text-xs font-bold text-red-400 hover:text-red-600 transition-colors cursor-pointer"
                   >
                     Clear Schedule
                   </button>
@@ -1328,21 +1328,21 @@ function ElectionDetail({
         </div>
 
         {/* Tabs */}
-        <div className="flex items-center gap-1.5 sm:gap-2 bg-white p-1.5 rounded-2xl border border-gray-100 shadow-sm mb-6 sm:mb-8 w-full sm:w-fit overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-1.5 sm:gap-2 bg-white dark:bg-[#131326] p-1.5 rounded-2xl border border-gray-100 dark:border-transparent shadow-sm mb-6 sm:mb-8 w-full sm:w-fit overflow-x-auto no-scrollbar">
           {TABS.map((t) => (
             <button
               key={t.key}
               onClick={() => setTab(t.key)}
-              className={`shrink-0 flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-xs font-black uppercase tracking-wider sm:tracking-widest whitespace-nowrap transition-all ${
+              className={`shrink-0 flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-xs font-black uppercase tracking-wider sm:tracking-widest whitespace-nowrap transition-all cursor-pointer ${
                 tab === t.key
-                  ? "bg-blue-600 text-white shadow-lg shadow-blue-200"
-                  : "text-gray-400 hover:text-gray-900 hover:bg-gray-50"
+                  ? "bg-blue-600 text-white shadow-lg shadow-blue-200 dark:shadow-none"
+                  : "text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-white/5"
               }`}
             >
               <t.icon size={14} />
               {t.label}
               {t.count !== null && (
-                <span className={`ml-1 text-[10px] px-1.5 py-0.5 rounded-full ${tab === t.key ? "bg-white/20" : "bg-gray-100"}`}>
+                <span className={`ml-1 text-[10px] px-1.5 py-0.5 rounded-full ${tab === t.key ? "bg-white/20" : "bg-gray-100 dark:bg-[#1a1a32] text-gray-600 dark:text-gray-300"}`}>
                   {t.count}
                 </span>
               )}
@@ -1457,27 +1457,27 @@ function PositionsTab({ electionId, positions, onRefresh }: { electionId: string
   return (
     <div className="space-y-6">
       {/* Add form */}
-      <div className="bg-white p-4 sm:p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm">
-        <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest mb-4">Add Position</h3>
+      <div className="bg-white dark:bg-[#131326] p-4 sm:p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm">
+        <h3 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-widest mb-4">Add Position</h3>
         <div className="flex flex-col sm:flex-row gap-3">
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. President"
-            className="flex-1 px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+            className="flex-1 px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-white dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
           />
           <input
             type="text"
             value={desc}
             onChange={(e) => setDesc(e.target.value)}
             placeholder="Description (optional)"
-            className="flex-1 px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+            className="flex-1 px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-white dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
           />
           <button
             onClick={handleAdd}
             disabled={!title.trim() || adding}
-            className="flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-xl font-bold text-sm hover:bg-blue-700 disabled:opacity-50 transition-all shrink-0"
+            className="flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-xl font-bold text-sm hover:bg-blue-700 disabled:opacity-50 transition-all shrink-0 cursor-pointer"
           >
             {adding ? <IconLoader2 size={16} className="animate-spin" /> : <IconPlus size={16} />}
             Add
@@ -1492,30 +1492,30 @@ function PositionsTab({ electionId, positions, onRefresh }: { electionId: string
 
       {/* Positions list */}
       {items.length === 0 ? (
-        <div className="text-center py-16 bg-white rounded-2xl sm:rounded-[2rem] border-2 border-dashed border-gray-100">
-          <IconBriefcase size={32} className="mx-auto text-gray-200 mb-3" />
+        <div className="text-center py-16 bg-white dark:bg-[#131326] rounded-2xl sm:rounded-[2rem] border-2 border-dashed border-gray-100 dark:border-gray-800">
+          <IconBriefcase size={32} className="mx-auto text-gray-200 dark:text-gray-700 mb-3" />
           <p className="text-gray-400 font-bold text-sm">No positions added yet</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {items.map((pos, i) => (
-            <div key={pos.id} className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-[1.5rem] border border-gray-50 shadow-sm group">
+            <div key={pos.id} className="bg-white dark:bg-[#131326] p-4 sm:p-6 rounded-2xl sm:rounded-[1.5rem] border border-gray-50 dark:border-transparent shadow-sm group">
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-black text-gray-300">#{i + 1}</span>
-                  <h4 className="font-bold text-gray-900">{pos.title}</h4>
+                  <span className="text-xs font-black text-gray-300 dark:text-gray-600">#{i + 1}</span>
+                  <h4 className="font-bold text-gray-900 dark:text-white">{pos.title}</h4>
                 </div>
                 <div className="flex items-center gap-1">
                   <button
                     onClick={() => openEdit(pos)}
-                    className="p-1.5 rounded-lg text-gray-300 hover:text-blue-600 hover:bg-blue-50 transition-all"
+                    className="p-1.5 rounded-lg text-gray-300 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/30 transition-all cursor-pointer"
                     title="Edit position"
                   >
                     <IconPencil size={14} />
                   </button>
                   <button
                     onClick={() => handleDelete(pos.id)}
-                    className="p-1.5 rounded-lg text-gray-300 hover:text-red-600 hover:bg-red-50 transition-all"
+                    className="p-1.5 rounded-lg text-gray-300 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-all cursor-pointer"
                     title="Delete position"
                   >
                     <IconTrash size={14} />
@@ -1534,16 +1534,16 @@ function PositionsTab({ electionId, positions, onRefresh }: { electionId: string
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/30 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm"
           >
             <motion.div
               initial={{ scale: 0.95, y: 20 }}
               animate={{ scale: 1, y: 0 }}
-              className="bg-white rounded-2xl sm:rounded-[2rem] p-5 sm:p-8 w-full max-w-lg shadow-2xl"
+              className="bg-white dark:bg-[#131326] rounded-2xl sm:rounded-[2rem] p-5 sm:p-8 w-full max-w-lg shadow-2xl border border-gray-100 dark:border-transparent"
             >
               <div className="flex items-center justify-between mb-5">
-                <h3 className="text-xl font-black text-gray-900">Edit Position</h3>
-                <button onClick={() => setEditing(null)} className="text-gray-400 hover:text-gray-600">
+                <h3 className="text-xl font-black text-gray-900 dark:text-white">Edit Position</h3>
+                <button onClick={() => setEditing(null)} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 cursor-pointer">
                   <IconX size={18} />
                 </button>
               </div>
@@ -1554,7 +1554,7 @@ function PositionsTab({ electionId, positions, onRefresh }: { electionId: string
                     type="text"
                     value={editTitle}
                     onChange={(e) => setEditTitle(e.target.value)}
-                    className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                    className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-white dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                   />
                 </div>
                 <div>
@@ -1563,18 +1563,18 @@ function PositionsTab({ electionId, positions, onRefresh }: { electionId: string
                     value={editDesc}
                     onChange={(e) => setEditDesc(e.target.value)}
                     rows={3}
-                    className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none resize-none"
+                    className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-white dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none resize-none"
                   />
                 </div>
               </div>
               <div className="flex justify-end gap-3 mt-6">
-                <button onClick={() => setEditing(null)} className="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-50">
+                <button onClick={() => setEditing(null)} className="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer">
                   Cancel
                 </button>
                 <button
                   onClick={handleEditSave}
                   disabled={!editTitle.trim() || savingEdit}
-                  className="flex items-center gap-2 bg-blue-600 text-white px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-blue-700 disabled:opacity-50"
+                  className="flex items-center gap-2 bg-blue-600 text-white px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
                 >
                   {savingEdit ? <IconLoader2 size={14} className="animate-spin" /> : <IconCircleCheck size={14} />}
                   Save
@@ -1764,17 +1764,17 @@ function CandidatesTab({
   return (
     <div className="space-y-6">
       {/* Add form */}
-      <div className="bg-white p-4 sm:p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm">
+      <div className="bg-white dark:bg-[#131326] p-4 sm:p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest">Candidates</h3>
+            <h3 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-widest">Candidates</h3>
             <p className="text-xs text-gray-400 font-medium mt-1">Add and manage candidates per position.</p>
           </div>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             <select
               value={positionFilter}
               onChange={(e) => setPositionFilter(e.target.value)}
-              className="w-full sm:w-auto px-3 py-2.5 rounded-xl border border-gray-200 text-xs font-bold text-gray-600 focus:border-blue-500 outline-none"
+              className="w-full sm:w-auto px-3 py-2.5 rounded-xl border border-gray-200 dark:border-transparent bg-white dark:bg-[#1a1a32] text-xs font-bold text-gray-600 dark:text-gray-300 focus:border-blue-500 outline-none cursor-pointer"
             >
               <option value="all">All Positions</option>
               {positions.map((p) => (
@@ -1782,26 +1782,26 @@ function CandidatesTab({
               ))}
             </select>
             <div className="relative flex-1 sm:flex-initial">
-              <IconSearch size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300" />
+              <IconSearch size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300 dark:text-gray-600" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search candidates"
-                className="w-full sm:w-48 pl-8 pr-3 py-2.5 rounded-xl border border-gray-200 text-xs font-medium focus:border-blue-500 outline-none"
+                className="w-full sm:w-48 pl-8 pr-3 py-2.5 rounded-xl border border-gray-200 dark:border-transparent bg-white dark:bg-[#1a1a32] text-gray-900 dark:text-white text-xs font-medium focus:border-blue-500 outline-none"
               />
             </div>
             <button
               onClick={openCreateModal}
               disabled={positions.length === 0}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 bg-blue-600 text-white px-5 py-2.5 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-blue-700 disabled:opacity-50 shrink-0"
+              className="w-full sm:w-auto flex items-center justify-center gap-2 bg-blue-600 text-white px-5 py-2.5 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-blue-700 disabled:opacity-50 shrink-0 cursor-pointer"
             >
               <IconUserPlus size={14} /> Add Candidate
             </button>
           </div>
         </div>
         {positions.length === 0 ? (
-          <div className="flex items-center gap-2 text-amber-600 bg-amber-50 p-4 rounded-xl text-sm font-medium mt-4">
+          <div className="flex items-center gap-2 text-amber-600 bg-amber-50 dark:bg-amber-950/40 dark:text-amber-300 p-4 rounded-xl text-sm font-medium mt-4">
             <IconAlertCircle size={16} />
             Add positions first before adding candidates.
           </div>
@@ -1810,44 +1810,44 @@ function CandidatesTab({
 
       {/* Candidates grouped by position */}
       {grouped.map(({ position, candidates: posCandidates }) => (
-        <div key={position.id} className="bg-white p-4 sm:p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-50 shadow-sm">
-          <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest mb-4 flex items-center gap-2">
+        <div key={position.id} className="bg-white dark:bg-[#131326] p-4 sm:p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-50 dark:border-transparent shadow-sm">
+          <h3 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-widest mb-4 flex items-center gap-2">
             <IconBriefcase size={14} className="text-blue-500" />
             {position.title}
-            <span className="text-[10px] font-bold text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full ml-1">
+            <span className="text-[10px] font-bold text-gray-400 bg-gray-100 dark:bg-[#1a1a32] px-2 py-0.5 rounded-full ml-1">
               {posCandidates.length}
             </span>
           </h3>
           {posCandidates.length === 0 ? (
-            <p className="text-sm text-gray-300 font-medium py-4">No candidates for this position yet.</p>
+            <p className="text-sm text-gray-300 dark:text-gray-600 font-medium py-4">No candidates for this position yet.</p>
           ) : (
             <div className="space-y-2">
               {posCandidates.map((c) => (
-                <div key={c.id} className="flex items-center justify-between p-3 sm:p-4 rounded-xl sm:rounded-2xl hover:bg-gray-50 transition-colors">
+                <div key={c.id} className="flex items-center justify-between p-3 sm:p-4 rounded-xl sm:rounded-2xl hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
                   <div className="flex items-center gap-3 min-w-0">
                     {c.image_url ? (
-                      <img src={c.image_url} alt={c.name} className="w-10 h-10 rounded-xl object-cover border border-gray-100 shrink-0" />
+                      <img src={c.image_url} alt={c.name} className="w-10 h-10 rounded-xl object-cover border border-gray-100 dark:border-transparent shrink-0" />
                     ) : (
-                      <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 font-black text-sm shrink-0">
+                      <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/40 flex items-center justify-center text-blue-600 dark:text-blue-400 font-black text-sm shrink-0">
                         {c.name.charAt(0).toUpperCase()}
                       </div>
                     )}
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-gray-900 truncate">{c.name}</p>
+                      <p className="text-sm font-bold text-gray-900 dark:text-white truncate">{c.name}</p>
                       <p className="text-[11px] font-medium text-gray-400 truncate" title={c.manifesto || c.bio || undefined}>{c.manifesto || c.bio || "No bio yet"}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => openEditModal(c)}
-                      className="p-2 rounded-lg text-gray-300 hover:text-blue-600 hover:bg-blue-50 transition-all"
+                      className="p-2 rounded-lg text-gray-300 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/30 transition-all cursor-pointer"
                       title="Edit candidate"
                     >
                       <IconPencil size={14} />
                     </button>
                     <button
                       onClick={() => handleDelete(c.id)}
-                      className="p-2 rounded-lg text-gray-300 hover:text-red-600 hover:bg-red-50 transition-all"
+                      className="p-2 rounded-lg text-gray-300 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-all cursor-pointer"
                       title="Delete candidate"
                     >
                       <IconTrash size={14} />
@@ -1861,8 +1861,8 @@ function CandidatesTab({
       ))}
 
       {positions.length === 0 && (
-        <div className="text-center py-16 bg-white rounded-2xl sm:rounded-[2rem] border-2 border-dashed border-gray-100">
-          <IconCrown size={32} className="mx-auto text-gray-200 mb-3" />
+        <div className="text-center py-16 bg-white dark:bg-[#131326] rounded-2xl sm:rounded-[2rem] border-2 border-dashed border-gray-100 dark:border-gray-800">
+          <IconCrown size={32} className="mx-auto text-gray-200 dark:text-gray-700 mb-3" />
           <p className="text-gray-400 font-bold text-sm">Add positions first to manage candidates.</p>
         </div>
       )}
@@ -1873,21 +1873,21 @@ function CandidatesTab({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/30 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/40 backdrop-blur-sm"
           >
             <motion.div
               initial={{ scale: 0.95, y: 20 }}
               animate={{ scale: 1, y: 0 }}
-              className="bg-white rounded-2xl sm:rounded-[2.5rem] p-5 sm:p-8 w-full max-w-2xl shadow-2xl max-h-[90vh] overflow-y-auto"
+              className="bg-white dark:bg-[#131326] rounded-2xl sm:rounded-[2.5rem] p-5 sm:p-8 w-full max-w-2xl shadow-2xl max-h-[90vh] overflow-y-auto border border-gray-100 dark:border-transparent"
             >
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-xl font-black text-gray-900">{editingId ? "Edit Candidate" : "Add Candidate"}</h3>
+                <h3 className="text-xl font-black text-gray-900 dark:text-white">{editingId ? "Edit Candidate" : "Add Candidate"}</h3>
                 <button
                   onClick={() => {
                     setShowModal(false);
                     resetForm();
                   }}
-                  className="text-gray-400 hover:text-gray-600"
+                  className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 cursor-pointer"
                 >
                   <IconX size={20} />
                 </button>
@@ -1899,7 +1899,7 @@ function CandidatesTab({
                   <select
                     value={positionId}
                     onChange={(e) => setPositionId(e.target.value)}
-                    className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 outline-none"
+                    className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-white dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 outline-none"
                   >
                     {positions.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -2203,16 +2203,16 @@ function VotersTab({
   return (
     <div className="space-y-6">
       {/* Actions bar */}
-      <div className="bg-white p-4 sm:p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm">
+      <div className="bg-white dark:bg-[#131326] p-4 sm:p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest mb-1">Assigned Voters</h3>
+            <h3 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-widest mb-1">Assigned Voters</h3>
             <p className="text-xs text-gray-400 font-medium">
               Pick voters from the global pool or upload an Excel roster directly.
               {voters.length > 0 && ` ${aggregateVoted} of ${voters.length} have voted.`}
             </p>
             {actionMessage && (
-              <p className="text-xs text-emerald-600 font-bold mt-1">
+              <p className="text-xs text-emerald-600 dark:text-emerald-400 font-bold mt-1">
                 {actionMessage}
               </p>
             )}
@@ -2221,12 +2221,12 @@ function VotersTab({
             <button
               onClick={handleAssignAll}
               disabled={assigningAll}
-              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-emerald-600 text-white px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm hover:bg-emerald-700 transition-colors shadow-lg shadow-emerald-200 shrink-0 disabled:opacity-50"
+              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-emerald-600 text-white px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm hover:bg-emerald-700 transition-colors shadow-lg shadow-emerald-200 dark:shadow-none shrink-0 disabled:opacity-50 cursor-pointer"
             >
               {assigningAll ? <IconLoader2 size={16} className="animate-spin" /> : <IconUsers size={16} />}
               Assign All from Pool
             </button>
-            <label className="flex-1 sm:flex-initial flex items-center justify-center gap-2 cursor-pointer bg-blue-50 text-blue-600 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm hover:bg-blue-100 transition-colors shrink-0">
+            <label className="flex-1 sm:flex-initial flex items-center justify-center gap-2 cursor-pointer bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-300 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm hover:bg-blue-100 dark:hover:bg-blue-900/40 transition-colors shrink-0">
               <IconUpload size={16} />
               {uploadingExcel ? "Uploading..." : "Upload Excel"}
               <input
@@ -2243,14 +2243,14 @@ function VotersTab({
             </label>
             <button
               onClick={() => setShowPicker(true)}
-              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-blue-600 text-white px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200 shrink-0"
+              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-blue-600 text-white px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200 dark:shadow-none shrink-0 cursor-pointer"
             >
               <IconUserPlus size={16} /> Select From Pool
             </button>
             {voters.length > 0 && (
               <button
                 onClick={handleClearAll}
-                className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-red-400 hover:text-red-600 transition-colors px-2 py-2"
+                className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-red-400 hover:text-red-600 transition-colors px-2 py-2 cursor-pointer"
               >
                 <IconTrash size={14} /> Clear All
               </button>
@@ -2263,11 +2263,11 @@ function VotersTab({
           <div className="mt-4">
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Voting Progress</span>
-              <span className="text-xs font-bold text-gray-500">
+              <span className="text-xs font-bold text-gray-500 dark:text-gray-400">
                 {aggregateVoted}/{voters.length} ({Math.round(turnoutRatio * 100)}%)
               </span>
             </div>
-            <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+            <div className="w-full h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
               <div
                 className="h-full bg-blue-500 rounded-full transition-all duration-500"
                 style={{ width: `${turnoutRatio * 100}%` }}
@@ -2278,10 +2278,10 @@ function VotersTab({
       </div>
 
       {/* Voter list */}
-      <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-50 shadow-sm overflow-hidden">
+      <div className="bg-white dark:bg-[#131326] rounded-2xl sm:rounded-[2rem] border border-gray-50 dark:border-transparent shadow-sm overflow-hidden">
         <div className="p-4 sm:p-6 pb-0">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest">
+            <h3 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-widest">
               Voter Roll
               <span className="text-gray-400 font-bold ml-2">({voters.length})</span>
             </h3>
@@ -2292,10 +2292,10 @@ function VotersTab({
                 <button
                   type="button"
                   onClick={() => setVotedFilter("all")}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     votedFilter === "all"
-                      ? "bg-blue-600 text-white shadow-sm shadow-blue-200"
-                      : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                      ? "bg-blue-600 text-white shadow-sm shadow-blue-200 dark:shadow-none"
+                      : "bg-gray-100 dark:bg-[#1a1a32] text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-800"
                   }`}
                 >
                   All ({voters.length})
@@ -2303,10 +2303,10 @@ function VotersTab({
                 <button
                   type="button"
                   onClick={() => setVotedFilter("voted")}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     votedFilter === "voted"
-                      ? "bg-emerald-600 text-white shadow-sm shadow-emerald-200"
-                      : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                      ? "bg-emerald-600 text-white shadow-sm shadow-emerald-200 dark:shadow-none"
+                      : "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100"
                   }`}
                 >
                   Voted ({rollVotedCount})
@@ -2314,10 +2314,10 @@ function VotersTab({
                 <button
                   type="button"
                   onClick={() => setVotedFilter("not_voted")}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     votedFilter === "not_voted"
-                      ? "bg-gray-800 text-white shadow-sm shadow-gray-400"
-                      : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                      ? "bg-gray-800 dark:bg-gray-700 text-white shadow-sm shadow-gray-400 dark:shadow-none"
+                      : "bg-gray-100 dark:bg-[#1a1a32] text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-800"
                   }`}
                 >
                   Not Voted ({rollNotVotedCount})
@@ -2325,10 +2325,10 @@ function VotersTab({
                 <button
                   type="button"
                   onClick={() => setSortVotedFirst((prev) => !prev)}
-                  className={`ml-auto px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                  className={`ml-auto px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                     sortVotedFirst
-                      ? "border-blue-200 bg-blue-50 text-blue-700"
-                      : "border-gray-200 text-gray-400 hover:text-gray-600"
+                      ? "border-blue-200 dark:border-transparent bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300"
+                      : "border-gray-200 dark:border-transparent bg-transparent text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
                   }`}
                 >
                   {sortVotedFirst ? "Sorting: Voted First" : "Sorting: Default"}
@@ -2336,16 +2336,16 @@ function VotersTab({
               </div>
 
               <div className="relative">
-                <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" />
+                <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 dark:text-gray-600" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search by name, matric, or email..."
-                  className="w-full pl-11 pr-10 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                  className="w-full pl-11 pr-10 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-white dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                 />
                 {search && (
-                  <button onClick={() => setSearch("")} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500">
+                  <button onClick={() => setSearch("")} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500 cursor-pointer">
                     <IconX size={14} />
                   </button>
                 )}
@@ -2356,15 +2356,15 @@ function VotersTab({
 
         {voters.length === 0 ? (
           <div className="text-center py-16 px-6">
-            <IconUsers size={32} className="mx-auto text-gray-200 mb-3" />
+            <IconUsers size={32} className="mx-auto text-gray-200 dark:text-gray-700 mb-3" />
             <p className="text-gray-400 font-bold text-sm">No voters assigned yet</p>
-            <p className="text-gray-300 text-xs mt-1">Click &quot;Assign Voters&quot; to pick from the global voter pool.</p>
+            <p className="text-gray-300 dark:text-gray-600 text-xs mt-1">Click &quot;Assign Voters&quot; to pick from the global voter pool.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-t border-b border-gray-100">
+                <tr className="border-t border-b border-gray-100 dark:border-gray-800">
                   <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Name</th>
                   <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Matric</th>
                   <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Email</th>
@@ -2387,20 +2387,20 @@ function VotersTab({
                   const level = voter.level || (voter as any).guest_voters?.level || "-";
 
                   return (
-                    <tr key={voter.assignment_id || voter.voter_id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors group">
-                      <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-bold text-gray-900">{name}</td>
-                      <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-medium text-gray-600">{matric}</td>
-                      <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-medium text-gray-500">{email}</td>
-                      <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-medium text-gray-500">{level}</td>
+                    <tr key={voter.assignment_id || voter.voter_id} className="border-b border-gray-50 dark:border-gray-800/40 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors group">
+                      <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-bold text-gray-900 dark:text-white">{name}</td>
+                      <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-medium text-gray-600 dark:text-gray-300">{matric}</td>
+                      <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-medium text-gray-500 dark:text-gray-400">{email}</td>
+                      <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-medium text-gray-500 dark:text-gray-400">{level}</td>
                       <td className="px-4 sm:px-6 py-3 sm:py-3.5">
-                        <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${voter.has_voted ? "bg-green-50 text-green-600" : "bg-gray-100 text-gray-400"}`}>
+                        <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${voter.has_voted ? "bg-green-50 dark:bg-green-950/40 text-green-600 dark:text-green-400" : "bg-gray-100 dark:bg-[#1a1a32] text-gray-400 dark:text-gray-500"}`}>
                           {voter.has_voted ? "Yes" : "No"}
                         </span>
                       </td>
                       <td className="px-4 sm:px-6 py-3 sm:py-3.5">
                         <button
                           onClick={() => handleUnassign(voter.voter_id)}
-                          className="p-1.5 rounded-lg text-gray-300 hover:text-red-600 hover:bg-red-50 transition-all opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+                          className="p-1.5 rounded-lg text-gray-300 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-all opacity-100 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer"
                           title="Unassign from election"
                         >
                           <IconX size={14} />
@@ -2879,7 +2879,7 @@ function ResultsTab({ electionId }: { electionId: string }) {
           {!data.is_results_hidden && (
             <button
               onClick={exportResultsPdf}
-              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-black uppercase tracking-wider sm:tracking-widest hover:bg-emerald-700 transition-colors shadow-md shadow-emerald-200"
+              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-black uppercase tracking-wider sm:tracking-widest hover:bg-emerald-700 transition-colors shadow-md shadow-emerald-200 dark:shadow-none cursor-pointer"
             >
               <IconDownload size={14} /> Export PDF
             </button>
@@ -2887,7 +2887,7 @@ function ResultsTab({ electionId }: { electionId: string }) {
           <button
             onClick={() => fetchResults(true)}
             disabled={refreshing}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 text-xs font-bold text-blue-600 hover:bg-blue-100 transition-colors shrink-0"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-xs font-bold text-blue-600 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/40 transition-colors shrink-0 cursor-pointer"
           >
             <IconRefresh size={14} className={refreshing ? "animate-spin" : ""} /> Refresh
           </button>
@@ -2895,32 +2895,32 @@ function ResultsTab({ electionId }: { electionId: string }) {
       </div>
 
       {/* Turnout Overview */}
-      <div className="bg-white p-4 sm:p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm">
-        <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest mb-4 sm:mb-6">
+      <div className="bg-white dark:bg-[#131326] p-4 sm:p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm">
+        <h3 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-widest mb-4 sm:mb-6">
           Turnout Overview
         </h3>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
           <div>
-            <p className="text-2xl sm:text-3xl font-black text-gray-900">{turnout.percentage}%</p>
+            <p className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">{turnout.percentage}%</p>
             <p className="text-[11px] sm:text-xs font-bold text-gray-400 mt-1">Voter Turnout</p>
           </div>
           <div>
-            <p className="text-2xl sm:text-3xl font-black text-emerald-600">{turnout.voted}</p>
+            <p className="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400">{turnout.voted}</p>
             <p className="text-[11px] sm:text-xs font-bold text-gray-400 mt-1">Ballots counted</p>
           </div>
           <div>
-            <p className="text-2xl sm:text-3xl font-black text-gray-400">{turnout.not_voted}</p>
+            <p className="text-2xl sm:text-3xl font-black text-gray-400 dark:text-gray-500">{turnout.not_voted}</p>
             <p className="text-[11px] sm:text-xs font-bold text-gray-400 mt-1">Haven&apos;t Voted</p>
           </div>
           <div>
-            <p className="text-2xl sm:text-3xl font-black text-blue-600">{total_votes}</p>
+            <p className="text-2xl sm:text-3xl font-black text-blue-600 dark:text-blue-400">{total_votes}</p>
             <p className="text-[11px] sm:text-xs font-bold text-gray-400 mt-1">Selections (all races)</p>
           </div>
         </div>
 
         {tallySpread && (
-          <div className="mt-4 sm:mt-5 rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3 text-[11px] text-amber-950 leading-relaxed">
-            <p className="font-black uppercase tracking-wider text-amber-900 mb-1">
+          <div className="mt-4 sm:mt-5 rounded-2xl border border-amber-200 dark:border-amber-900/40 bg-amber-50/90 dark:bg-amber-950/20 px-4 py-3 text-[11px] text-amber-950 dark:text-amber-200 leading-relaxed">
+            <p className="font-black uppercase tracking-wider text-amber-900 dark:text-amber-300 mb-1">
               Races show different vote totals ({tallyMin} to {tallyMax})
             </p>
             <p>
@@ -2933,9 +2933,9 @@ function ResultsTab({ electionId }: { electionId: string }) {
         <div className="mt-5 sm:mt-6">
           <div className="flex justify-between items-center mb-1.5">
             <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Progress</span>
-            <span className="text-xs font-bold text-gray-500">{turnout.voted}/{turnout.total_voters}</span>
+            <span className="text-xs font-bold text-gray-500 dark:text-gray-400">{turnout.voted}/{turnout.total_voters}</span>
           </div>
-          <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden">
+          <div className="w-full h-3 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
             <motion.div
               className="h-full bg-blue-600 rounded-full"
               initial={{ width: 0 }}
@@ -2947,25 +2947,25 @@ function ResultsTab({ electionId }: { electionId: string }) {
       </div>
 
       {data.is_results_hidden ? (
-        <div className="bg-white p-6 sm:p-12 rounded-2xl sm:rounded-[2rem] border border-amber-100 shadow-sm text-center space-y-4">
-          <div className="w-16 h-16 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
+        <div className="bg-white dark:bg-[#131326] p-6 sm:p-12 rounded-2xl sm:rounded-[2rem] border border-amber-100 dark:border-amber-900/30 shadow-sm text-center space-y-4">
+          <div className="w-16 h-16 rounded-2xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
             <IconLock size={28} />
           </div>
-          <h3 className="text-xl font-black text-gray-900">
+          <h3 className="text-xl font-black text-gray-900 dark:text-white">
             Results Sealed from Admin During Active Voting
           </h3>
-          <p className="text-sm text-gray-500 font-medium max-w-lg mx-auto leading-relaxed">
+          <p className="text-sm text-gray-500 dark:text-gray-400 font-medium max-w-lg mx-auto leading-relaxed">
             This election was created with live results concealment enabled. Candidate tallies, scores, and winners remain sealed and hidden from all administrators while the election is active.
           </p>
-          <div className="pt-2 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-50 text-amber-800 text-xs font-bold border border-amber-200">
+          <div className="pt-2 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 text-xs font-bold border border-amber-200 dark:border-transparent">
             <IconClock size={14} /> Full results will unlock automatically once this election is Completed
           </div>
         </div>
       ) : (
         <>
           {/* Position pills + selected-position results */}
-          <div className="bg-white p-4 sm:p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-50 shadow-sm">
-            <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest mb-4">
+          <div className="bg-white dark:bg-[#131326] p-4 sm:p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-50 dark:border-transparent shadow-sm">
+            <h3 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-widest mb-4">
               Positions
             </h3>
             {positions.length === 0 ? (
@@ -2976,10 +2976,10 @@ function ResultsTab({ electionId }: { electionId: string }) {
                   <button
                     key={pos.id}
                     onClick={() => setSelectedPositionId(pos.id)}
-                    className={`px-4 py-2 rounded-full text-xs font-black uppercase tracking-widest transition-all ${
+                    className={`px-4 py-2 rounded-full text-xs font-black uppercase tracking-widest transition-all cursor-pointer ${
                       selectedPosition?.id === pos.id
-                        ? "bg-blue-600 text-white shadow-md shadow-blue-200"
-                        : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                        ? "bg-blue-600 text-white shadow-md shadow-blue-200 dark:shadow-none"
+                        : "bg-gray-100 dark:bg-[#1a1a32] text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-800"
                     }`}
                   >
                     {pos.title}
@@ -2989,33 +2989,33 @@ function ResultsTab({ electionId }: { electionId: string }) {
             )}
           </div>
 
-          <div className="bg-white p-4 sm:p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-50 shadow-sm">
+          <div className="bg-white dark:bg-[#131326] p-4 sm:p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-50 dark:border-transparent shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 sm:mb-6">
-              <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest flex items-center gap-2">
+              <h3 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-widest flex items-center gap-2">
                 <IconChartBar size={14} className="text-blue-500" />
                 {selectedPosition ? `${selectedPosition.title} Results` : "Candidate Results"}
               </h3>
               <div className="flex items-center gap-2">
-                <div className="flex items-center bg-gray-100 p-1 rounded-xl">
+                <div className="flex items-center bg-gray-100 dark:bg-[#1a1a32] p-1 rounded-xl">
                   <button
                     onClick={() => setResultsView("chart")}
-                    className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-colors ${
-                      resultsView === "chart" ? "bg-white text-blue-600 shadow-sm" : "text-gray-500"
+                    className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-colors cursor-pointer ${
+                      resultsView === "chart" ? "bg-white dark:bg-[#252542] text-blue-600 dark:text-blue-400 shadow-sm" : "text-gray-500 dark:text-gray-400"
                     }`}
                   >
                     Chart
                   </button>
                   <button
                     onClick={() => setResultsView("list")}
-                    className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-colors ${
-                      resultsView === "list" ? "bg-white text-blue-600 shadow-sm" : "text-gray-500"
+                    className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-colors cursor-pointer ${
+                      resultsView === "list" ? "bg-white dark:bg-[#252542] text-blue-600 dark:text-blue-400 shadow-sm" : "text-gray-500 dark:text-gray-400"
                     }`}
                   >
                     List
                   </button>
                 </div>
                 {selectedPosition && (
-                  <span className="text-[10px] font-bold text-gray-400 bg-gray-100 px-2.5 py-1 rounded-full">
+                  <span className="text-[10px] font-bold text-gray-400 bg-gray-100 dark:bg-[#1a1a32] px-2.5 py-1 rounded-full">
                     {selectedPosition.total_votes} vote{selectedPosition.total_votes !== 1 ? "s" : ""}
                   </span>
                 )}
@@ -3029,22 +3029,22 @@ function ResultsTab({ electionId }: { electionId: string }) {
                 key={`pill-candidate-${cand.id}`}
                 className={`flex items-center gap-2 rounded-full pl-1.5 pr-3 py-1 border ${
                   cand.id === "none_of_above"
-                    ? "bg-amber-50 border-amber-200"
-                    : "bg-gray-50 border-gray-100"
+                    ? "bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-transparent text-amber-700 dark:text-amber-300"
+                    : "bg-gray-50 dark:bg-[#1a1a32] border-gray-100 dark:border-transparent"
                 }`}
               >
                 {cand.id === "none_of_above" ? (
-                  <div className="w-6 h-6 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-[10px] font-black">
+                  <div className="w-6 h-6 rounded-full bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 flex items-center justify-center text-[10px] font-black">
                     Ø
                   </div>
                 ) : cand.image_url ? (
                   <img src={cand.image_url} alt={cand.name} className="w-6 h-6 rounded-full object-cover" />
                 ) : (
-                  <div className="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-[10px] font-black">
+                  <div className="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center text-[10px] font-black">
                     {cand.name.charAt(0).toUpperCase()}
                   </div>
                 )}
-                <span className={`text-[11px] font-bold ${cand.id === "none_of_above" ? "text-amber-700" : "text-gray-600"}`}>
+                <span className={`text-[11px] font-bold ${cand.id === "none_of_above" ? "text-amber-700 dark:text-amber-300" : "text-gray-600 dark:text-gray-300"}`}>
                   {cand.name}
                 </span>
               </div>
@@ -3053,7 +3053,7 @@ function ResultsTab({ electionId }: { electionId: string }) {
         )}
 
         {resultsView === "chart" ? (
-          <div className="border border-gray-100 rounded-2xl p-3 sm:p-5">
+          <div className="border border-gray-100 dark:border-gray-800 rounded-2xl p-3 sm:p-5">
             <div className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">
               Votes (this position) · max {yMax}
             </div>
@@ -3082,7 +3082,7 @@ function ResultsTab({ electionId }: { electionId: string }) {
                     axisLine={{ stroke: "#e2e8f0" }}
                   />
                   <Tooltip
-                    cursor={{ fill: "rgba(241, 245, 249, 0.6)" }}
+                    cursor={{ fill: "rgba(241, 245, 249, 0.1)" }}
                     formatter={(value: number | string) => [
                       `${value} vote${Number(value) !== 1 ? "s" : ""}`,
                       "Votes",
@@ -3096,39 +3096,39 @@ function ResultsTab({ electionId }: { electionId: string }) {
                     {chartData.map((row, i) => (
                       <Cell key={`bar-${row.fullName}-${i}`} fill={row.fill} />
                     ))}
-                    <LabelList dataKey="votes" position="top" fill="#334155" fontSize={11} fontWeight={800} />
+                    <LabelList dataKey="votes" position="top" fill="#94a3b8" fontSize={11} fontWeight={800} />
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </div>
-            <div className="flex justify-around gap-1.5 sm:gap-2 pl-2 sm:pl-5 pr-1 sm:pr-2 pt-3 border-t border-gray-50 mt-1 overflow-x-auto">
+            <div className="flex justify-around gap-1.5 sm:gap-2 pl-2 sm:pl-5 pr-1 sm:pr-2 pt-3 border-t border-gray-50 dark:border-gray-800 mt-1 overflow-x-auto">
               {displayCandidates.map((cand, idx) => {
                 const isPlaceholder = cand.id === "placeholder";
                 const isNoneOfAbove = cand.id === "none_of_above";
                 return (
                   <div key={`chart-legend-${cand.id}-${idx}`} className="flex-1 max-w-28 flex flex-col items-center gap-1 min-w-0">
                     {isPlaceholder ? (
-                      <div className="w-8 sm:w-9 h-8 sm:h-9 rounded-full bg-gray-100 text-gray-400 flex items-center justify-center text-[10px] font-black shrink-0">
+                      <div className="w-8 sm:w-9 h-8 sm:h-9 rounded-full bg-gray-100 dark:bg-[#1a1a32] text-gray-400 flex items-center justify-center text-[10px] font-black shrink-0">
                         -
                       </div>
                     ) : isNoneOfAbove ? (
-                      <div className="w-8 sm:w-9 h-8 sm:h-9 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-[10px] font-black shrink-0">
+                      <div className="w-8 sm:w-9 h-8 sm:h-9 rounded-full bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 flex items-center justify-center text-[10px] font-black shrink-0">
                         Ø
                       </div>
                     ) : cand.image_url ? (
                       <img
                         src={cand.image_url}
                         alt={cand.name}
-                        className="w-8 sm:w-9 h-8 sm:h-9 rounded-full object-cover shrink-0 ring-2 ring-gray-100"
+                        className="w-8 sm:w-9 h-8 sm:h-9 rounded-full object-cover shrink-0 ring-2 ring-gray-100 dark:ring-gray-800"
                       />
                     ) : (
-                      <div className="w-8 sm:w-9 h-8 sm:h-9 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-[10px] font-black shrink-0">
+                      <div className="w-8 sm:w-9 h-8 sm:h-9 rounded-full bg-blue-100 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center text-[10px] font-black shrink-0">
                         {cand.name.charAt(0).toUpperCase()}
                       </div>
                     )}
                     <span
                       className={`text-[9px] sm:text-[10px] font-bold text-center leading-tight line-clamp-2 sm:line-clamp-3 break-words w-full ${
-                        isPlaceholder ? "text-gray-400" : isNoneOfAbove ? "text-amber-700" : "text-gray-600"
+                        isPlaceholder ? "text-gray-400" : isNoneOfAbove ? "text-amber-700 dark:text-amber-300" : "text-gray-600 dark:text-gray-300"
                       }`}
                     >
                       {isPlaceholder ? "-" : cand.name}
@@ -3142,13 +3142,13 @@ function ResultsTab({ electionId }: { electionId: string }) {
             </p>
           </div>
         ) : (
-          <div className="border border-gray-100 rounded-2xl overflow-hidden">
-            <div className="grid grid-cols-[1fr_auto_auto] gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3 border-b border-gray-100 text-[10px] font-black text-gray-400 uppercase tracking-widest">
+          <div className="border border-gray-100 dark:border-gray-800 rounded-2xl overflow-hidden">
+            <div className="grid grid-cols-[1fr_auto_auto] gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3 border-b border-gray-100 dark:border-gray-800 text-[10px] font-black text-gray-400 uppercase tracking-widest">
               <span>Candidate</span>
               <span>Votes</span>
               <span>Percent</span>
             </div>
-            <div className="divide-y divide-gray-100">
+            <div className="divide-y divide-gray-100 dark:divide-gray-800">
               {displayCandidates.map((cand, idx) => {
                 const isPlaceholder = cand.id === "placeholder";
                 const isNoneOfAbove = cand.id === "none_of_above";
@@ -3156,31 +3156,31 @@ function ResultsTab({ electionId }: { electionId: string }) {
                   <div key={`${cand.id}-list-${idx}`} className="grid grid-cols-[1fr_auto_auto] gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3 items-center">
                     <div className="flex items-center gap-2 min-w-0">
                       {isPlaceholder ? (
-                        <div className="w-7 sm:w-8 h-7 sm:h-8 rounded-full bg-gray-100 text-gray-400 flex items-center justify-center text-[10px] font-black shrink-0">-</div>
+                        <div className="w-7 sm:w-8 h-7 sm:h-8 rounded-full bg-gray-100 dark:bg-[#1a1a32] text-gray-400 flex items-center justify-center text-[10px] font-black shrink-0">-</div>
                       ) : isNoneOfAbove ? (
-                        <div className="w-7 sm:w-8 h-7 sm:h-8 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-[10px] font-black shrink-0">Ø</div>
+                        <div className="w-7 sm:w-8 h-7 sm:h-8 rounded-full bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 flex items-center justify-center text-[10px] font-black shrink-0">Ø</div>
                       ) : cand.image_url ? (
                         <img src={cand.image_url} alt={cand.name} className="w-7 sm:w-8 h-7 sm:h-8 rounded-full object-cover shrink-0" />
                       ) : (
-                        <div className="w-7 sm:w-8 h-7 sm:h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-[10px] font-black shrink-0">
+                        <div className="w-7 sm:w-8 h-7 sm:h-8 rounded-full bg-blue-100 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center text-[10px] font-black shrink-0">
                           {cand.name.charAt(0).toUpperCase()}
                         </div>
                       )}
-                      <span className={`text-xs sm:text-sm font-bold truncate ${isPlaceholder ? "text-gray-400" : isNoneOfAbove ? "text-amber-700" : "text-gray-700"}`}>
+                      <span className={`text-xs sm:text-sm font-bold truncate ${isPlaceholder ? "text-gray-400" : isNoneOfAbove ? "text-amber-700 dark:text-amber-300" : "text-gray-700 dark:text-gray-200"}`}>
                         {cand.name}
                       </span>
                     </div>
-                    <span className={`text-xs sm:text-sm font-black text-right ${isNoneOfAbove ? "text-amber-700" : "text-gray-800"}`}>{cand.votes}</span>
-                    <span className="text-[11px] sm:text-xs font-bold text-gray-500 text-right">{cand.percentage}%</span>
+                    <span className={`text-xs sm:text-sm font-black text-right ${isNoneOfAbove ? "text-amber-700 dark:text-amber-300" : "text-gray-800 dark:text-white"}`}>{cand.votes}</span>
+                    <span className="text-[11px] sm:text-xs font-bold text-gray-500 dark:text-gray-400 text-right">{cand.percentage}%</span>
                   </div>
                 );
               })}
             </div>
             {selectedPosition && displayCandidates.some((c) => c.id !== "placeholder") && (
-              <div className="grid grid-cols-[1fr_auto_auto] gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3 bg-slate-50 border-t border-gray-200 items-center">
-                <span className="text-xs font-black text-slate-700 uppercase tracking-wide">Total (sum of rows)</span>
-                <span className="text-sm font-black text-slate-900 text-right tabular-nums">{listVoteSum}</span>
-                <span className="text-[10px] font-bold text-slate-500 text-right">
+              <div className="grid grid-cols-[1fr_auto_auto] gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3 bg-slate-50 dark:bg-[#1a1a32] border-t border-gray-200 dark:border-gray-800 items-center">
+                <span className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wide">Total (sum of rows)</span>
+                <span className="text-sm font-black text-slate-900 dark:text-white text-right tabular-nums">{listVoteSum}</span>
+                <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 text-right">
                   {listVoteSum === selectedPosition.total_votes ? "Matches race total" : `Race ${selectedPosition.total_votes}`}
                 </span>
               </div>
@@ -3191,8 +3191,8 @@ function ResultsTab({ electionId }: { electionId: string }) {
 
       {/* Voting Timeline */}
       {timeline.length > 0 && (
-        <div className="bg-white p-4 sm:p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-50 shadow-sm">
-          <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest mb-4 sm:mb-6 flex items-center gap-2">
+        <div className="bg-white dark:bg-[#131326] p-4 sm:p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-50 dark:border-transparent shadow-sm">
+          <h3 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-widest mb-4 sm:mb-6 flex items-center gap-2">
             <IconClock size={14} className="text-blue-500" /> Voting Activity
           </h3>
           <div className="flex items-end gap-1 h-32">
@@ -3227,9 +3227,9 @@ function ResultsTab({ electionId }: { electionId: string }) {
 
       {/* Empty state note when no votes at all */}
       {total_votes === 0 && (
-        <div className="text-center py-8 bg-white rounded-2xl sm:rounded-[2rem] border border-dashed border-gray-200">
+        <div className="text-center py-8 bg-white dark:bg-[#131326] rounded-2xl sm:rounded-[2rem] border border-dashed border-gray-200 dark:border-gray-800">
           <p className="text-gray-400 font-bold text-sm">No votes cast yet.</p>
-          <p className="text-gray-300 text-xs mt-1">The chart stays visible and will update as ballots are submitted.</p>
+          <p className="text-gray-300 dark:text-gray-600 text-xs mt-1">The chart stays visible and will update as ballots are submitted.</p>
         </div>
       )}
         </>

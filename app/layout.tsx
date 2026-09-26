@@ -69,7 +69,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" translate="no" className="notranslate" suppressHydrationWarning>
-      <body className={`${hostGrotesk.variable} font-sans antialiased text-gray-900 bg-[#f8faff]`}>
+      <body className={`${hostGrotesk.variable} font-sans antialiased text-gray-900 dark:text-gray-100 bg-[#f8faff] dark:bg-[#0a0a14]`}>
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
           <DialogProvider>
             <SessionWatcher />

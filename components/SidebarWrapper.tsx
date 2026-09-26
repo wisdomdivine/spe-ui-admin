@@ -54,15 +54,15 @@ export default function SidebarWrapper({ children }: { children: React.ReactNode
 
       {/* Mobile header bar */}
       {!isHostPage && (
-        <div className="fixed top-0 left-0 right-0 z-30 flex items-center justify-between bg-white/80 backdrop-blur-xl px-4 py-3 lg:hidden">
+        <div className="fixed top-0 left-0 right-0 z-30 flex items-center justify-between bg-white/80 dark:bg-[#0f0f1c]/80 backdrop-blur-xl px-4 py-3 lg:hidden border-b border-gray-100 dark:border-transparent">
           <button
             onClick={() => setMobileOpen(true)}
-            className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-colors"
+            className="p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-white/5 rounded-xl transition-colors cursor-pointer"
           >
             <IconMenu2 size={22} />
           </button>
           <div className="text-center">
-            <h1 className="text-sm font-black text-gray-900 tracking-tight leading-none">SPEUI</h1>
+            <h1 className="text-sm font-black text-gray-900 dark:text-white tracking-tight leading-none">SPEUI</h1>
             <p className="text-[8px] font-black text-blue-600 uppercase tracking-widest leading-none">Admin</p>
           </div>
           <ThemeToggle />

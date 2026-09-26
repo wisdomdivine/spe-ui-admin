@@ -404,12 +404,12 @@ export default function EmailAnalyticsPage() {
           <>
             {/* Delivery in progress banner */}
             {totals && totals.totalPending > 0 && (
-              <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6">
+              <div className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/40 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6">
                 <div>
-                  <p className="text-sm font-black text-blue-900 flex items-center gap-2">
-                    <IconClock size={16} className="text-blue-600" /> Delivery In Progress ({totals.totalPending} pending)
+                  <p className="text-sm font-black text-blue-900 dark:text-blue-200 flex items-center gap-2">
+                    <IconClock size={16} className="text-blue-600 dark:text-blue-400" /> Delivery In Progress ({totals.totalPending} pending)
                   </p>
-                  <p className="text-xs text-blue-700 mt-1">
+                  <p className="text-xs text-blue-700 dark:text-blue-300 mt-1">
                     {processProgress || "Some emails from your campaign are waiting in queue. Click below to continue delivering them."}
                   </p>
                 </div>
