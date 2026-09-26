@@ -214,7 +214,7 @@ export async function GET(req: NextRequest) {
  * DELETE /api/guest/email-analytics
  *
  * Reset stats:
- * - If batch_id is provided: deletes all queue records, opens, and clicks for that campaign batch.
+ * - If batch_id / batch_ids is provided: deletes all queue records, opens, and clicks for the campaign batch(es).
  * - If no batch_id: resets all guest email stats back to zero.
  */
 export async function DELETE(req: NextRequest) {
@@ -224,45 +224,61 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { searchParams } = new URL(req.url);
-    let batchId = searchParams.get("batch_id");
+    let batchIds: string[] = [];
+    let isSingle = false;
 
-    if (!batchId) {
+    // Check JSON body first
+    const contentType = req.headers.get("content-type") || "";
+    if (contentType.includes("application/json")) {
       try {
         const body = await req.json();
-        if (typeof body?.batch_id === "string" && body.batch_id.trim().length > 0) {
-          batchId = body.batch_id.trim();
+        if (Array.isArray(body?.batch_ids)) {
+          batchIds = body.batch_ids.map(String).map((s: string) => s.trim()).filter(Boolean);
+        } else if (typeof body?.batch_id === "string" && body.batch_id.trim()) {
+          batchIds = [body.batch_id.trim()];
+          isSingle = true;
         }
-      } catch {
-        // No body or not JSON
+      } catch {}
+    }
+
+    // Fallback to URL search parameters
+    if (batchIds.length === 0) {
+      const { searchParams } = new URL(req.url);
+      const bulk = searchParams.get("batch_ids");
+      const single = searchParams.get("batch_id");
+      if (bulk) {
+        batchIds = bulk.split(",").map((s) => s.trim()).filter(Boolean);
+      } else if (single) {
+        batchIds = [single.trim()].filter(Boolean);
+        isSingle = true;
       }
     }
 
-    if (batchId) {
-      const { data: items, error: fetchErr } = await supabase
-        .from("guest_email_queue")
-        .select("id")
-        .eq("batch_id", batchId);
-
-      if (fetchErr) throw new Error(fetchErr.message);
-
-      const queueIds = (items || []).map((i) => i.id);
-      if (queueIds.length > 0) {
-        await supabase.from("guest_email_opens").delete().in("queue_id", queueIds);
-        await supabase.from("guest_email_clicks").delete().in("queue_id", queueIds);
-        const { error: delErr } = await supabase
+    if (batchIds.length > 0) {
+      const CHUNK_SIZE = 50;
+      let totalDeleted = 0;
+      for (let i = 0; i < batchIds.length; i += CHUNK_SIZE) {
+        const chunk = batchIds.slice(i, i + CHUNK_SIZE);
+        const { error: delErr, count } = await supabase
           .from("guest_email_queue")
-          .delete()
-          .eq("batch_id", batchId);
-        if (delErr) throw new Error(delErr.message);
+          .delete({ count: "exact" })
+          .in("batch_id", chunk);
+
+        if (delErr) {
+          console.error("Error deleting guest_email_queue batch:", delErr);
+          throw new Error(delErr.message);
+        }
+        totalDeleted += count ?? chunk.length;
       }
 
-      return NextResponse.json({ success: true, message: "Campaign stats removed." });
+      return NextResponse.json({
+        success: true,
+        message: isSingle ? "Campaign stats removed." : `Deleted ${batchIds.length} campaign(s).`,
+        deleted: totalDeleted,
+      });
     }
 
     // Reset ALL stats back to zero
-    await supabase.from("guest_email_opens").delete().neq("id", "00000000-0000-0000-0000-000000000000");
-    await supabase.from("guest_email_clicks").delete().neq("id", "00000000-0000-0000-0000-000000000000");
     const { error: delAllErr } = await supabase
       .from("guest_email_queue")
       .delete()
@@ -272,7 +288,7 @@ export async function DELETE(req: NextRequest) {
 
     return NextResponse.json({ success: true, message: "All email stats reset to zero." });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Failed to reset stats";
+    const message = err instanceof Error ? err.message : "Failed to delete campaign stats";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

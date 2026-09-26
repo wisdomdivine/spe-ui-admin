@@ -84,9 +84,10 @@ export default function EmailAnalyticsPage() {
   const [showResetModal, setShowResetModal] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [deletingBatchId, setDeletingBatchId] = useState<string | null>(null);
+  const [selectedBatchIds, setSelectedBatchIds] = useState<Set<string>>(new Set());
+  const [bulkDeleting, setBulkDeleting] = useState(false);
   const [processingQueue, setProcessingQueue] = useState(false);
   const [processProgress, setProcessProgress] = useState<string | null>(null);
-
 
   const fetchAnalytics = useCallback(async () => {
     setLoading(true);
@@ -161,17 +162,20 @@ export default function EmailAnalyticsPage() {
     }
   }, [processingQueue, fetchAnalytics]);
 
-
   const handleResetAll = async () => {
     setResetting(true);
     try {
-      const res = await fetch("/api/email-analytics", { method: "DELETE" });
+      const res = await fetch("/api/email-analytics", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+      });
       if (!res.ok) {
         const d = await res.json().catch(() => ({}));
         await showAlert(typeof d.error === "string" ? d.error : "Failed to reset stats");
         return;
       }
       setShowResetModal(false);
+      setSelectedBatchIds(new Set());
       await fetchAnalytics();
     } catch {
       await showAlert("Network error");
@@ -190,14 +194,21 @@ export default function EmailAnalyticsPage() {
     }
     setDeletingBatchId(batchId);
     try {
-      const res = await fetch(`/api/email-analytics?batch_id=${encodeURIComponent(batchId)}`, {
+      const res = await fetch("/api/email-analytics", {
         method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ batch_id: batchId }),
       });
       if (!res.ok) {
         const d = await res.json().catch(() => ({}));
         await showAlert(typeof d.error === "string" ? d.error : "Failed to delete campaign");
         return;
       }
+      setSelectedBatchIds((prev) => {
+        const next = new Set(prev);
+        next.delete(batchId);
+        return next;
+      });
       if (expandedBatch === batchId) {
         setExpandedBatch(null);
       }
@@ -206,6 +217,53 @@ export default function EmailAnalyticsPage() {
       await showAlert("Network error");
     } finally {
       setDeletingBatchId(null);
+    }
+  };
+
+  const toggleSelect = (batchId: string) => {
+    setSelectedBatchIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(batchId)) next.delete(batchId);
+      else next.add(batchId);
+      return next;
+    });
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedBatchIds.size === campaigns.length) {
+      setSelectedBatchIds(new Set());
+    } else {
+      setSelectedBatchIds(new Set(campaigns.map((c) => c.batch_id)));
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (selectedBatchIds.size === 0) return;
+    if (
+      !(await showConfirm(
+        `Delete ${selectedBatchIds.size} campaign${selectedBatchIds.size > 1 ? "s" : ""}? All delivery, open, and click stats will be removed.`
+      ))
+    ) {
+      return;
+    }
+    setBulkDeleting(true);
+    try {
+      const res = await fetch("/api/email-analytics", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ batch_ids: Array.from(selectedBatchIds) }),
+      });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        await showAlert(typeof d.error === "string" ? d.error : "Failed to delete campaigns");
+        return;
+      }
+      setSelectedBatchIds(new Set());
+      await fetchAnalytics();
+    } catch {
+      await showAlert("Network error");
+    } finally {
+      setBulkDeleting(false);
     }
   };
 
@@ -431,10 +489,42 @@ export default function EmailAnalyticsPage() {
 
             {/* ── Campaign List ── */}
             <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm overflow-hidden">
-              <div className="p-4 sm:p-6 pb-4 border-b border-gray-50 dark:border-transparent">
-                <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest flex items-center gap-2">
-                  <IconMail size={14} className="text-blue-500" /> Campaigns
-                </h3>
+              <div className="p-4 sm:p-6 pb-4 border-b border-gray-50 dark:border-transparent flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  {campaigns.length > 0 && (
+                    <input
+                      type="checkbox"
+                      checked={campaigns.length > 0 && selectedBatchIds.size === campaigns.length}
+                      onChange={toggleSelectAll}
+                      className="w-4 h-4 rounded text-blue-600 border-gray-300 focus:ring-blue-500 cursor-pointer"
+                      title="Select all campaigns"
+                    />
+                  )}
+                  <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest flex items-center gap-2">
+                    <IconMail size={14} className="text-blue-500" /> Campaigns
+                  </h3>
+                </div>
+
+                {selectedBatchIds.size > 0 && (
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-semibold text-gray-500">
+                      {selectedBatchIds.size} selected
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleBulkDelete}
+                      disabled={bulkDeleting}
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 text-red-700 text-xs font-bold hover:bg-red-100 disabled:opacity-50 transition-colors"
+                    >
+                      {bulkDeleting ? (
+                        <IconLoader2 size={13} className="animate-spin" />
+                      ) : (
+                        <IconTrash size={13} />
+                      )}
+                      Delete selected
+                    </button>
+                  </div>
+                )}
               </div>
 
               {campaigns.length === 0 ? (
@@ -451,6 +541,8 @@ export default function EmailAnalyticsPage() {
                     <CampaignRow
                       key={c.batch_id}
                       campaign={c}
+                      selected={selectedBatchIds.has(c.batch_id)}
+                      onToggleSelect={() => toggleSelect(c.batch_id)}
                       expanded={expandedBatch === c.batch_id}
                       onToggle={() =>
                         setExpandedBatch(expandedBatch === c.batch_id ? null : c.batch_id)
@@ -463,7 +555,6 @@ export default function EmailAnalyticsPage() {
                       deleting={deletingBatchId === c.batch_id}
                     />
                   ))}
-
                 </div>
               )}
             </div>
@@ -529,6 +620,8 @@ function CampaignRow({
   processing,
   onDelete,
   deleting,
+  selected,
+  onToggleSelect,
 }: {
   campaign: Campaign;
   expanded: boolean;
@@ -539,6 +632,8 @@ function CampaignRow({
   processing?: boolean;
   onDelete?: () => void;
   deleting?: boolean;
+  selected?: boolean;
+  onToggleSelect?: () => void;
 }) {
 
   const openRate = c.sent > 0 ? ((c.uniqueOpens / c.sent) * 100).toFixed(1) : "0";
@@ -553,11 +648,23 @@ function CampaignRow({
 
   return (
     <div>
-      <div className="flex flex-col sm:flex-row items-stretch hover:bg-gray-50 transition-colors">
+      <div className={`flex flex-col sm:flex-row items-stretch transition-colors ${selected ? "bg-blue-50/30" : "hover:bg-gray-50"}`}>
+        <div className="flex items-center pl-4 sm:pl-6 py-4 shrink-0">
+          <input
+            type="checkbox"
+            checked={!!selected}
+            onChange={(e) => {
+              e.stopPropagation();
+              onToggleSelect?.();
+            }}
+            className="w-4 h-4 rounded text-blue-600 border-gray-300 focus:ring-blue-500 cursor-pointer"
+            title="Select campaign"
+          />
+        </div>
         <button
           type="button"
           onClick={onToggle}
-          className="flex-1 min-w-0 text-left px-4 sm:px-6 py-4 sm:py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+          className="flex-1 min-w-0 text-left px-3 sm:px-4 py-4 sm:py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
         >
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-3 mb-1.5">
