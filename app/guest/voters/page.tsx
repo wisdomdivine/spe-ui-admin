@@ -141,7 +141,11 @@ export default function GuestVotersPage() {
 
   const handleDeleteSingle = async (id: string) => {
     if (!(await showConfirm("Delete this voter from the pool? They will be removed from all elections."))) return;
-    const res = await fetch(`/api/guest/voters?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+    const res = await fetch("/api/guest/voters", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+    });
     if (!res.ok) {
       const d = await res.json().catch(() => ({}));
       await showAlert(d.error || "Delete failed");
@@ -156,8 +160,12 @@ export default function GuestVotersPage() {
     if (!(await showConfirm(`Delete ${selectedIds.size} voter${selectedIds.size > 1 ? "s" : ""}? They will be removed from all elections.`)))
       return;
     setBulkDeleting(true);
-    const ids = [...selectedIds].map(encodeURIComponent).join(",");
-    const res = await fetch(`/api/guest/voters?ids=${ids}`, { method: "DELETE" });
+    const ids = Array.from(selectedIds);
+    const res = await fetch("/api/guest/voters", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids }),
+    });
     if (!res.ok) {
       const d = await res.json().catch(() => ({}));
       await showAlert(d.error || "Bulk delete failed");
