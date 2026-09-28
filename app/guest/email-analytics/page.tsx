@@ -693,7 +693,7 @@ function CampaignRow({
           </div>
         </button>
 
-        <div className="flex items-center justify-between sm:justify-center gap-2 px-4 sm:px-0 sm:pr-6 py-2 sm:py-4 shrink-0 sm:border-l sm:border-transparent border-t sm:border-t-0 border-gray-50 dark:border-transparent">
+        <div className="flex items-center justify-between sm:justify-center gap-2 px-4 sm:px-0 sm:pr-6 py-2 sm:py-4 shrink-0">
           {c.pending > 0 && onSendPending && (
             <button
               type="button"
