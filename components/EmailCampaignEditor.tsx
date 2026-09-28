@@ -226,7 +226,7 @@ export default function EmailCampaignEditor({
         {/* Header */}
         <header className="mb-6 sm:mb-10">
           <div className="space-y-1 sm:space-y-2">
-            <h2 className="text-2xl sm:text-4xl font-black text-gray-900 tracking-tight">{title}</h2>
+            <h2 className="text-2xl sm:text-4xl font-black text-gray-900 dark:text-white tracking-tight">{title}</h2>
             <p className="text-xs sm:text-sm text-gray-500 font-medium">{subtitle}</p>
           </div>
         </header>
@@ -253,8 +253,8 @@ export default function EmailCampaignEditor({
                   isActive
                     ? "bg-blue-600 text-white shadow-lg shadow-blue-200"
                     : isPast
-                    ? "bg-blue-50 text-blue-600 hover:bg-blue-100"
-                    : "bg-gray-50 text-gray-300"
+                    ? "bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 hover:bg-blue-100"
+                    : "bg-gray-50 dark:bg-[#1a1a32] text-gray-300"
                 }`}
               >
                 <Icon size={14} />
@@ -319,7 +319,7 @@ export default function EmailCampaignEditor({
               <div className="flex justify-between mt-6">
                 <button
                   onClick={() => setStep("compose")}
-                  className="flex items-center gap-2 bg-gray-100 text-gray-600 px-5 sm:px-6 py-3.5 sm:py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-gray-200 transition-all cursor-pointer"
+                  className="flex items-center gap-2 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-5 sm:px-6 py-3.5 sm:py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-gray-200 transition-all cursor-pointer"
                 >
                   Back
                 </button>
@@ -357,7 +357,7 @@ export default function EmailCampaignEditor({
                   <button
                     onClick={() => setStep("recipients")}
                     disabled={sending}
-                    className="flex items-center gap-2 bg-gray-100 text-gray-600 px-5 sm:px-6 py-3.5 sm:py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-gray-200 transition-all disabled:opacity-50 cursor-pointer"
+                    className="flex items-center gap-2 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-5 sm:px-6 py-3.5 sm:py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-gray-200 transition-all disabled:opacity-50 cursor-pointer"
                   >
                     Back
                   </button>
@@ -480,7 +480,7 @@ function ComposeStep({
   return (
     <div className="space-y-6">
       {/* Subject */}
-      <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm p-4 sm:p-8">
+      <div className="bg-white dark:bg-[#131326] rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm p-4 sm:p-8">
         <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-3">
           Email Subject
         </label>
@@ -489,14 +489,14 @@ function ComposeStep({
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
           placeholder="e.g. SPE-UI Monthly Update"
-          className="w-full bg-gray-50 border-none rounded-xl px-4 sm:px-5 py-3.5 sm:py-4 font-bold text-gray-900 text-base sm:text-lg outline-none focus:ring-2 focus:ring-blue-500/10 placeholder-gray-300"
+          className="w-full bg-gray-50 dark:bg-[#1a1a32] border-none rounded-xl px-4 sm:px-5 py-3.5 sm:py-4 font-bold text-gray-900 dark:text-white text-base sm:text-lg outline-none focus:ring-2 focus:ring-blue-500/10 placeholder-gray-300"
         />
       </div>
 
       {/* Editor */}
-      <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden">
+      <div className="bg-white dark:bg-[#131326] rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm overflow-hidden">
         {/* Mode Tabs */}
-        <div className="flex items-center justify-between border-b border-gray-100 px-4 sm:px-6 py-3 overflow-x-auto">
+        <div className="flex items-center justify-between border-b border-gray-100 dark:border-transparent px-4 sm:px-6 py-3 overflow-x-auto">
           <div className="flex items-center gap-1">
             {([
               { key: "visual", label: "Editor", icon: IconLetterT },
@@ -509,7 +509,7 @@ function ComposeStep({
                 className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all shrink-0 cursor-pointer ${
                   editorMode === tab.key
                     ? "bg-blue-600 text-white"
-                    : "text-gray-400 hover:bg-gray-50 hover:text-gray-600"
+                    : "text-gray-400 hover:bg-gray-50 dark:hover:bg-white/5 dark:bg-[#1a1a32] hover:text-gray-600 dark:text-gray-400"
                 }`}
               >
                 <tab.icon size={13} />
@@ -521,7 +521,7 @@ function ComposeStep({
 
         {/* Toolbar (visual mode only) */}
         {editorMode === "visual" && (
-          <div className="border-b border-gray-100 px-3 sm:px-4 py-2 flex flex-wrap items-center gap-1">
+          <div className="border-b border-gray-100 dark:border-transparent px-3 sm:px-4 py-2 flex flex-wrap items-center gap-1">
             <ToolbarGroup>
               <ToolbarBtn icon={IconArrowBackUp} title="Undo" onClick={() => exec("undo")} />
               <ToolbarBtn icon={IconArrowForwardUp} title="Redo" onClick={() => exec("redo")} />
@@ -574,12 +574,12 @@ function ComposeStep({
                   onClick={() => { saveSelection(); setShowColorPicker(!showColorPicker); }}
                 />
                 {showColorPicker && (
-                  <div className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-xl shadow-xl p-2 grid grid-cols-6 gap-1 z-50">
+                  <div className="absolute top-full left-0 mt-1 bg-white dark:bg-[#131326] border border-gray-200 dark:border-gray-800 rounded-xl shadow-xl p-2 grid grid-cols-6 gap-1 z-50">
                     {COLORS.map((c) => (
                       <button
                         key={c}
                         onClick={() => { restoreSelection(); exec("foreColor", c); setShowColorPicker(false); }}
-                        className="w-6 h-6 rounded-lg border border-gray-100 hover:scale-110 transition-transform cursor-pointer"
+                        className="w-6 h-6 rounded-lg border border-gray-100 dark:border-transparent hover:scale-110 transition-transform cursor-pointer"
                         style={{ backgroundColor: c }}
                         title={c}
                       />
@@ -610,7 +610,7 @@ function ComposeStep({
                 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-3
                 [&_li]:mb-1
                 [&_img]:rounded-lg [&_img]:max-w-full
-                [&_hr]:border-gray-200 [&_hr]:my-4"
+                [&_hr]:border-gray-200 dark:border-gray-800 [&_hr]:my-4"
               data-placeholder="Start typing your email..."
             />
           )}
@@ -619,7 +619,7 @@ function ComposeStep({
             <textarea
               value={htmlContent}
               onChange={(e) => setHtmlContent(e.target.value)}
-              className="w-full min-h-[350px] sm:min-h-[400px] p-4 sm:p-8 font-mono text-sm text-gray-800 bg-gray-50 outline-none resize-y"
+              className="w-full min-h-[350px] sm:min-h-[400px] p-4 sm:p-8 font-mono text-sm text-gray-800 bg-gray-50 dark:bg-[#1a1a32] outline-none resize-y"
               placeholder="<p>Write your HTML here...</p>"
             />
           )}
@@ -627,7 +627,7 @@ function ComposeStep({
           {editorMode === "preview" && (
             <div className="p-4 sm:p-8 min-h-[350px] sm:min-h-[400px]">
               {htmlContent ? (
-                <div className="max-w-lg mx-auto bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+                <div className="max-w-lg mx-auto bg-white dark:bg-[#131326] border border-gray-200 dark:border-gray-800 rounded-xl overflow-hidden shadow-sm">
                   <div className="bg-gray-900 px-4 sm:px-6 py-3 sm:py-4">
                     <p className="text-white font-bold text-sm">{subject || "No subject"}</p>
                     <p className="text-gray-400 text-xs mt-1">From: SPE-UI &lt;info@speui.org&gt;</p>
@@ -651,7 +651,7 @@ function ComposeStep({
       <AnimatePresence>
         {showLinkModal && (
           <ModalOverlay onClose={() => setShowLinkModal(false)}>
-            <h3 className="text-lg font-black text-gray-900 mb-6">Insert Link</h3>
+            <h3 className="text-lg font-black text-gray-900 dark:text-white mb-6">Insert Link</h3>
             <div className="space-y-4">
               <div>
                 <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">URL</label>
@@ -660,7 +660,7 @@ function ComposeStep({
                   value={linkUrl}
                   onChange={(e) => setLinkUrl(e.target.value)}
                   placeholder="https://example.com"
-                  className="w-full bg-gray-50 rounded-xl px-4 py-3 text-sm font-medium text-gray-900 outline-none focus:ring-2 focus:ring-blue-500/10"
+                  className="w-full bg-gray-50 dark:bg-[#1a1a32] rounded-xl px-4 py-3 text-sm font-medium text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-500/10"
                   autoFocus
                 />
               </div>
@@ -673,7 +673,7 @@ function ComposeStep({
                   value={linkText}
                   onChange={(e) => setLinkText(e.target.value)}
                   placeholder="Click here"
-                  className="w-full bg-gray-50 rounded-xl px-4 py-3 text-sm font-medium text-gray-900 outline-none focus:ring-2 focus:ring-blue-500/10"
+                  className="w-full bg-gray-50 dark:bg-[#1a1a32] rounded-xl px-4 py-3 text-sm font-medium text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-500/10"
                 />
               </div>
               <button
@@ -729,12 +729,12 @@ function RecipientStep({
     <div className="space-y-6">
       {/* Selected chips */}
       {selectedIds.size > 0 && (
-        <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm p-4 sm:p-8">
+        <div className="bg-white dark:bg-[#131326] rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm p-4 sm:p-8">
           <div className="flex items-center justify-between mb-3 sm:mb-4">
             <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
               Selected Recipients
             </label>
-            <span className="text-[10px] font-black text-blue-600 uppercase tracking-widest bg-blue-50 px-3 py-1 rounded-full">
+            <span className="text-[10px] font-black text-blue-600 dark:text-blue-400 uppercase tracking-widest bg-blue-50 dark:bg-blue-950/40 px-3 py-1 rounded-full">
               {selectedIds.size} selected
             </span>
           </div>
@@ -744,7 +744,7 @@ function RecipientStep({
               .map((r) => (
                 <span
                   key={r.id}
-                  className="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 pl-3 pr-1.5 py-1.5 rounded-full text-xs font-bold"
+                  className="inline-flex items-center gap-1.5 bg-blue-50 dark:bg-blue-950/40 text-blue-700 pl-3 pr-1.5 py-1.5 rounded-full text-xs font-bold"
                 >
                   {r.email}
                   <button
@@ -760,8 +760,8 @@ function RecipientStep({
       )}
 
       {/* Recipient List */}
-      <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden">
-        <div className="p-4 sm:p-8 border-b border-gray-100">
+      <div className="bg-white dark:bg-[#131326] rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm overflow-hidden">
+        <div className="p-4 sm:p-8 border-b border-gray-100 dark:border-transparent">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
             <div>
               <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">
@@ -777,7 +777,7 @@ function RecipientStep({
                 className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer ${
                   allFilteredSelected
                     ? "bg-blue-600 text-white"
-                    : "bg-gray-50 text-gray-500 hover:bg-gray-100"
+                    : "bg-gray-50 dark:bg-[#1a1a32] text-gray-500 hover:bg-gray-100 dark:bg-gray-800"
                 }`}
               >
                 {allFilteredSelected ? <IconCheckbox size={13} /> : <IconSquare size={13} />}
@@ -794,12 +794,12 @@ function RecipientStep({
               value={recipientSearch}
               onChange={(e) => setRecipientSearch(e.target.value)}
               placeholder="Search by email..."
-              className="w-full bg-gray-50 rounded-xl pl-11 pr-4 py-3 text-sm font-medium text-gray-900 outline-none focus:ring-2 focus:ring-blue-500/10 placeholder-gray-300"
+              className="w-full bg-gray-50 dark:bg-[#1a1a32] rounded-xl pl-11 pr-4 py-3 text-sm font-medium text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-500/10 placeholder-gray-300"
             />
             {recipientSearch && (
               <button
                 onClick={() => setRecipientSearch("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-300 hover:text-gray-600 transition-colors cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-300 hover:text-gray-600 dark:text-gray-400 transition-colors cursor-pointer"
               >
                 <IconX size={14} />
               </button>
@@ -808,7 +808,7 @@ function RecipientStep({
         </div>
 
         {/* List */}
-        <div className="max-h-[400px] overflow-y-auto divide-y divide-gray-50">
+        <div className="max-h-[400px] overflow-y-auto divide-y divide-gray-50 dark:divide-transparent">
           {loading ? (
             <div className="flex items-center justify-center py-16">
               <IconLoader2 className="animate-spin text-gray-300" size={24} />
@@ -823,24 +823,24 @@ function RecipientStep({
             recipients.map((r) => {
               const isSelected = selectedIds.has(r.id);
               const badgeColors = {
-                green: "bg-green-50 text-green-600",
-                amber: "bg-amber-50 text-amber-600",
-                blue: "bg-blue-50 text-blue-600",
-                gray: "bg-gray-50 text-gray-500",
+                green: "bg-green-50 dark:bg-green-950/40 text-green-600",
+                amber: "bg-amber-50 dark:bg-amber-950/40 text-amber-600",
+                blue: "bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400",
+                gray: "bg-gray-50 dark:bg-[#1a1a32] text-gray-500",
               };
               return (
                 <button
                   key={r.id}
                   onClick={() => toggleRecipient(r.id)}
                   className={`w-full flex items-center gap-3 sm:gap-4 px-4 sm:px-8 py-3.5 sm:py-4 text-left transition-all cursor-pointer ${
-                    isSelected ? "bg-blue-50/50" : "hover:bg-gray-50/50"
+                    isSelected ? "bg-blue-50 dark:bg-blue-950/40/50" : "hover:bg-gray-50 dark:hover:bg-white/5 dark:bg-[#1a1a32]/50"
                   }`}
                 >
                   <div
                     className={`w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 transition-all ${
                       isSelected
                         ? "bg-blue-600 border-blue-600"
-                        : "border-gray-200 bg-white"
+                        : "border-gray-200 dark:border-gray-800 bg-white dark:bg-[#131326]"
                     }`}
                   >
                     {isSelected && (
@@ -850,7 +850,7 @@ function RecipientStep({
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-bold text-sm text-gray-900 truncate">
+                    <p className="font-bold text-sm text-gray-900 dark:text-white truncate">
                       {r.label || r.email}
                     </p>
                     {r.sublabel && (
@@ -877,7 +877,7 @@ function RecipientStep({
 
         {/* Footer */}
         {recipients.length > 0 && (
-          <div className="px-4 sm:px-8 py-3 border-t border-gray-100 bg-gray-50/30">
+          <div className="px-4 sm:px-8 py-3 border-t border-gray-100 dark:border-transparent bg-gray-50 dark:bg-[#1a1a32]/30">
             <p className="text-[10px] text-gray-400 font-bold">
               Showing {recipients.length} of {totalCount} recipients
             </p>
@@ -914,28 +914,28 @@ function ReviewStep({
     <div className="space-y-6">
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-        <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm p-4 sm:p-6">
+        <div className="bg-white dark:bg-[#131326] rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm p-4 sm:p-6">
           <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1 sm:mb-2">Subject</p>
-          <p className="font-bold text-gray-900 text-sm truncate">{subject}</p>
+          <p className="font-bold text-gray-900 dark:text-white text-sm truncate">{subject}</p>
         </div>
-        <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm p-4 sm:p-6">
+        <div className="bg-white dark:bg-[#131326] rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm p-4 sm:p-6">
           <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1 sm:mb-2">Recipients</p>
-          <p className="font-bold text-gray-900 text-sm">{selectedCount} recipient{selectedCount !== 1 ? "s" : ""}</p>
+          <p className="font-bold text-gray-900 dark:text-white text-sm">{selectedCount} recipient{selectedCount !== 1 ? "s" : ""}</p>
         </div>
-        <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm p-4 sm:p-6">
+        <div className="bg-white dark:bg-[#131326] rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm p-4 sm:p-6">
           <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1 sm:mb-2">From</p>
-          <p className="font-bold text-gray-900 text-sm truncate">SPE-UI &lt;info@speui.org&gt;</p>
+          <p className="font-bold text-gray-900 dark:text-white text-sm truncate">SPE-UI &lt;info@speui.org&gt;</p>
         </div>
       </div>
 
       {/* Email Preview */}
-      <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden">
-        <div className="px-4 sm:px-8 py-3.5 sm:py-4 border-b border-gray-100 flex items-center gap-2">
+      <div className="bg-white dark:bg-[#131326] rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm overflow-hidden">
+        <div className="px-4 sm:px-8 py-3.5 sm:py-4 border-b border-gray-100 dark:border-transparent flex items-center gap-2">
           <IconEye size={14} className="text-gray-400" />
           <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Email Preview</p>
         </div>
         <div className="p-4 sm:p-8">
-          <div className="max-w-lg mx-auto bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+          <div className="max-w-lg mx-auto bg-white dark:bg-[#131326] border border-gray-200 dark:border-gray-800 rounded-xl overflow-hidden shadow-sm">
             <div className="bg-gray-900 px-4 sm:px-6 py-3 sm:py-4">
               <p className="text-white font-bold text-sm">{subject}</p>
               <p className="text-gray-400 text-xs mt-1">From: SPE-UI &lt;info@speui.org&gt;</p>
@@ -950,10 +950,10 @@ function ReviewStep({
 
       {/* Send Button / Result */}
       {!sendResult ? (
-        <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm p-4 sm:p-8">
+        <div className="bg-white dark:bg-[#131326] rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm p-4 sm:p-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <p className="font-bold text-gray-900 text-sm">Ready to send?</p>
+              <p className="font-bold text-gray-900 dark:text-white text-sm">Ready to send?</p>
               <p className="text-gray-500 text-xs mt-1">
                 This will queue {selectedCount} email{selectedCount !== 1 ? "s" : ""} for delivery.
               </p>
@@ -977,24 +977,24 @@ function ReviewStep({
             </button>
           </div>
           {sendError && (
-            <div className="mt-4 flex items-center gap-2 text-red-600 bg-red-50 px-4 py-3 rounded-xl">
+            <div className="mt-4 flex items-center gap-2 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 px-4 py-3 rounded-xl">
               <IconAlertCircle size={16} />
               <p className="text-xs font-bold">{sendError}</p>
             </div>
           )}
         </div>
       ) : (
-        <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-8 sm:p-10 text-center">
-          <div className="w-16 h-16 bg-emerald-50 rounded-3xl flex items-center justify-center mx-auto mb-6">
+        <div className="bg-white dark:bg-[#131326] rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm p-8 sm:p-10 text-center">
+          <div className="w-16 h-16 bg-emerald-50 dark:bg-emerald-950/40 rounded-3xl flex items-center justify-center mx-auto mb-6">
             <IconCircleCheck size={28} className="text-emerald-600" />
           </div>
-          <h3 className="text-2xl font-black text-gray-900 mb-2">Campaign Queued!</h3>
+          <h3 className="text-2xl font-black text-gray-900 dark:text-white mb-2">Campaign Queued!</h3>
           <p className="text-gray-500 font-medium mb-2">
             {sendResult.queued} email{sendResult.queued !== 1 ? "s" : ""} queued for delivery.
           </p>
           {deliveryProgress && (
-            <div className="max-w-md mx-auto my-4 bg-gray-50 rounded-xl p-4 border border-gray-100">
-              <div className="flex justify-between text-xs font-bold text-gray-600 mb-1.5">
+            <div className="max-w-md mx-auto my-4 bg-gray-50 dark:bg-[#1a1a32] rounded-xl p-4 border border-gray-100 dark:border-transparent">
+              <div className="flex justify-between text-xs font-bold text-gray-600 dark:text-gray-400 mb-1.5">
                 <span>Delivering emails...</span>
                 <span>{deliveryProgress.sent} / {deliveryProgress.total}</span>
               </div>
@@ -1032,7 +1032,7 @@ function ToolbarBtn({
     <button
       onClick={(e) => { e.preventDefault(); onClick(); }}
       title={title}
-      className="p-2 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-all"
+      className="p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:bg-gray-800 hover:text-gray-800 transition-all"
     >
       <Icon size={15} />
     </button>
@@ -1044,7 +1044,7 @@ function ToolbarGroup({ children }: { children: React.ReactNode }) {
 }
 
 function ToolbarDivider() {
-  return <div className="w-px h-6 bg-gray-100 mx-1" />;
+  return <div className="w-px h-6 bg-gray-100 dark:bg-gray-800 mx-1" />;
 }
 
 function ModalOverlay({ children, onClose }: { children: React.ReactNode; onClose: () => void }) {
@@ -1061,11 +1061,11 @@ function ModalOverlay({ children, onClose }: { children: React.ReactNode; onClos
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 20 }}
-        className="relative bg-white w-full max-w-md rounded-[2rem] border border-gray-100 p-8"
+        className="relative bg-white dark:bg-[#131326] w-full max-w-md rounded-[2rem] border border-gray-100 dark:border-transparent p-8"
       >
         <button
           onClick={onClose}
-          className="absolute top-6 right-6 text-gray-400 hover:text-gray-900 transition-colors"
+          className="absolute top-6 right-6 text-gray-400 hover:text-gray-900 dark:text-white transition-colors"
         >
           <IconX size={18} />
         </button>

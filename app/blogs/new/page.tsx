@@ -254,12 +254,12 @@ function NewBlogPageContent() {
   return (
     <div className="min-h-screen bg-[#fafafa]">
       {/* Header Navigation */}
-        <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-gray-100 px-4 sm:px-6 lg:px-12 py-4 lg:py-6">
+        <header className="sticky top-0 z-50 bg-white dark:bg-[#131326]/80 backdrop-blur-xl border-b border-gray-100 dark:border-transparent px-4 sm:px-6 lg:px-12 py-4 lg:py-6">
           <div className="max-w-[1400px] mx-auto flex items-center justify-between gap-4">
             <div className="flex items-center gap-3 sm:gap-6 min-w-0">
               <button 
                 onClick={() => window.history.back()}
-                className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 rounded-2xl bg-gray-50 flex items-center justify-center text-gray-400 hover:text-gray-900 transition-colors"
+                className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 rounded-2xl bg-gray-50 dark:bg-[#1a1a32] flex items-center justify-center text-gray-400 hover:text-gray-900 dark:text-white transition-colors"
               >
                 <IconArrowLeft size={20} />
               </button>
@@ -269,7 +269,7 @@ function NewBlogPageContent() {
                   {isSaving ? (
                     <IconDeviceFloppy size={14} className="text-blue-500 animate-pulse" />
                   ) : (
-                    <span className="inline-block w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
+                    <span className="inline-block w-2 h-2 rounded-full bg-blue-50 dark:bg-blue-950/400 animate-pulse" />
                   )}
                 </h1>
                 <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-1 truncate">
@@ -279,7 +279,7 @@ function NewBlogPageContent() {
             </div>
 
             <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-              <div className="hidden sm:flex bg-gray-50 p-1 rounded-2xl border border-gray-100">
+              <div className="hidden sm:flex bg-gray-50 dark:bg-[#1a1a32] p-1 rounded-2xl border border-gray-100 dark:border-transparent">
                 <button 
                   onClick={() => setIsPreview(false)}
                   className={`px-4 sm:px-6 py-2.5 rounded-xl font-black text-[10px] uppercase tracking-widest transition-all ${!isPreview ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
@@ -294,7 +294,7 @@ function NewBlogPageContent() {
                 </button>
               </div>
               {/* Mobile toggle */}
-              <div className="flex sm:hidden bg-gray-50 p-1 rounded-xl border border-gray-100">
+              <div className="flex sm:hidden bg-gray-50 dark:bg-[#1a1a32] p-1 rounded-xl border border-gray-100 dark:border-transparent">
                 <button 
                   onClick={() => setIsPreview(false)}
                   className={`p-2 rounded-lg transition-all ${!isPreview ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-400'}`}
@@ -338,7 +338,7 @@ function NewBlogPageContent() {
                 className="grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-12"
               >
                 <div className="lg:col-span-3 space-y-6 sm:space-y-12">
-                  <div className="bg-white p-4 sm:p-8 lg:p-12 rounded-2xl sm:rounded-[2.5rem] border border-gray-100 shadow-sm shadow-blue-50/20">
+                  <div className="bg-white dark:bg-[#131326] p-4 sm:p-8 lg:p-12 rounded-2xl sm:rounded-[2.5rem] border border-gray-100 dark:border-transparent shadow-sm shadow-blue-50/20">
                     <textarea 
                       placeholder="Enter a compelling title..."
                       value={title}
@@ -355,9 +355,9 @@ function NewBlogPageContent() {
                 </div>
 
                 <aside className="lg:col-span-1 space-y-6 sm:space-y-8 h-fit lg:sticky lg:top-36">
-                  <div className="bg-white p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-gray-100 shadow-sm shadow-blue-50/20 space-y-6 sm:space-y-8">
+                  <div className="bg-white dark:bg-[#131326] p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-gray-100 dark:border-transparent shadow-sm shadow-blue-50/20 space-y-6 sm:space-y-8">
                     <header className="pb-4 border-b border-gray-50 flex items-center justify-between">
-                      <h3 className="font-black text-xs uppercase tracking-widest text-gray-900">Settings</h3>
+                      <h3 className="font-black text-xs uppercase tracking-widest text-gray-900 dark:text-white">Settings</h3>
                       <IconChevronDown size={14} className="text-gray-400" />
                     </header>
 
@@ -382,11 +382,11 @@ function NewBlogPageContent() {
                               <div className="flex flex-col gap-2 p-4 w-full h-full">
                                 <button 
                                   onClick={() => setShowMediaPicker(true)}
-                                  className="flex-1 bg-white border border-gray-100 rounded-xl font-black text-[9px] uppercase tracking-widest text-blue-600 hover:bg-blue-50"
+                                  className="flex-1 bg-white dark:bg-[#131326] border border-gray-100 dark:border-transparent rounded-xl font-black text-[9px] uppercase tracking-widest text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:bg-blue-950/40"
                                 >
                                   Select from Library
                                 </button>
-                                <label className="flex-1 bg-white border border-gray-100 rounded-xl font-black text-[9px] uppercase tracking-widest text-gray-600 hover:bg-gray-50 flex items-center justify-center cursor-pointer">
+                                <label className="flex-1 bg-white dark:bg-[#131326] border border-gray-100 dark:border-transparent rounded-xl font-black text-[9px] uppercase tracking-widest text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-white/5 dark:bg-[#1a1a32] flex items-center justify-center cursor-pointer">
                                   Upload Local
                                   <input type="file" onChange={handleImageUpload} className="hidden" accept="image/*" />
                                 </label>
@@ -404,7 +404,7 @@ function NewBlogPageContent() {
                         <input 
                           type="text" 
                           placeholder="e.g. innovation-summit-2024" 
-                          className="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-xs font-bold text-gray-800"
+                          className="w-full bg-gray-50 dark:bg-[#1a1a32] border border-gray-100 dark:border-transparent rounded-xl px-4 py-3 text-xs font-bold text-gray-800"
                           value={slug}
                           onChange={(e) => setSlug(e.target.value)}
                         />
@@ -416,7 +416,7 @@ function NewBlogPageContent() {
                           Category
                         </label>
                         <select 
-                          className="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-sm font-bold text-gray-800 focus:outline-none"
+                          className="w-full bg-gray-50 dark:bg-[#1a1a32] border border-gray-100 dark:border-transparent rounded-xl px-4 py-3 text-sm font-bold text-gray-800 focus:outline-none"
                           value={category}
                           onChange={(e) => setCategory(e.target.value)}
                         >
@@ -432,7 +432,7 @@ function NewBlogPageContent() {
                           Description
                         </label>
                         <textarea 
-                          className="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-xs font-bold text-gray-800 h-24 resize-none"
+                          className="w-full bg-gray-50 dark:bg-[#1a1a32] border border-gray-100 dark:border-transparent rounded-xl px-4 py-3 text-xs font-bold text-gray-800 h-24 resize-none"
                           placeholder="Snippet for SEO and previews..."
                           value={description}
                           onChange={(e) => setDescription(e.target.value)}
@@ -447,7 +447,7 @@ function NewBlogPageContent() {
                         </label>
 
                         {authorName && (
-                          <div className="flex items-center gap-3 bg-blue-50 border border-blue-100 rounded-xl px-4 py-3">
+                          <div className="flex items-center gap-3 bg-blue-50 dark:bg-blue-950/40 border border-blue-100 rounded-xl px-4 py-3">
                             {authorImageUrl ? (
                               <img src={authorImageUrl} alt={authorName} className="w-8 h-8 rounded-full object-cover" />
                             ) : (
@@ -456,7 +456,7 @@ function NewBlogPageContent() {
                               </div>
                             )}
                             <div className="flex-1 min-w-0">
-                              <p className="text-xs font-black text-gray-900 truncate">{authorName}</p>
+                              <p className="text-xs font-black text-gray-900 dark:text-white truncate">{authorName}</p>
                               {authorRole && <p className="text-[10px] font-bold text-gray-400 truncate">{authorRole}</p>}
                             </div>
                             <button onClick={() => { setAuthorName(''); setAuthorImageUrl(null); setAuthorRole(''); }} className="text-gray-300 hover:text-red-400 transition-colors">
@@ -467,7 +467,7 @@ function NewBlogPageContent() {
 
                         <button
                           onClick={() => setShowMemberPicker(true)}
-                          className="w-full flex items-center justify-center gap-2 bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-xs font-bold text-gray-500 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-100 transition-all"
+                          className="w-full flex items-center justify-center gap-2 bg-gray-50 dark:bg-[#1a1a32] border border-gray-100 dark:border-transparent rounded-xl px-4 py-3 text-xs font-bold text-gray-500 hover:bg-blue-50 dark:bg-blue-950/40 hover:text-blue-600 dark:text-blue-400 hover:border-blue-100 transition-all"
                         >
                           <IconUsers size={12} />
                           Pick from Team
@@ -476,14 +476,14 @@ function NewBlogPageContent() {
                         <div className="space-y-2">
                           <input
                             type="text"
-                            className="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-xs font-bold text-gray-800 placeholder:text-gray-300"
+                            className="w-full bg-gray-50 dark:bg-[#1a1a32] border border-gray-100 dark:border-transparent rounded-xl px-4 py-3 text-xs font-bold text-gray-800 placeholder:text-gray-300"
                             placeholder="Or type author name..."
                             value={authorName}
                             onChange={(e) => setAuthorName(e.target.value)}
                           />
                           <input
                             type="text"
-                            className="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-xs font-bold text-gray-800 placeholder:text-gray-300"
+                            className="w-full bg-gray-50 dark:bg-[#1a1a32] border border-gray-100 dark:border-transparent rounded-xl px-4 py-3 text-xs font-bold text-gray-800 placeholder:text-gray-300"
                             placeholder="Author role (e.g. Editor)"
                             value={authorRole}
                             onChange={(e) => setAuthorRole(e.target.value)}
@@ -501,7 +501,7 @@ function NewBlogPageContent() {
                         {tags.length > 0 && (
                           <div className="flex flex-wrap gap-1.5">
                             {tags.map((tag) => (
-                              <span key={tag} className="inline-flex items-center gap-1 bg-blue-50 text-blue-600 rounded-lg px-2.5 py-1 text-[10px] font-black uppercase tracking-wider">
+                              <span key={tag} className="inline-flex items-center gap-1 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 rounded-lg px-2.5 py-1 text-[10px] font-black uppercase tracking-wider">
                                 {tag}
                                 <button onClick={() => removeTag(tag)} className="hover:text-red-500 transition-colors">
                                   <IconX size={10} />
@@ -514,7 +514,7 @@ function NewBlogPageContent() {
                         <div className="flex gap-2">
                           <input
                             type="text"
-                            className="flex-1 bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-xs font-bold text-gray-800 placeholder:text-gray-300"
+                            className="flex-1 bg-gray-50 dark:bg-[#1a1a32] border border-gray-100 dark:border-transparent rounded-xl px-4 py-3 text-xs font-bold text-gray-800 placeholder:text-gray-300"
                             placeholder="Add a tag..."
                             value={tagInput}
                             onChange={(e) => setTagInput(e.target.value)}
@@ -540,9 +540,9 @@ function NewBlogPageContent() {
                 exit={{ opacity: 0, scale: 0.98 }}
                 className="max-w-4xl mx-auto space-y-12"
               >
-                <div className="bg-white px-4 py-8 sm:px-12 sm:py-16 lg:px-20 lg:py-24 rounded-2xl sm:rounded-[3.5rem] shadow-2xl shadow-blue-100/20 border border-gray-100 min-h-[500px] lg:min-h-[800px]">
+                <div className="bg-white dark:bg-[#131326] px-4 py-8 sm:px-12 sm:py-16 lg:px-20 lg:py-24 rounded-2xl sm:rounded-[3.5rem] shadow-2xl shadow-blue-100/20 border border-gray-100 dark:border-transparent min-h-[500px] lg:min-h-[800px]">
                   <div className="flex items-center gap-4 mb-8 sm:mb-12">
-                    <span className="px-4 sm:px-5 py-1.5 sm:py-2 bg-blue-50 text-blue-600 rounded-full text-[10px] font-black uppercase tracking-widest">
+                    <span className="px-4 sm:px-5 py-1.5 sm:py-2 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 rounded-full text-[10px] font-black uppercase tracking-widest">
                       {category}
                     </span>
                     <span className="text-xs font-bold text-gray-300">2 min read</span>
@@ -584,26 +584,26 @@ function NewBlogPageContent() {
                 initial={{ opacity: 0, scale: 0.9, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                className="relative bg-white w-full max-w-lg rounded-2xl sm:rounded-[40px] p-6 sm:p-10 shadow-2xl overflow-hidden"
+                className="relative bg-white dark:bg-[#131326] w-full max-w-lg rounded-2xl sm:rounded-[40px] p-6 sm:p-10 shadow-2xl overflow-hidden"
               >
                 <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-400 via-blue-600 to-blue-800" />
                 <div className="space-y-6">
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600">
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 bg-blue-50 dark:bg-blue-950/40 rounded-2xl flex items-center justify-center text-blue-600 dark:text-blue-400">
                     <IconSend size={28} />
                   </div>
                   <div className="space-y-2">
                     <h2 className="text-2xl sm:text-3xl font-black text-gray-950">{editId ? 'Save changes?' : 'Ready to publish?'}</h2>
                     <p className="text-gray-500 font-medium leading-relaxed">
                       {editId 
-                        ? <>Your updates will be <span className="text-blue-600 font-bold">live immediately</span> on the main site.</>
-                        : <>This will make your post <span className="text-blue-600 font-bold">visible to everyone</span> on the main site.</>}
+                        ? <>Your updates will be <span className="text-blue-600 dark:text-blue-400 font-bold">live immediately</span> on the main site.</>
+                        : <>This will make your post <span className="text-blue-600 dark:text-blue-400 font-bold">visible to everyone</span> on the main site.</>}
                     </p>
                   </div>
                   <div className="flex gap-4 pt-4">
                     <button 
                       disabled={isPublishing}
                       onClick={() => setShowConsent(false)}
-                      className="flex-1 px-6 py-4 rounded-2xl font-black text-xs uppercase tracking-widest text-gray-400 border-2 border-gray-50 hover:bg-gray-50 transition-all disabled:opacity-50"
+                      className="flex-1 px-6 py-4 rounded-2xl font-black text-xs uppercase tracking-widest text-gray-400 border-2 border-gray-50 hover:bg-gray-50 dark:hover:bg-white/5 dark:bg-[#1a1a32] transition-all disabled:opacity-50"
                     >
                       Wait
                     </button>
@@ -629,7 +629,7 @@ function NewBlogPageContent() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="absolute inset-0 bg-white/80 backdrop-blur-xl"
+                className="absolute inset-0 bg-white dark:bg-[#131326]/80 backdrop-blur-xl"
               />
               <motion.div 
                 initial={{ opacity: 0, scale: 0.5 }}
@@ -637,7 +637,7 @@ function NewBlogPageContent() {
                 exit={{ opacity: 0, scale: 0.5 }}
                 className="relative text-center space-y-8"
               >
-                <div className="w-32 h-32 bg-green-500 rounded-full mx-auto flex items-center justify-center text-white shadow-2xl shadow-green-500/30">
+                <div className="w-32 h-32 bg-green-50 dark:bg-green-950/400 rounded-full mx-auto flex items-center justify-center text-white shadow-2xl shadow-green-500/30">
                   <IconCheck size={64} strokeWidth={3} />
                 </div>
                 <div className="space-y-2">

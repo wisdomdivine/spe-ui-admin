@@ -106,7 +106,7 @@ export default function BlogAnalyticsPage() {
   if (loading && !data) {
     return (
       <div className="p-4 sm:p-6 lg:p-12 flex items-center justify-center min-h-[60vh]">
-        <IconLoader2 className="animate-spin text-blue-600" size={32} />
+        <IconLoader2 className="animate-spin text-blue-600 dark:text-blue-400" size={32} />
       </div>
     );
   }
@@ -122,7 +122,7 @@ export default function BlogAnalyticsPage() {
         <header className="mb-8 sm:mb-12">
           <Link
             href="/analytics"
-            className="inline-flex items-center gap-2 text-xs font-bold text-gray-400 hover:text-blue-600 transition-colors mb-4 sm:mb-6 uppercase tracking-widest"
+            className="inline-flex items-center gap-2 text-xs font-bold text-gray-400 hover:text-blue-600 dark:text-blue-400 transition-colors mb-4 sm:mb-6 uppercase tracking-widest"
           >
             <IconArrowLeft size={16} />
             Back to All Analytics
@@ -131,20 +131,20 @@ export default function BlogAnalyticsPage() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 sm:gap-6">
             <div className="space-y-2">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 sm:p-3 bg-blue-50 text-blue-600 rounded-2xl shrink-0">
+                <div className="p-2.5 sm:p-3 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 rounded-2xl shrink-0">
                   <IconChartBar size={24} className="sm:w-7 sm:h-7" />
                 </div>
                 <div>
                   <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                    <h2 className="text-xl sm:text-3xl font-black text-gray-900 tracking-tight">
+                    <h2 className="text-xl sm:text-3xl font-black text-gray-900 dark:text-white tracking-tight">
                       {blog?.title || "Blog Analytics"}
                     </h2>
                     {blog && (
                       <span
                         className={`px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg border text-[10px] sm:text-xs font-bold ${
                           blog.status === "Published"
-                            ? "text-green-600 border-green-200 bg-green-50"
-                            : "text-orange-600 border-orange-200 bg-orange-50"
+                            ? "text-green-600 border-green-200 bg-green-50 dark:bg-green-950/40"
+                            : "text-orange-600 dark:text-orange-400 border-orange-200 bg-orange-50 dark:bg-orange-950/40"
                         }`}
                       >
                         {blog.status}
@@ -157,7 +157,7 @@ export default function BlogAnalyticsPage() {
             </div>
 
             {/* Period Selector */}
-            <div className="flex flex-wrap gap-1 sm:gap-2 bg-white p-1 sm:p-1.5 rounded-2xl border border-gray-200">
+            <div className="flex flex-wrap gap-1 sm:gap-2 bg-white dark:bg-[#131326] p-1 sm:p-1.5 rounded-2xl border border-gray-200 dark:border-gray-800">
               {PERIODS.map((p) => (
                 <button
                   key={p.value}
@@ -165,7 +165,7 @@ export default function BlogAnalyticsPage() {
                   className={`px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${
                     period === p.value
                       ? "bg-blue-600 text-white shadow-lg shadow-blue-200"
-                      : "text-gray-400 hover:text-gray-900 hover:bg-gray-50"
+                      : "text-gray-400 hover:text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-white/5 dark:bg-[#1a1a32]"
                   }`}
                 >
                   {p.label}
@@ -180,41 +180,41 @@ export default function BlogAnalyticsPage() {
             <IconLoader2 className="animate-spin text-gray-300" size={32} />
           </div>
         ) : !data ? (
-          <div className="text-center py-20 bg-white rounded-3xl border-2 border-dashed border-gray-200 p-6">
+          <div className="text-center py-20 bg-white dark:bg-[#131326] rounded-3xl border-2 border-dashed border-gray-200 dark:border-gray-800 p-6">
             <p className="text-gray-400 font-medium">Failed to load analytics data.</p>
           </div>
         ) : (
           <>
             {/* Stat Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mb-8 sm:mb-10">
-              <div className="bg-white p-5 sm:p-8 rounded-2xl sm:rounded-[2.5rem] border border-gray-200 flex items-center gap-4 sm:gap-6">
-                <div className="p-3 sm:p-4 bg-blue-50 rounded-2xl text-blue-600 shrink-0">
+              <div className="bg-white dark:bg-[#131326] p-5 sm:p-8 rounded-2xl sm:rounded-[2.5rem] border border-gray-200 dark:border-gray-800 flex items-center gap-4 sm:gap-6">
+                <div className="p-3 sm:p-4 bg-blue-50 dark:bg-blue-950/40 rounded-2xl text-blue-600 dark:text-blue-400 shrink-0">
                   <IconEye size={24} className="sm:w-7 sm:h-7" />
                 </div>
                 <div className="min-w-0">
                   <p className="text-[10px] font-black text-gray-400 uppercase tracking-wider sm:tracking-[0.2em] mb-1 truncate">
                     Total Views ({PERIODS.find((p) => p.value === period)?.label})
                   </p>
-                  <p className="text-2xl sm:text-4xl font-black text-gray-900">{data.totalViews.toLocaleString()}</p>
+                  <p className="text-2xl sm:text-4xl font-black text-gray-900 dark:text-white">{data.totalViews.toLocaleString()}</p>
                   <p className="text-xs font-bold text-gray-400 mt-1">
                     {data.uniqueViews.toLocaleString()} unique visitor{data.uniqueViews !== 1 ? "s" : ""}
                   </p>
                 </div>
               </div>
-              <div className="bg-white p-5 sm:p-8 rounded-2xl sm:rounded-[2.5rem] border border-gray-200 flex items-center gap-4 sm:gap-6">
-                <div className="p-3 sm:p-4 bg-purple-50 rounded-2xl text-purple-600 shrink-0">
+              <div className="bg-white dark:bg-[#131326] p-5 sm:p-8 rounded-2xl sm:rounded-[2.5rem] border border-gray-200 dark:border-gray-800 flex items-center gap-4 sm:gap-6">
+                <div className="p-3 sm:p-4 bg-purple-50 dark:bg-purple-950/40 rounded-2xl text-purple-600 shrink-0">
                   <IconUsers size={24} className="sm:w-7 sm:h-7" />
                 </div>
                 <div className="min-w-0">
                   <p className="text-[10px] font-black text-gray-400 uppercase tracking-wider sm:tracking-[0.2em] mb-1">
                     Revisit Rate
                   </p>
-                  <p className="text-2xl sm:text-4xl font-black text-gray-900">
+                  <p className="text-2xl sm:text-4xl font-black text-gray-900 dark:text-white">
                     {data.uniqueViews > 0 ? Math.round(((data.totalViews - data.uniqueViews) / data.totalViews) * 100) : 0}%
                   </p>
                 </div>
               </div>
-              <div className="bg-white p-5 sm:p-8 rounded-2xl sm:rounded-[2.5rem] border border-gray-200 flex items-center gap-4 sm:gap-6">
+              <div className="bg-white dark:bg-[#131326] p-5 sm:p-8 rounded-2xl sm:rounded-[2.5rem] border border-gray-200 dark:border-gray-800 flex items-center gap-4 sm:gap-6">
                 <div className="p-3 sm:p-4 bg-pink-50 rounded-2xl text-pink-500 shrink-0">
                   <IconThumbUp size={24} className="sm:w-7 sm:h-7" />
                 </div>
@@ -222,15 +222,15 @@ export default function BlogAnalyticsPage() {
                   <p className="text-[10px] font-black text-gray-400 uppercase tracking-wider sm:tracking-[0.2em] mb-1">
                     Total Likes
                   </p>
-                  <p className="text-2xl sm:text-4xl font-black text-gray-900">{data.totalLikes.toLocaleString()}</p>
+                  <p className="text-2xl sm:text-4xl font-black text-gray-900 dark:text-white">{data.totalLikes.toLocaleString()}</p>
                 </div>
               </div>
             </div>
 
             {/* Chart */}
-            <div className="bg-white p-4 sm:p-8 lg:p-10 rounded-2xl sm:rounded-[2.5rem] border border-gray-200 mb-8 sm:mb-10">
+            <div className="bg-white dark:bg-[#131326] p-4 sm:p-8 lg:p-10 rounded-2xl sm:rounded-[2.5rem] border border-gray-200 dark:border-gray-800 mb-8 sm:mb-10">
               <div className="flex items-center justify-between mb-6 sm:mb-8">
-                <h3 className="text-base sm:text-lg font-black text-gray-900 flex items-center gap-2 sm:gap-3">
+                <h3 className="text-base sm:text-lg font-black text-gray-900 dark:text-white flex items-center gap-2 sm:gap-3">
                   <IconCalendar size={18} className="text-blue-500" />
                   Daily Views
                 </h3>
@@ -263,7 +263,7 @@ export default function BlogAnalyticsPage() {
                           </div>
 
                           {/* Bar Track & Fill */}
-                          <div className="w-full flex-1 max-h-40 sm:max-h-48 flex items-end justify-center rounded-xl bg-gray-50 border border-gray-200 p-0.5 sm:p-1">
+                          <div className="w-full flex-1 max-h-40 sm:max-h-48 flex items-end justify-center rounded-xl bg-gray-50 dark:bg-[#1a1a32] border border-gray-200 dark:border-gray-800 p-0.5 sm:p-1">
                             <motion.div
                               initial={{ height: "0%" }}
                               animate={{ height: d.views > 0 ? `${Math.max(pct, 10)}%` : "4px" }}
@@ -291,8 +291,8 @@ export default function BlogAnalyticsPage() {
             {/* Devices + Referrers */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
               {/* Devices */}
-              <div className="bg-white p-5 sm:p-8 lg:p-10 rounded-2xl sm:rounded-[2.5rem] border border-gray-200">
-                <h3 className="text-base sm:text-lg font-black text-gray-900 mb-6 sm:mb-8 flex items-center gap-3">
+              <div className="bg-white dark:bg-[#131326] p-5 sm:p-8 lg:p-10 rounded-2xl sm:rounded-[2.5rem] border border-gray-200 dark:border-gray-800">
+                <h3 className="text-base sm:text-lg font-black text-gray-900 dark:text-white mb-6 sm:mb-8 flex items-center gap-3">
                   <IconDeviceDesktop size={18} className="text-purple-500" />
                   Devices
                 </h3>
@@ -305,23 +305,23 @@ export default function BlogAnalyticsPage() {
                       .map((d) => (
                         <div key={d.device} className="space-y-2">
                           <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm font-bold text-gray-700 capitalize">
+                            <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm font-bold text-gray-700 dark:text-gray-300 capitalize">
                               <DeviceIcon device={d.device} />
                               {d.device}
                             </div>
-                            <span className="text-xs sm:text-sm font-black text-gray-900">
+                            <span className="text-xs sm:text-sm font-black text-gray-900 dark:text-white">
                               {d.count}{" "}
                               <span className="text-gray-400 font-bold text-xs">
                                 ({Math.round((d.count / totalDeviceViews) * 100)}%)
                               </span>
                             </span>
                           </div>
-                          <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                          <div className="w-full h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
                             <motion.div
                               initial={{ width: 0 }}
                               animate={{ width: `${(d.count / totalDeviceViews) * 100}%` }}
                               transition={{ duration: 0.6 }}
-                              className="h-full bg-purple-500 rounded-full"
+                              className="h-full bg-purple-50 dark:bg-purple-950/400 rounded-full"
                             />
                           </div>
                         </div>
@@ -331,8 +331,8 @@ export default function BlogAnalyticsPage() {
               </div>
 
               {/* Referrers */}
-              <div className="bg-white p-5 sm:p-8 lg:p-10 rounded-2xl sm:rounded-[2.5rem] border border-gray-200">
-                <h3 className="text-base sm:text-lg font-black text-gray-900 mb-6 sm:mb-8 flex items-center gap-3">
+              <div className="bg-white dark:bg-[#131326] p-5 sm:p-8 lg:p-10 rounded-2xl sm:rounded-[2.5rem] border border-gray-200 dark:border-gray-800">
+                <h3 className="text-base sm:text-lg font-black text-gray-900 dark:text-white mb-6 sm:mb-8 flex items-center gap-3">
                   <IconWorld size={18} className="text-orange-500" />
                   Top Referrers
                 </h3>
@@ -343,13 +343,13 @@ export default function BlogAnalyticsPage() {
                     {data.referrers.map((r, i) => (
                       <div
                         key={r.source}
-                        className="flex items-center justify-between py-2.5 sm:py-3 px-3.5 sm:px-4 rounded-xl sm:rounded-2xl hover:bg-gray-50 transition-colors"
+                        className="flex items-center justify-between py-2.5 sm:py-3 px-3.5 sm:px-4 rounded-xl sm:rounded-2xl hover:bg-gray-50 dark:hover:bg-white/5 dark:bg-[#1a1a32] transition-colors"
                       >
                         <div className="flex items-center gap-3">
                           <span className="text-xs font-black text-gray-300 w-6">{String(i + 1).padStart(2, "0")}</span>
-                          <span className="text-xs sm:text-sm font-bold text-gray-700">{r.source.replace(/^www\./, "")}</span>
+                          <span className="text-xs sm:text-sm font-bold text-gray-700 dark:text-gray-300">{r.source.replace(/^www\./, "")}</span>
                         </div>
-                        <span className="text-xs sm:text-sm font-black text-gray-900">{r.count.toLocaleString()}</span>
+                        <span className="text-xs sm:text-sm font-black text-gray-900 dark:text-white">{r.count.toLocaleString()}</span>
                       </div>
                     ))}
                   </div>

@@ -53,11 +53,11 @@ export default function MemberPickerModal({ isOpen, onClose, onSelect }: MemberP
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            className="relative bg-white w-full max-w-lg rounded-2xl sm:rounded-[2.5rem] border border-gray-100 overflow-hidden flex flex-col max-h-[85vh]"
+            className="relative bg-white dark:bg-[#131326] w-full max-w-lg rounded-2xl sm:rounded-[2.5rem] border border-gray-100 dark:border-transparent overflow-hidden flex flex-col max-h-[85vh]"
           >
             <div className="p-5 sm:p-8 border-b border-gray-50 flex items-center justify-between">
-              <h2 className="text-lg sm:text-xl font-black text-gray-900">Select Member</h2>
-              <button onClick={onClose} className="p-2 hover:bg-gray-50 rounded-xl transition-colors text-gray-400">
+              <h2 className="text-lg sm:text-xl font-black text-gray-900 dark:text-white">Select Member</h2>
+              <button onClick={onClose} className="p-2 hover:bg-gray-50 dark:hover:bg-white/5 dark:bg-[#1a1a32] rounded-xl transition-colors text-gray-400">
                 <IconX size={20} />
               </button>
             </div>
@@ -68,7 +68,7 @@ export default function MemberPickerModal({ isOpen, onClose, onSelect }: MemberP
                 <input 
                   type="text" 
                   placeholder="Search members..." 
-                  className="w-full bg-gray-50 border-none rounded-2xl pl-12 pr-4 py-3 text-sm font-bold text-gray-900 outline-none placeholder-gray-300"
+                  className="w-full bg-gray-50 dark:bg-[#1a1a32] border-none rounded-2xl pl-12 pr-4 py-3 text-sm font-bold text-gray-900 dark:text-white outline-none placeholder-gray-300"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   autoFocus
@@ -81,9 +81,9 @@ export default function MemberPickerModal({ isOpen, onClose, onSelect }: MemberP
                 <button
                   key={member.id}
                   onClick={() => onSelect(member)}
-                  className="w-full p-3 sm:p-4 flex items-center gap-3 sm:gap-4 hover:bg-blue-50/50 rounded-2xl transition-all group border border-transparent hover:border-blue-100"
+                  className="w-full p-3 sm:p-4 flex items-center gap-3 sm:gap-4 hover:bg-blue-50 dark:bg-blue-950/40/50 rounded-2xl transition-all group border border-transparent hover:border-blue-100"
                 >
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gray-100 overflow-hidden shrink-0 border border-gray-100">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gray-100 dark:bg-gray-800 overflow-hidden shrink-0 border border-gray-100 dark:border-transparent">
                     {member.image_url ? (
                       <img src={member.image_url} alt={member.name} className="w-full h-full object-cover" />
                     ) : (
@@ -91,11 +91,11 @@ export default function MemberPickerModal({ isOpen, onClose, onSelect }: MemberP
                     )}
                   </div>
                   <div className="text-left flex-1 min-w-0">
-                    <p className="text-sm font-black text-gray-900 truncate">{member.name}</p>
+                    <p className="text-sm font-black text-gray-900 dark:text-white truncate">{member.name}</p>
                     <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest truncate">{member.role}</p>
                   </div>
                   <div className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                    <IconCheck size={16} className="text-blue-600" />
+                    <IconCheck size={16} className="text-blue-600 dark:text-blue-400" />
                   </div>
                 </button>
               ))}

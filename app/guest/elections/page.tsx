@@ -457,7 +457,7 @@ export default function GuestElectionsPage() {
     if (!deleteTarget) return null;
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-sm">
-        <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-2xl max-w-md w-full p-5 sm:p-8 space-y-5">
+        <div className="bg-white dark:bg-[#131326] rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-2xl max-w-md w-full p-5 sm:p-8 space-y-5">
           <div className="flex items-center gap-3 text-red-600">
             <div className="w-12 h-12 rounded-2xl bg-red-50 flex items-center justify-center shrink-0">
               <IconTrash size={22} />
@@ -909,7 +909,7 @@ export default function GuestElectionsPage() {
 
         {passwordGateElectionId && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-sm">
-            <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-2xl max-w-md w-full p-5 sm:p-8 space-y-5">
+            <div className="bg-white dark:bg-[#131326] rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-2xl max-w-md w-full p-5 sm:p-8 space-y-5">
               <div className="flex items-center gap-3 text-blue-600">
                 <div className="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center">
                   <IconLock size={22} />
@@ -1963,7 +1963,7 @@ function CandidatesTab({
                             <img src={draft.image_url} alt="Candidate preview" className="w-full h-full object-cover" />
                             <button
                               onClick={() => updateDraft(draft.id, { image_url: "" })}
-                              className="absolute top-2 right-2 bg-white/90 rounded-full p-1.5 opacity-0 group-hover:opacity-100 transition-opacity shadow"
+                              className="absolute top-2 right-2 bg-white/90 dark:bg-gray-800/90 rounded-full p-1.5 opacity-0 group-hover:opacity-100 transition-opacity shadow"
                             >
                               <IconX size={14} className="text-red-500" />
                             </button>
@@ -2777,7 +2777,7 @@ function ResultsTab({ electionId }: { electionId: string }) {
 
   if (!data) {
     return (
-      <div className="text-center py-20 bg-white rounded-2xl sm:rounded-[2rem] border-2 border-dashed border-gray-100">
+      <div className="text-center py-20 bg-white dark:bg-[#131326] rounded-2xl sm:rounded-[2rem] border-2 border-dashed border-gray-100 dark:border-gray-800">
         <IconAlertCircle size={32} className="mx-auto text-gray-200 mb-3" />
         <p className="text-gray-400 font-bold text-sm">Failed to load results</p>
       </div>
@@ -2862,7 +2862,7 @@ function ResultsTab({ electionId }: { electionId: string }) {
           </div>
           <button
             onClick={() => setConfettiBurstKey((prev) => prev + 1)}
-            className="px-4 py-2 rounded-xl bg-white hover:bg-gray-50 text-gray-800 text-xs font-bold border border-gray-200 shadow-xs transition-all flex items-center gap-1.5 shrink-0 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-white dark:bg-[#131326] hover:bg-gray-50 dark:hover:bg-white/5 text-gray-800 dark:text-gray-200 text-xs font-bold border border-gray-200 dark:border-gray-700 shadow-xs transition-all flex items-center gap-1.5 shrink-0 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
           >
             <IconSparkles size={14} className="text-amber-500" />
             Celebrate

@@ -51,22 +51,22 @@ const STAT_CARDS = [
 ] as const;
 
 const COLOR_MAP: Record<string, { bg: string; text: string }> = {
-  blue: { bg: "bg-blue-50", text: "text-blue-600" },
-  pink: { bg: "bg-pink-50", text: "text-pink-600" },
-  indigo: { bg: "bg-indigo-50", text: "text-indigo-600" },
-  orange: { bg: "bg-orange-50", text: "text-orange-600" },
-  emerald: { bg: "bg-emerald-50", text: "text-emerald-600" },
-  amber: { bg: "bg-amber-50", text: "text-amber-600" },
-  purple: { bg: "bg-purple-50", text: "text-purple-600" },
-  cyan: { bg: "bg-cyan-50", text: "text-cyan-600" },
+  blue: { bg: "bg-blue-50 dark:bg-blue-950/40", text: "text-blue-600 dark:text-blue-400" },
+  pink: { bg: "bg-pink-50 dark:bg-pink-950/40", text: "text-pink-600 dark:text-pink-400" },
+  indigo: { bg: "bg-indigo-50 dark:bg-indigo-950/40", text: "text-indigo-600 dark:text-indigo-400" },
+  orange: { bg: "bg-orange-50 dark:bg-orange-950/40", text: "text-orange-600 dark:text-orange-400" },
+  emerald: { bg: "bg-emerald-50 dark:bg-emerald-950/40", text: "text-emerald-600 dark:text-emerald-400" },
+  amber: { bg: "bg-amber-50 dark:bg-amber-950/40", text: "text-amber-600 dark:text-amber-400" },
+  purple: { bg: "bg-purple-50 dark:bg-purple-950/40", text: "text-purple-600 dark:text-purple-400" },
+  cyan: { bg: "bg-cyan-50 dark:bg-cyan-950/40", text: "text-cyan-600 dark:text-cyan-400" },
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  Published: "bg-green-50 text-green-700",
-  Draft: "bg-gray-100 text-gray-500",
-  Upcoming: "bg-blue-50 text-blue-700",
-  Ongoing: "bg-orange-50 text-orange-700",
-  Completed: "bg-gray-100 text-gray-500",
+  Published: "bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400",
+  Draft: "bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400",
+  Upcoming: "bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400",
+  Ongoing: "bg-orange-50 dark:bg-orange-950/40 text-orange-700 dark:text-orange-400",
+  Completed: "bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400",
 };
 
 const QUICK_LINKS = [
@@ -133,7 +133,7 @@ export default function Dashboard() {
         {/* Header */}
         <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <div className="space-y-1">
-            <h2 className="text-4xl font-black text-gray-900 tracking-tight">Overview</h2>
+            <h2 className="text-4xl font-black text-gray-900 dark:text-white tracking-tight">Overview</h2>
             <p className="text-gray-500 font-medium">
               {role
                 ? `Welcome, ${role.charAt(0).toUpperCase() + role.slice(1)}. Here's your dashboard.`
@@ -143,7 +143,7 @@ export default function Dashboard() {
           <button
             onClick={fetchDashboard}
             disabled={loading}
-            className="self-start md:self-auto p-3 rounded-xl border border-gray-200 bg-white transition-all hover:bg-gray-50 active:scale-95"
+            className="self-start md:self-auto p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#131326] transition-all hover:bg-gray-50 dark:hover:bg-white/5 active:scale-95"
             title="Refresh"
           >
             <IconRefresh size={18} className={`text-gray-500 ${loading ? "animate-spin" : ""}`} />
@@ -164,7 +164,7 @@ export default function Dashboard() {
               >
                 <Link
                   href={card.href}
-                  className="group block bg-white p-5 sm:p-7 rounded-[2rem] border border-gray-200 hover:border-blue-300 transition-all"
+                  className="group block bg-white dark:bg-[#131326] p-5 sm:p-7 rounded-[2rem] border border-gray-200 dark:border-transparent hover:border-blue-300 dark:hover:border-blue-800 transition-all"
                 >
                   <div className="flex items-center justify-between mb-3">
                     <p className="text-[9px] sm:text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">
@@ -174,7 +174,7 @@ export default function Dashboard() {
                       <card.icon size={18} />
                     </div>
                   </div>
-                  <p className="text-2xl sm:text-3xl font-black text-gray-900 group-hover:text-blue-600 transition-colors">
+                  <p className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white group-hover:text-blue-600 transition-colors">
                     {value.toLocaleString()}
                   </p>
                 </Link>
@@ -185,9 +185,9 @@ export default function Dashboard() {
 
         {/* Views Chart (last 7 days) */}
         {data?.dailyViews && data.dailyViews.length > 0 && (
-          <div className="bg-white p-5 sm:p-8 sm:p-10 rounded-2xl sm:rounded-[2.5rem] border border-gray-200 mb-8 sm:mb-10">
+          <div className="bg-white dark:bg-[#131326] p-5 sm:p-8 sm:p-10 rounded-2xl sm:rounded-[2.5rem] border border-gray-200 dark:border-transparent mb-8 sm:mb-10">
             <div className="flex items-center justify-between mb-6 sm:mb-8">
-              <h3 className="text-lg sm:text-xl font-black text-gray-900">
+              <h3 className="text-lg sm:text-xl font-black text-gray-900 dark:text-white">
                 Views This Week
               </h3>
               <Link
@@ -219,26 +219,26 @@ export default function Dashboard() {
                     </div>
 
                     {/* View count indicator */}
-                    <span className={`text-[10px] sm:text-[11px] font-black transition-colors ${d.views > 0 ? "text-blue-600" : "text-gray-300"}`}>
+                    <span className={`text-[10px] sm:text-[11px] font-black transition-colors ${d.views > 0 ? "text-blue-600" : "text-gray-300 dark:text-gray-600"}`}>
                       {d.views}
                     </span>
 
                     {/* Bar track and animated fill */}
-                    <div className="w-full flex-1 max-h-32 sm:max-h-36 flex items-end justify-center rounded-xl sm:rounded-2xl bg-gray-50 border border-gray-200 p-0.5 sm:p-1">
+                    <div className="w-full flex-1 max-h-32 sm:max-h-36 flex items-end justify-center rounded-xl sm:rounded-2xl bg-gray-50 dark:bg-[#1a1a32] border border-gray-200 dark:border-transparent p-0.5 sm:p-1">
                       <motion.div
                         initial={{ height: "0%" }}
                         animate={{ height: d.views > 0 ? `${Math.max(pct, 14)}%` : "6px" }}
                         transition={{ delay: i * 0.05, duration: 0.5, ease: "easeOut" }}
                         className={`w-full rounded-lg sm:rounded-xl transition-all ${d.views > 0
                           ? "bg-blue-600 hover:bg-blue-700"
-                          : "bg-gray-200"
+                          : "bg-gray-200 dark:bg-gray-700"
                           }`}
                       />
                     </div>
 
                     {/* Day & Date Labels */}
                     <div className="text-center mt-1">
-                      <span className="block text-[10px] sm:text-[11px] font-bold text-gray-700 uppercase tracking-wider">
+                      <span className="block text-[10px] sm:text-[11px] font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider">
                         {dayLabel}
                       </span>
                       <span className="block text-[8px] sm:text-[9px] font-semibold text-gray-400">
@@ -255,9 +255,9 @@ export default function Dashboard() {
         {/* Three Column: Recent Blogs + Events + Quick Links */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 mb-8 sm:mb-10">
           {/* Recent Blogs */}
-          <div className="bg-white p-5 sm:p-8 sm:p-10 rounded-2xl sm:rounded-[2.5rem] border border-gray-200">
+          <div className="bg-white dark:bg-[#131326] p-5 sm:p-8 sm:p-10 rounded-2xl sm:rounded-[2.5rem] border border-gray-200 dark:border-transparent">
             <div className="flex items-center justify-between mb-6 sm:mb-8">
-              <h3 className="text-base sm:text-lg font-black text-gray-900 flex items-center gap-3">
+              <h3 className="text-base sm:text-lg font-black text-gray-900 dark:text-white flex items-center gap-3">
                 <IconFileText size={18} className="text-indigo-500" />
                 Recent Blogs
               </h3>
@@ -269,22 +269,22 @@ export default function Dashboard() {
               </Link>
             </div>
             {(!data?.recentBlogs || data.recentBlogs.length === 0) ? (
-              <p className="text-sm text-gray-300 font-medium">No blogs yet</p>
+              <p className="text-sm text-gray-300 dark:text-gray-600 font-medium">No blogs yet</p>
             ) : (
               <div className="space-y-3">
                 {data.recentBlogs.map((blog) => (
                   <Link
                     key={blog.id}
                     href={`/blogs/${blog.id}`}
-                    className="group flex items-start gap-3 p-3 -mx-3 rounded-2xl hover:bg-gray-50 transition-colors"
+                    className="group flex items-start gap-3 p-3 -mx-3 rounded-2xl hover:bg-gray-50 dark:hover:bg-white/5 transition-colors"
                   >
                     <div className="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2 shrink-0" />
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-bold text-gray-900 group-hover:text-blue-600 transition-colors truncate">
+                      <p className="text-sm font-bold text-gray-900 dark:text-white group-hover:text-blue-600 transition-colors truncate">
                         {blog.title}
                       </p>
                       <div className="flex items-center gap-2 mt-1">
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${STATUS_COLORS[blog.status] || "bg-gray-100 text-gray-500"}`}>
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${STATUS_COLORS[blog.status] || "bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400"}`}>
                           {blog.status}
                         </span>
                         <span className="text-[10px] font-medium text-gray-400">
@@ -299,9 +299,9 @@ export default function Dashboard() {
           </div>
 
           {/* Upcoming Events */}
-          <div className="bg-white p-5 sm:p-8 sm:p-10 rounded-2xl sm:rounded-[2.5rem] border border-gray-200">
+          <div className="bg-white dark:bg-[#131326] p-5 sm:p-8 sm:p-10 rounded-2xl sm:rounded-[2.5rem] border border-gray-200 dark:border-transparent">
             <div className="flex items-center justify-between mb-6 sm:mb-8">
-              <h3 className="text-base sm:text-lg font-black text-gray-900 flex items-center gap-3">
+              <h3 className="text-base sm:text-lg font-black text-gray-900 dark:text-white flex items-center gap-3">
                 <IconCalendar size={18} className="text-orange-500" />
                 Upcoming Events
               </h3>
@@ -313,16 +313,16 @@ export default function Dashboard() {
               </Link>
             </div>
             {(!data?.upcomingEvents || data.upcomingEvents.length === 0) ? (
-              <p className="text-sm text-gray-300 font-medium">No upcoming events</p>
+              <p className="text-sm text-gray-300 dark:text-gray-600 font-medium">No upcoming events</p>
             ) : (
               <div className="space-y-3">
                 {data.upcomingEvents.map((event) => (
                   <Link
                     key={event.id}
                     href="/events"
-                    className="group flex items-start gap-3 p-3 -mx-3 rounded-2xl hover:bg-gray-50 transition-colors"
+                    className="group flex items-start gap-3 p-3 -mx-3 rounded-2xl hover:bg-gray-50 dark:hover:bg-white/5 transition-colors"
                   >
-                    <div className="shrink-0 w-12 h-12 rounded-2xl bg-orange-50 flex flex-col items-center justify-center">
+                    <div className="shrink-0 w-12 h-12 rounded-2xl bg-orange-50 dark:bg-orange-950/40 flex flex-col items-center justify-center">
                       <span className="text-[10px] font-bold text-orange-600 uppercase leading-none">
                         {event.date
                           ? new Date(event.date).toLocaleDateString("en-US", { month: "short" })
@@ -335,10 +335,10 @@ export default function Dashboard() {
                       </span>
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-bold text-gray-900 group-hover:text-blue-600 transition-colors truncate">
+                      <p className="text-sm font-bold text-gray-900 dark:text-white group-hover:text-blue-600 transition-colors truncate">
                         {event.title}
                       </p>
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${STATUS_COLORS[event.status] || "bg-gray-100 text-gray-500"}`}>
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${STATUS_COLORS[event.status] || "bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400"}`}>
                         {event.status}
                       </span>
                     </div>
@@ -349,7 +349,7 @@ export default function Dashboard() {
           </div>
 
           {/* Quick Links */}
-          <div className="bg-gradient-to-br from-blue-600 to-indigo-700 p-5 sm:p-8 sm:p-10 rounded-2xl sm:rounded-[2.5rem] shadow-xl shadow-blue-200 text-white relative overflow-hidden">
+          <div className="bg-gradient-to-br from-blue-600 to-indigo-700 p-5 sm:p-8 sm:p-10 rounded-2xl sm:rounded-[2.5rem] shadow-xl shadow-blue-200 dark:shadow-blue-950/30 text-white relative overflow-hidden">
             <div className="relative z-10">
               <h3 className="text-lg font-black mb-1 tracking-tight">Quick Actions</h3>
               <p className="text-blue-200 text-xs font-medium mb-6 sm:mb-8">Jump to any section</p>

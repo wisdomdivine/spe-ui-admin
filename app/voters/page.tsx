@@ -287,7 +287,7 @@ export default function VotersPage() {
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-7xl mx-auto">
           <button
             onClick={() => setShowEmailEditor(false)}
-            className="flex items-center gap-2 text-gray-500 hover:text-gray-700 font-bold text-sm mb-6 transition-colors"
+            className="flex items-center gap-2 text-gray-500 hover:text-gray-700 dark:text-gray-300 font-bold text-sm mb-6 transition-colors"
           >
             <IconArrowLeft size={16} /> Back to Voters
           </button>
@@ -313,19 +313,19 @@ export default function VotersPage() {
         <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-10">
           <div className="space-y-2">
             <div className="flex items-center gap-3">
-              <h2 className="text-3xl sm:text-4xl font-black text-gray-900 tracking-tight">Voters</h2>
-              <span className="text-sm font-bold text-gray-400 bg-gray-100 px-3 py-1 rounded-full">{total}</span>
+              <h2 className="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white tracking-tight">Voters</h2>
+              <span className="text-sm font-bold text-gray-400 bg-gray-100 dark:bg-gray-800 px-3 py-1 rounded-full">{total}</span>
             </div>
             <p className="text-gray-500 font-medium text-sm sm:text-base">Manage the global voter pool. Assign voters to elections from here.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full md:w-auto">
             <button
               onClick={() => setShowEmailEditor(true)}
-              className="flex-1 sm:flex-none justify-center flex items-center gap-2 bg-emerald-50 text-emerald-600 px-4 sm:px-5 py-3 rounded-xl sm:rounded-2xl font-bold text-xs sm:text-sm hover:bg-emerald-100 transition-colors cursor-pointer"
+              className="flex-1 sm:flex-none justify-center flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 px-4 sm:px-5 py-3 rounded-xl sm:rounded-2xl font-bold text-xs sm:text-sm hover:bg-emerald-100 transition-colors cursor-pointer"
             >
               <IconMail size={16} /> Send Email
             </button>
-            <label className="flex-1 sm:flex-none justify-center flex items-center gap-2 cursor-pointer bg-blue-50 text-blue-600 px-4 sm:px-5 py-3 rounded-xl sm:rounded-2xl font-bold text-xs sm:text-sm hover:bg-blue-100 transition-colors">
+            <label className="flex-1 sm:flex-none justify-center flex items-center gap-2 cursor-pointer bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 px-4 sm:px-5 py-3 rounded-xl sm:rounded-2xl font-bold text-xs sm:text-sm hover:bg-blue-100 transition-colors">
               <IconUpload size={16} />
               {uploading ? "Uploading..." : "Upload Excel"}
               <input
@@ -359,16 +359,16 @@ export default function VotersPage() {
               className="mb-6 overflow-hidden"
             >
               {uploadResult.error ? (
-                <div className="flex items-center justify-between gap-2 text-red-600 bg-red-50 p-4 rounded-xl sm:rounded-2xl text-sm font-medium">
+                <div className="flex items-center justify-between gap-2 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 p-4 rounded-xl sm:rounded-2xl text-sm font-medium">
                   <div className="flex items-center gap-2">
                     <IconAlertCircle size={16} /> {uploadResult.error}
                   </div>
-                  <button onClick={() => setUploadResult(null)} className="text-red-400 hover:text-red-600 cursor-pointer">
+                  <button onClick={() => setUploadResult(null)} className="text-red-400 hover:text-red-600 dark:text-red-400 cursor-pointer">
                     <IconX size={14} />
                   </button>
                 </div>
               ) : (
-                <div className="flex items-center justify-between gap-2 text-green-700 bg-green-50 p-4 rounded-xl sm:rounded-2xl text-sm font-medium">
+                <div className="flex items-center justify-between gap-2 text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-950/40 p-4 rounded-xl sm:rounded-2xl text-sm font-medium">
                   <div className="flex items-center gap-2">
                     <IconCircleCheck size={16} />
                     {uploadResult.imported} voter{uploadResult.imported !== 1 ? "s" : ""} imported
@@ -393,8 +393,8 @@ export default function VotersPage() {
               exit={{ opacity: 0, height: 0 }}
               className="mb-8 overflow-hidden"
             >
-              <div className="bg-white p-5 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm">
-                <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest mb-4 flex items-center gap-2">
+              <div className="bg-white dark:bg-[#131326] p-5 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm">
+                <h3 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-widest mb-4 flex items-center gap-2">
                   <IconUserPlus size={14} className="text-blue-500" /> Add New Voter
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -405,7 +405,7 @@ export default function VotersPage() {
                       value={newVoter.name}
                       onChange={(e) => setNewVoter({ ...newVoter, name: e.target.value })}
                       placeholder="Full name"
-                      className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                      className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                     />
                   </div>
                   <div>
@@ -415,7 +415,7 @@ export default function VotersPage() {
                       value={newVoter.matric_number}
                       onChange={(e) => setNewVoter({ ...newVoter, matric_number: e.target.value })}
                       placeholder="e.g. U2020/1234 (optional)"
-                      className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                      className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                     />
                   </div>
                   <div>
@@ -425,7 +425,7 @@ export default function VotersPage() {
                       value={newVoter.email}
                       onChange={(e) => setNewVoter({ ...newVoter, email: e.target.value })}
                       placeholder="email@example.com"
-                      className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                      className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                     />
                   </div>
                   <div>
@@ -435,7 +435,7 @@ export default function VotersPage() {
                       value={newVoter.level}
                       onChange={(e) => setNewVoter({ ...newVoter, level: e.target.value })}
                       placeholder="e.g. 300"
-                      className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                      className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                     />
                   </div>
                   <div>
@@ -445,13 +445,13 @@ export default function VotersPage() {
                       value={newVoter.department}
                       onChange={(e) => setNewVoter({ ...newVoter, department: e.target.value })}
                       placeholder="Optional"
-                      className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                      className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                     />
                   </div>
                 </div>
 
                 {addError && (
-                  <div className="flex items-center gap-2 text-red-600 bg-red-50 p-3 rounded-xl text-sm font-medium mt-4">
+                  <div className="flex items-center gap-2 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 p-3 rounded-xl text-sm font-medium mt-4">
                     <IconAlertCircle size={14} /> {addError}
                   </div>
                 )}
@@ -459,7 +459,7 @@ export default function VotersPage() {
                 <div className="flex gap-3 justify-end mt-6">
                   <button
                     onClick={() => { setShowAdd(false); setAddError(""); }}
-                    className="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-50 cursor-pointer"
+                    className="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-50 dark:hover:bg-white/5 dark:bg-[#1a1a32] cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -478,7 +478,7 @@ export default function VotersPage() {
         </AnimatePresence>
 
         {/* Search + Filters + Bulk Actions */}
-        <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden">
+        <div className="bg-white dark:bg-[#131326] rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm overflow-hidden">
           <div className="p-4 sm:p-6 pb-0">
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-4">
               {/* Search */}
@@ -489,7 +489,7 @@ export default function VotersPage() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search by name, matric, or email..."
-                  className="w-full pl-11 pr-10 py-3 rounded-xl border border-gray-200 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                  className="w-full pl-11 pr-10 py-3 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                 />
                 {search && (
                   <button onClick={() => setSearch("")} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500 cursor-pointer">
@@ -502,11 +502,11 @@ export default function VotersPage() {
               <button
                 onClick={() => setShowFilters(!showFilters)}
                 className={`flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-bold transition-all cursor-pointer ${
-                  showFilters || levelFilter ? "bg-blue-50 text-blue-600" : "text-gray-400 hover:bg-gray-50 hover:text-gray-600"
+                  showFilters || levelFilter ? "bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400" : "text-gray-400 hover:bg-gray-50 dark:hover:bg-white/5 dark:bg-[#1a1a32] hover:text-gray-600 dark:text-gray-400"
                 }`}
               >
                 <IconFilter size={14} /> Filter
-                {levelFilter && <span className="text-[10px] bg-blue-500 text-white px-2 py-0.5 rounded-full">1</span>}
+                {levelFilter && <span className="text-[10px] bg-blue-50 dark:bg-blue-950/400 text-white px-2 py-0.5 rounded-full">1</span>}
               </button>
 
               {/* Bulk actions */}
@@ -514,7 +514,7 @@ export default function VotersPage() {
                 <button
                   onClick={handleBulkDelete}
                   disabled={bulkDeleting}
-                  className="flex items-center gap-2 bg-red-50 text-red-600 px-5 py-3 rounded-xl font-bold text-sm hover:bg-red-100 transition-colors cursor-pointer"
+                  className="flex items-center gap-2 bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 px-5 py-3 rounded-xl font-bold text-sm hover:bg-red-100 transition-colors cursor-pointer"
                 >
                   {bulkDeleting ? <IconLoader2 size={14} className="animate-spin" /> : <IconTrash size={14} />}
                   Delete {selectedIds.size} selected
@@ -531,12 +531,12 @@ export default function VotersPage() {
                   exit={{ opacity: 0, height: 0 }}
                   className="mb-4 overflow-hidden"
                 >
-                  <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl">
+                  <div className="flex items-center gap-3 p-4 bg-gray-50 dark:bg-[#1a1a32] rounded-xl">
                     <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Level</label>
                     <select
                       value={levelFilter}
                       onChange={(e) => setLevelFilter(e.target.value)}
-                      className="px-4 py-2 rounded-lg border border-gray-200 text-sm font-medium focus:border-blue-500 outline-none"
+                      className="px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 outline-none"
                     >
                       <option value="">All Levels</option>
                       {uniqueLevels.map((lvl) => (
@@ -544,7 +544,7 @@ export default function VotersPage() {
                       ))}
                     </select>
                     {levelFilter && (
-                      <button onClick={() => setLevelFilter("")} className="text-xs font-bold text-red-400 hover:text-red-600 cursor-pointer">
+                      <button onClick={() => setLevelFilter("")} className="text-xs font-bold text-red-400 hover:text-red-600 dark:text-red-400 cursor-pointer">
                         Clear
                       </button>
                     )}
@@ -562,7 +562,7 @@ export default function VotersPage() {
           {/* Voters table */}
           {loading ? (
             <div className="flex justify-center py-20">
-              <IconLoader2 className="animate-spin text-blue-600" size={32} />
+              <IconLoader2 className="animate-spin text-blue-600 dark:text-blue-400" size={32} />
             </div>
           ) : voters.length === 0 ? (
             <div className="text-center py-24 px-6">
@@ -581,7 +581,7 @@ export default function VotersPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-t border-b border-gray-100">
+                    <tr className="border-t border-b border-gray-100 dark:border-transparent">
                       <th className="px-4 sm:px-6 py-3 w-10">
                         <button
                           type="button"
@@ -606,7 +606,7 @@ export default function VotersPage() {
                   </thead>
                   <tbody>
                     {paginatedVoters.map((voter) => (
-                      <tr key={voter.id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors group">
+                      <tr key={voter.id} className="border-b border-gray-50 hover:bg-gray-50 dark:hover:bg-white/5 dark:bg-[#1a1a32] transition-colors group">
                         {/* Checkbox */}
                         <td className="px-4 sm:px-6 py-3.5">
                           <button
@@ -664,7 +664,7 @@ export default function VotersPage() {
                             </td>
                             <td className="px-4 sm:px-6 py-2">
                               {editError && (
-                                <p className="text-[11px] font-semibold text-red-600 mb-2 text-right">{editError}</p>
+                                <p className="text-[11px] font-semibold text-red-600 dark:text-red-400 mb-2 text-right">{editError}</p>
                               )}
                               <div className="flex items-center gap-1.5 justify-end">
                                 <button
@@ -678,7 +678,7 @@ export default function VotersPage() {
                                 <button
                                   type="button"
                                   onClick={() => { setEditingId(null); setEditError(""); }}
-                                  className="p-2 rounded-lg text-gray-400 hover:bg-gray-100 transition-all cursor-pointer"
+                                  className="p-2 rounded-lg text-gray-400 hover:bg-gray-100 dark:bg-gray-800 transition-all cursor-pointer"
                                 >
                                   <IconX size={14} />
                                 </button>
@@ -687,8 +687,8 @@ export default function VotersPage() {
                           </>
                         ) : (
                           <>
-                            <td className="px-4 sm:px-6 py-3.5 font-bold text-gray-900 whitespace-nowrap">{voter.name}</td>
-                            <td className="px-4 sm:px-6 py-3.5 font-medium text-gray-600 whitespace-nowrap">{voter.matric_number || "-"}</td>
+                            <td className="px-4 sm:px-6 py-3.5 font-bold text-gray-900 dark:text-white whitespace-nowrap">{voter.name}</td>
+                            <td className="px-4 sm:px-6 py-3.5 font-medium text-gray-600 dark:text-gray-400 whitespace-nowrap">{voter.matric_number || "-"}</td>
                             <td className="px-4 sm:px-6 py-3.5 font-medium text-gray-500 whitespace-nowrap">{voter.email}</td>
                             <td className="px-4 sm:px-6 py-3.5 font-medium text-gray-500 whitespace-nowrap">{voter.level || "-"}</td>
                             <td className="px-4 sm:px-6 py-3.5 font-medium text-gray-500 whitespace-nowrap">{voter.department || "-"}</td>
@@ -697,7 +697,7 @@ export default function VotersPage() {
                                 <button
                                   type="button"
                                   onClick={() => startEdit(voter)}
-                                  className="p-2 rounded-lg text-gray-400 hover:text-blue-700 hover:bg-blue-50 transition-all cursor-pointer"
+                                  className="p-2 rounded-lg text-gray-400 hover:text-blue-700 hover:bg-blue-50 dark:bg-blue-950/40 transition-all cursor-pointer"
                                   title="Edit"
                                 >
                                   <IconPencil size={14} />
@@ -705,7 +705,7 @@ export default function VotersPage() {
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteSingle(voter.id)}
-                                  className="p-2 rounded-lg text-gray-400 hover:text-red-700 hover:bg-red-50 transition-all cursor-pointer"
+                                  className="p-2 rounded-lg text-gray-400 hover:text-red-700 hover:bg-red-50 dark:bg-red-950/40 transition-all cursor-pointer"
                                   title="Delete"
                                 >
                                   <IconTrash size={14} />
@@ -721,17 +721,17 @@ export default function VotersPage() {
               </div>
 
               {/* Pagination footer */}
-              <div className="px-4 sm:px-6 py-4 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="px-4 sm:px-6 py-4 border-t border-gray-100 dark:border-transparent flex flex-col sm:flex-row items-center justify-between gap-4">
                 {/* Left: Info & Per Page selector */}
                 <div className="flex flex-wrap items-center gap-3 sm:gap-6 text-xs text-gray-500">
                   <span>
-                    Showing <span className="font-bold text-gray-900">{showingStart}</span> to{" "}
-                    <span className="font-bold text-gray-900">{showingEnd}</span> of{" "}
-                    <span className="font-bold text-gray-900">{voters.length.toLocaleString()}</span> voters
+                    Showing <span className="font-bold text-gray-900 dark:text-white">{showingStart}</span> to{" "}
+                    <span className="font-bold text-gray-900 dark:text-white">{showingEnd}</span> of{" "}
+                    <span className="font-bold text-gray-900 dark:text-white">{voters.length.toLocaleString()}</span> voters
                     {total > voters.length && ` (filtered from ${total.toLocaleString()})`}
                   </span>
 
-                  <div className="flex items-center gap-2 border-l border-gray-100 pl-3 sm:pl-4">
+                  <div className="flex items-center gap-2 border-l border-gray-100 dark:border-transparent pl-3 sm:pl-4">
                     <span className="text-[10px] font-black uppercase tracking-wider text-gray-400">Per page:</span>
                     <div className="flex items-center gap-1">
                       {[25, 50, 100, 250].map((size) => (
@@ -742,7 +742,7 @@ export default function VotersPage() {
                           className={`px-2.5 py-1 rounded-lg text-xs font-black transition-colors cursor-pointer ${
                             itemsPerPage === size
                               ? "bg-gray-950 text-white"
-                              : "bg-gray-50 text-gray-500 hover:bg-gray-100"
+                              : "bg-gray-50 dark:bg-[#1a1a32] text-gray-500 hover:bg-gray-100 dark:bg-gray-800"
                           }`}
                         >
                           {size}
@@ -759,7 +759,7 @@ export default function VotersPage() {
                       type="button"
                       onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                       disabled={safeCurrentPage === 1}
-                      className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold text-gray-600 bg-gray-50 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-[#1a1a32] hover:bg-gray-100 dark:bg-gray-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                     >
                       <IconChevronLeft size={14} />
                       Previous
@@ -783,7 +783,7 @@ export default function VotersPage() {
                             className={`min-w-[32px] h-8 px-2 rounded-xl text-xs font-black transition-colors cursor-pointer ${
                               isCurrent
                                 ? "bg-gray-950 text-white"
-                                : "bg-gray-50 text-gray-600 hover:bg-gray-100"
+                                : "bg-gray-50 dark:bg-[#1a1a32] text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:bg-gray-800"
                             }`}
                           >
                             {page}
@@ -796,7 +796,7 @@ export default function VotersPage() {
                       type="button"
                       onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                       disabled={safeCurrentPage >= totalPages}
-                      className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold text-gray-600 bg-gray-50 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-[#1a1a32] hover:bg-gray-100 dark:bg-gray-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                     >
                       Next
                       <IconChevronRight size={14} />

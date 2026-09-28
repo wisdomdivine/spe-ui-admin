@@ -194,7 +194,7 @@ export default function ShowdownAdminPage() {
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 sm:mb-8">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-[10px] font-black uppercase tracking-widest text-blue-600">
+              <span className="text-[10px] font-black uppercase tracking-widest text-blue-600 dark:text-blue-400">
                 Live Arena
               </span>
             </div>
@@ -219,25 +219,25 @@ export default function ShowdownAdminPage() {
 
         {/* Stats Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
-          <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white border border-gray-50">
+          <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#131326] border border-gray-50">
             <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1">
               Total Quizzes
             </p>
             <p className="text-xl sm:text-2xl font-black text-gray-950">{quizzes.length}</p>
           </div>
-          <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white border border-gray-50">
+          <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#131326] border border-gray-50">
             <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1">
               Total Questions
             </p>
             <p className="text-xl sm:text-2xl font-black text-gray-950">{totalQuestions}</p>
           </div>
-          <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white border border-gray-50">
+          <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#131326] border border-gray-50">
             <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1">
               Total Games
             </p>
-            <p className="text-xl sm:text-2xl font-black text-blue-600">{totalPlays}</p>
+            <p className="text-xl sm:text-2xl font-black text-blue-600 dark:text-blue-400">{totalPlays}</p>
           </div>
-          <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white border border-gray-50">
+          <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#131326] border border-gray-50">
             <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1">
               Platform Status
             </p>
@@ -251,7 +251,7 @@ export default function ShowdownAdminPage() {
             onClick={() => setActiveTab("quizzes")}
             className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer shrink-0 ${activeTab === "quizzes"
               ? "bg-gray-950 text-white shadow-sm"
-              : "bg-white dark:bg-[#16162a] text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white border border-gray-100 dark:border-transparent hover:bg-gray-50 dark:hover:bg-[#1f1f38]"
+              : "bg-white dark:bg-[#131326] dark:bg-[#16162a] text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:text-white dark:hover:text-white border border-gray-100 dark:border-transparent hover:bg-gray-50 dark:hover:bg-white/5 dark:bg-[#1a1a32] dark:hover:bg-[#1f1f38]"
               }`}
           >
             <IconDeviceGamepad2 size={16} />
@@ -261,7 +261,7 @@ export default function ShowdownAdminPage() {
             onClick={() => setActiveTab("sessions")}
             className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer shrink-0 ${activeTab === "sessions"
               ? "bg-gray-950 text-white shadow-sm"
-              : "bg-white dark:bg-[#16162a] text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white border border-gray-100 dark:border-transparent hover:bg-gray-50 dark:hover:bg-[#1f1f38]"
+              : "bg-white dark:bg-[#131326] dark:bg-[#16162a] text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:text-white dark:hover:text-white border border-gray-100 dark:border-transparent hover:bg-gray-50 dark:hover:bg-white/5 dark:bg-[#1a1a32] dark:hover:bg-[#1f1f38]"
               }`}
           >
             <IconHistory size={16} />
@@ -273,7 +273,7 @@ export default function ShowdownAdminPage() {
         {activeTab === "quizzes" && (
           <>
             {/* Search & Category Filter */}
-            <div className="bg-white rounded-2xl sm:rounded-3xl border border-gray-50 p-3 sm:p-4 mb-6 flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4">
+            <div className="bg-white dark:bg-[#131326] rounded-2xl sm:rounded-3xl border border-gray-50 p-3 sm:p-4 mb-6 flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4">
               <div className="relative w-full md:w-96">
                 <IconSearch
                   size={18}
@@ -282,7 +282,7 @@ export default function ShowdownAdminPage() {
                 <input
                   type="text"
                   placeholder="Search quizzes by title or topic..."
-                  className="w-full bg-gray-50 border-none rounded-2xl pl-11 pr-4 py-3 text-xs font-bold text-gray-900 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500/10"
+                  className="w-full bg-gray-50 dark:bg-[#1a1a32] border-none rounded-2xl pl-11 pr-4 py-3 text-xs font-bold text-gray-900 dark:text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500/10"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
@@ -295,7 +295,7 @@ export default function ShowdownAdminPage() {
                     onClick={() => setCategoryFilter(cat)}
                     className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${categoryFilter === cat
                       ? "bg-gray-950 text-white"
-                      : "bg-gray-50 text-gray-500 hover:bg-gray-100"
+                      : "bg-gray-50 dark:bg-[#1a1a32] text-gray-500 hover:bg-gray-100 dark:bg-gray-800"
                       }`}
                   >
                     {cat}
@@ -306,15 +306,15 @@ export default function ShowdownAdminPage() {
 
             {/* Quizzes Table */}
             {loading ? (
-              <div className="p-16 flex items-center justify-center bg-white rounded-3xl border border-gray-50 min-h-[300px]">
-                <IconLoader2 className="animate-spin text-blue-600" size={28} />
+              <div className="p-16 flex items-center justify-center bg-white dark:bg-[#131326] rounded-3xl border border-gray-50 min-h-[300px]">
+                <IconLoader2 className="animate-spin text-blue-600 dark:text-blue-400" size={28} />
               </div>
             ) : filteredQuizzes.length === 0 ? (
-              <div className="text-center py-16 sm:py-20 bg-white rounded-3xl border border-gray-50 p-6 sm:p-8">
-                <div className="w-14 h-14 rounded-2xl bg-gray-50 flex items-center justify-center text-gray-300 mx-auto mb-4">
+              <div className="text-center py-16 sm:py-20 bg-white dark:bg-[#131326] rounded-3xl border border-gray-50 p-6 sm:p-8">
+                <div className="w-14 h-14 rounded-2xl bg-gray-50 dark:bg-[#1a1a32] flex items-center justify-center text-gray-300 mx-auto mb-4">
                   <IconDeviceGamepad2 size={28} />
                 </div>
-                <h3 className="text-base font-bold text-gray-900 mb-1">No quizzes found</h3>
+                <h3 className="text-base font-bold text-gray-900 dark:text-white mb-1">No quizzes found</h3>
                 <p className="text-xs text-gray-400 font-medium mb-6">
                   {search ? "No quizzes match your search." : "Get started by creating your first Showdown quiz."}
                 </p>
@@ -327,7 +327,7 @@ export default function ShowdownAdminPage() {
                 </Link>
               </div>
             ) : (
-              <div className="bg-white rounded-3xl border border-gray-50 overflow-hidden">
+              <div className="bg-white dark:bg-[#131326] rounded-3xl border border-gray-50 overflow-hidden">
                 <div className="overflow-x-auto w-full">
                   <table className="w-full text-left border-collapse whitespace-nowrap min-w-[700px]">
                     <thead>
@@ -340,9 +340,9 @@ export default function ShowdownAdminPage() {
                         <th className="px-4 sm:px-6 py-4 sm:py-5 text-right whitespace-nowrap">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-50">
+                    <tbody className="divide-y divide-gray-50 dark:divide-transparent">
                       {filteredQuizzes.map((quiz) => (
-                        <tr key={quiz.id} className="hover:bg-gray-50/50 transition-colors whitespace-nowrap">
+                        <tr key={quiz.id} className="hover:bg-gray-50 dark:hover:bg-white/5 dark:bg-[#1a1a32]/50 transition-colors whitespace-nowrap">
                           <td className="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap">
                             <div className="font-bold text-gray-950 text-sm whitespace-nowrap">{quiz.title}</div>
                             {quiz.description && (
@@ -352,18 +352,18 @@ export default function ShowdownAdminPage() {
                             )}
                           </td>
                           <td className="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 bg-gray-50 border border-gray-100 rounded-lg px-2.5 py-1 whitespace-nowrap">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 bg-gray-50 dark:bg-[#1a1a32] border border-gray-100 dark:border-transparent rounded-lg px-2.5 py-1 whitespace-nowrap">
                               {quiz.category || "General"}
                             </span>
                           </td>
                           <td className="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap">
-                            <span className="text-xs font-bold text-gray-700 whitespace-nowrap">
+                            <span className="text-xs font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">
                               {quiz.question_count} {quiz.question_count === 1 ? "question" : "questions"}
                             </span>
                           </td>
                           <td className="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap">
                             <div className="flex items-center gap-1.5 whitespace-nowrap">
-                              <span className="text-xs font-black text-blue-600 bg-blue-50 border border-blue-100 rounded-lg px-2.5 py-1 whitespace-nowrap">
+                              <span className="text-xs font-black text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 border border-blue-100 rounded-lg px-2.5 py-1 whitespace-nowrap">
                                 {quiz.times_played || 0} {quiz.times_played === 1 ? "play" : "plays"}
                               </span>
                             </div>
@@ -382,14 +382,14 @@ export default function ShowdownAdminPage() {
                               </Link>
                               <Link
                                 href={`/showdown/${quiz.id}/edit`}
-                                className="p-2 rounded-xl text-gray-400 hover:text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer"
+                                className="p-2 rounded-xl text-gray-400 hover:text-gray-900 dark:text-white hover:bg-gray-100 dark:bg-gray-800 transition-colors cursor-pointer"
                                 title="Edit Quiz"
                               >
                                 <IconEdit size={16} />
                               </Link>
                               <button
                                 onClick={() => handleDelete(quiz.id)}
-                                className="p-2 rounded-xl text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                                className="p-2 rounded-xl text-gray-400 hover:text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-950/40 transition-colors cursor-pointer"
                                 title="Delete Quiz"
                               >
                                 <IconTrash size={16} />
@@ -410,7 +410,7 @@ export default function ShowdownAdminPage() {
         {activeTab === "sessions" && (
           <>
             {/* Search Bar */}
-            <div className="bg-white rounded-2xl sm:rounded-3xl border border-gray-50 p-3 sm:p-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
+            <div className="bg-white dark:bg-[#131326] rounded-2xl sm:rounded-3xl border border-gray-50 p-3 sm:p-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
               <div className="relative w-full md:w-96">
                 <IconSearch
                   size={18}
@@ -419,7 +419,7 @@ export default function ShowdownAdminPage() {
                 <input
                   type="text"
                   placeholder="Search by quiz name, PIN, or winner..."
-                  className="w-full bg-gray-50 border-none rounded-2xl pl-11 pr-4 py-3 text-xs font-bold text-gray-900 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500/10"
+                  className="w-full bg-gray-50 dark:bg-[#1a1a32] border-none rounded-2xl pl-11 pr-4 py-3 text-xs font-bold text-gray-900 dark:text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500/10"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
@@ -431,15 +431,15 @@ export default function ShowdownAdminPage() {
             </div>
 
             {loadingSessions ? (
-              <div className="p-16 flex items-center justify-center bg-white rounded-3xl border border-gray-50 min-h-[300px]">
-                <IconLoader2 className="animate-spin text-blue-600" size={28} />
+              <div className="p-16 flex items-center justify-center bg-white dark:bg-[#131326] rounded-3xl border border-gray-50 min-h-[300px]">
+                <IconLoader2 className="animate-spin text-blue-600 dark:text-blue-400" size={28} />
               </div>
             ) : filteredSessions.length === 0 ? (
-              <div className="text-center py-16 sm:py-20 bg-white rounded-3xl border border-gray-50 p-6 sm:p-8">
-                <div className="w-14 h-14 rounded-2xl bg-gray-50 flex items-center justify-center text-gray-300 mx-auto mb-4">
+              <div className="text-center py-16 sm:py-20 bg-white dark:bg-[#131326] rounded-3xl border border-gray-50 p-6 sm:p-8">
+                <div className="w-14 h-14 rounded-2xl bg-gray-50 dark:bg-[#1a1a32] flex items-center justify-center text-gray-300 mx-auto mb-4">
                   <IconTrophy size={28} />
                 </div>
-                <h3 className="text-base font-bold text-gray-900 mb-1">No game sessions recorded yet</h3>
+                <h3 className="text-base font-bold text-gray-900 dark:text-white mb-1">No game sessions recorded yet</h3>
                 <p className="text-xs text-gray-400 font-medium mb-6">
                   When you host a Showdown quiz and complete the podium round, the results and attendee leaderboard will automatically appear here.
                 </p>
@@ -452,7 +452,7 @@ export default function ShowdownAdminPage() {
                 </button>
               </div>
             ) : (
-              <div className="bg-white rounded-3xl border border-gray-50 overflow-hidden">
+              <div className="bg-white dark:bg-[#131326] rounded-3xl border border-gray-50 overflow-hidden">
                 <div className="overflow-x-auto w-full">
                   <table className="w-full text-left border-collapse whitespace-nowrap min-w-[700px]">
                     <thead>
@@ -465,11 +465,11 @@ export default function ShowdownAdminPage() {
                         <th className="px-4 sm:px-6 py-4 sm:py-5 text-right whitespace-nowrap">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-50">
+                    <tbody className="divide-y divide-gray-50 dark:divide-transparent">
                       {filteredSessions.map((session) => {
                         const winner = session.top_three?.[0];
                         return (
-                          <tr key={session.id} className="hover:bg-gray-50/50 transition-colors whitespace-nowrap">
+                          <tr key={session.id} className="hover:bg-gray-50 dark:hover:bg-white/5 dark:bg-[#1a1a32]/50 transition-colors whitespace-nowrap">
                             <td className="px-4 sm:px-6 py-3.5 sm:py-4 text-xs font-medium text-gray-500 whitespace-nowrap">
                               <div className="flex items-center gap-1.5 whitespace-nowrap">
                                 <IconCalendar size={14} className="text-gray-400" />
@@ -480,12 +480,12 @@ export default function ShowdownAdminPage() {
                               <div className="font-bold text-gray-950 text-sm whitespace-nowrap">{session.quiz_title}</div>
                             </td>
                             <td className="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap">
-                              <span className="font-mono text-xs font-black text-blue-600 bg-blue-50 border border-blue-100 rounded-lg px-2.5 py-1 whitespace-nowrap">
+                              <span className="font-mono text-xs font-black text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 border border-blue-100 rounded-lg px-2.5 py-1 whitespace-nowrap">
                                 {session.pin}
                               </span>
                             </td>
                             <td className="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap">
-                              <div className="flex items-center gap-1 text-xs font-bold text-gray-700 whitespace-nowrap">
+                              <div className="flex items-center gap-1 text-xs font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">
                                 <IconUsers size={14} className="text-gray-400" />
                                 <span>{session.total_players} players</span>
                               </div>
@@ -493,10 +493,10 @@ export default function ShowdownAdminPage() {
                             <td className="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap">
                               {winner ? (
                                 <div className="flex items-center gap-2 whitespace-nowrap">
-                                  <div className="w-6 h-6 rounded-full bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center shrink-0">
+                                  <div className="w-6 h-6 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-600 border border-amber-200 flex items-center justify-center shrink-0">
                                     <IconMedal size={14} />
                                   </div>
-                                  <div className="text-xs font-bold text-gray-900 whitespace-nowrap">
+                                  <div className="text-xs font-bold text-gray-900 dark:text-white whitespace-nowrap">
                                     {winner.nickname}{" "}
                                     <span className="font-mono text-[10px] text-gray-400 font-semibold whitespace-nowrap">
                                       ({winner.score.toLocaleString()} pts)
@@ -511,13 +511,13 @@ export default function ShowdownAdminPage() {
                               <div className="flex items-center justify-end gap-2 whitespace-nowrap">
                                 <button
                                   onClick={() => setSelectedSession(session)}
-                                  className="inline-flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap"
+                                  className="inline-flex items-center gap-1.5 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 text-gray-800 text-xs font-bold px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap"
                                 >
                                   <span>View Leaderboard</span>
                                 </button>
                                 <button
                                   onClick={() => downloadSessionCSV(session)}
-                                  className="inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-100 text-xs font-bold px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap"
+                                  className="inline-flex items-center gap-1.5 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 text-blue-700 border border-blue-100 text-xs font-bold px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap"
                                   title="Download CSV"
                                 >
                                   <IconDownload size={14} />
@@ -544,13 +544,13 @@ export default function ShowdownAdminPage() {
                 initial={{ opacity: 0, scale: 0.95, y: 10 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                className="w-full max-w-2xl bg-white rounded-2xl sm:rounded-3xl border border-gray-100 shadow-2xl overflow-hidden flex flex-col max-h-[88vh]"
+                className="w-full max-w-2xl bg-white dark:bg-[#131326] rounded-2xl sm:rounded-3xl border border-gray-100 dark:border-transparent shadow-2xl overflow-hidden flex flex-col max-h-[88vh]"
               >
                 {/* Modal Header */}
-                <div className="p-4 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#F8FAFF]">
+                <div className="p-4 sm:p-6 border-b border-gray-100 dark:border-transparent flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#F8FAFF]">
                   <div>
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-blue-600 bg-blue-50 border border-blue-100 rounded-full px-2.5 py-0.5">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 border border-blue-100 rounded-full px-2.5 py-0.5">
                         PIN: {selectedSession.pin}
                       </span>
                       <span className="text-xs text-gray-400 font-medium">
@@ -572,7 +572,7 @@ export default function ShowdownAdminPage() {
                     </button>
                     <button
                       onClick={() => setSelectedSession(null)}
-                      className="p-2 text-gray-400 hover:text-gray-900 rounded-xl hover:bg-gray-100 transition-colors cursor-pointer"
+                      className="p-2 text-gray-400 hover:text-gray-900 dark:text-white rounded-xl hover:bg-gray-100 dark:bg-gray-800 transition-colors cursor-pointer"
                     >
                       <IconX size={18} />
                     </button>
@@ -580,11 +580,11 @@ export default function ShowdownAdminPage() {
                 </div>
 
                 {/* Top 3 Podium Cards */}
-                <div className="p-3 sm:p-6 border-b border-gray-100 grid grid-cols-3 gap-2 sm:gap-3 bg-white">
+                <div className="p-3 sm:p-6 border-b border-gray-100 dark:border-transparent grid grid-cols-3 gap-2 sm:gap-3 bg-white dark:bg-[#131326]">
                   {/* 2nd */}
-                  <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-gray-50 border border-gray-100 text-center flex flex-col items-center">
+                  <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-gray-50 dark:bg-[#1a1a32] border border-gray-100 dark:border-transparent text-center flex flex-col items-center">
                     <span className="text-[9px] sm:text-[10px] font-black uppercase text-gray-400 mb-0.5 sm:mb-1">2nd</span>
-                    <span className="text-xs font-black text-gray-900 truncate max-w-full">
+                    <span className="text-xs font-black text-gray-900 dark:text-white truncate max-w-full">
                       {selectedSession.top_three?.[1]?.nickname || "-"}
                     </span>
                     <span className="text-[10px] sm:text-[11px] font-mono font-bold text-gray-500 mt-0.5 sm:mt-1">
@@ -593,20 +593,20 @@ export default function ShowdownAdminPage() {
                   </div>
 
                   {/* 1st */}
-                  <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-blue-50/70 border border-blue-100 text-center flex flex-col items-center">
-                    <span className="text-[9px] sm:text-[10px] font-black uppercase text-blue-600 mb-0.5 sm:mb-1">1st Winner</span>
+                  <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-blue-50 dark:bg-blue-950/40/70 border border-blue-100 text-center flex flex-col items-center">
+                    <span className="text-[9px] sm:text-[10px] font-black uppercase text-blue-600 dark:text-blue-400 mb-0.5 sm:mb-1">1st Winner</span>
                     <span className="text-xs font-black text-blue-700 truncate max-w-full">
                       {selectedSession.top_three?.[0]?.nickname || "-"}
                     </span>
-                    <span className="text-[10px] sm:text-[11px] font-mono font-black text-blue-600 mt-0.5 sm:mt-1">
+                    <span className="text-[10px] sm:text-[11px] font-mono font-black text-blue-600 dark:text-blue-400 mt-0.5 sm:mt-1">
                       {selectedSession.top_three?.[0]?.score?.toLocaleString() || 0} pts
                     </span>
                   </div>
 
                   {/* 3rd */}
-                  <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-gray-50 border border-gray-100 text-center flex flex-col items-center">
+                  <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-gray-50 dark:bg-[#1a1a32] border border-gray-100 dark:border-transparent text-center flex flex-col items-center">
                     <span className="text-[9px] sm:text-[10px] font-black uppercase text-gray-400 mb-0.5 sm:mb-1">3rd</span>
-                    <span className="text-xs font-black text-gray-900 truncate max-w-full">
+                    <span className="text-xs font-black text-gray-900 dark:text-white truncate max-w-full">
                       {selectedSession.top_three?.[2]?.nickname || "-"}
                     </span>
                     <span className="text-[10px] sm:text-[11px] font-mono font-bold text-gray-500 mt-0.5 sm:mt-1">
@@ -622,21 +622,21 @@ export default function ShowdownAdminPage() {
                   </h4>
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="border-b border-gray-100 text-[10px] font-black uppercase tracking-widest text-gray-400">
+                      <tr className="border-b border-gray-100 dark:border-transparent text-[10px] font-black uppercase tracking-widest text-gray-400">
                         <th className="pb-3 w-16">Rank</th>
                         <th className="pb-3">Player</th>
                         <th className="pb-3 text-center">Streak</th>
                         <th className="pb-3 text-right">Score</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-50">
+                    <tbody className="divide-y divide-gray-50 dark:divide-transparent">
                       {((selectedSession.players_leaderboard && selectedSession.players_leaderboard.length > 0)
                         ? selectedSession.players_leaderboard
                         : selectedSession.top_three || []
                       ).map((player, idx) => {
                         const isTop = idx < 3;
                         return (
-                          <tr key={idx} className="hover:bg-gray-50/50 transition-colors">
+                          <tr key={idx} className="hover:bg-gray-50 dark:hover:bg-white/5 dark:bg-[#1a1a32]/50 transition-colors">
                             <td className="py-3 font-mono font-black">
                               <span
                                 className={`inline-flex items-center justify-center w-6 h-6 rounded-lg text-[11px] ${idx === 0
@@ -644,7 +644,7 @@ export default function ShowdownAdminPage() {
                                   : idx === 1
                                     ? "bg-gray-200 text-gray-800"
                                     : idx === 2
-                                      ? "bg-amber-50 text-amber-700"
+                                      ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700"
                                       : "text-gray-400 font-bold"
                                   }`}
                               >
@@ -657,7 +657,7 @@ export default function ShowdownAdminPage() {
                                   className="w-2.5 h-2.5 rounded-full shrink-0"
                                   style={{ backgroundColor: player.avatarColor || "#2563EB" }}
                                 />
-                                <span className={`font-bold ${isTop ? "text-gray-950" : "text-gray-700"}`}>
+                                <span className={`font-bold ${isTop ? "text-gray-950" : "text-gray-700 dark:text-gray-300"}`}>
                                   {player.nickname}
                                 </span>
                               </div>

@@ -82,7 +82,7 @@ export default function AnalyticsPage() {
   if (loading && !data) {
     return (
       <div className="p-4 sm:p-6 lg:p-12 flex items-center justify-center min-h-[60vh]">
-        <IconLoader2 className="animate-spin text-blue-600" size={32} />
+        <IconLoader2 className="animate-spin text-blue-600 dark:text-blue-400" size={32} />
       </div>
     );
   }
@@ -98,7 +98,7 @@ export default function AnalyticsPage() {
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 sm:gap-8 mb-8 sm:mb-12">
           <div className="space-y-1 sm:space-y-2">
             <div className="flex items-center gap-3">
-              <h2 className="text-2xl sm:text-4xl font-black text-gray-900 tracking-tight">Analytics</h2>
+              <h2 className="text-2xl sm:text-4xl font-black text-gray-900 dark:text-white tracking-tight">Analytics</h2>
             </div>
             <p className="text-xs sm:text-sm text-gray-500 font-medium">Track blog performance and audience insights.</p>
           </div>
@@ -108,12 +108,12 @@ export default function AnalyticsPage() {
             <button
               onClick={() => fetchAnalytics()}
               disabled={loading}
-              className={`p-2.5 sm:p-3 rounded-xl border border-gray-200 bg-white transition-all hover:bg-gray-50 active:scale-95 ${loading ? "animate-spin" : ""}`}
+              className={`p-2.5 sm:p-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#131326] transition-all hover:bg-gray-50 dark:hover:bg-white/5 dark:bg-[#1a1a32] active:scale-95 ${loading ? "animate-spin" : ""}`}
               title="Refresh stats"
             >
               <IconRefresh size={16} className={`text-gray-500 ${loading ? "animate-spin" : ""}`} />
             </button>
-            <div className="flex flex-wrap gap-1 sm:gap-2 bg-white p-1 sm:p-1.5 rounded-2xl border border-gray-200">
+            <div className="flex flex-wrap gap-1 sm:gap-2 bg-white dark:bg-[#131326] p-1 sm:p-1.5 rounded-2xl border border-gray-200 dark:border-gray-800">
             {PERIODS.map((p) => (
               <button
                 key={p.value}
@@ -121,7 +121,7 @@ export default function AnalyticsPage() {
                 className={`px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${
                   period === p.value
                     ? "bg-blue-600 text-white shadow-lg shadow-blue-200"
-                    : "text-gray-400 hover:text-gray-900 hover:bg-gray-50"
+                    : "text-gray-400 hover:text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-white/5 dark:bg-[#1a1a32]"
                 }`}
               >
                 {p.label}
@@ -136,7 +136,7 @@ export default function AnalyticsPage() {
             <IconLoader2 className="animate-spin text-gray-300" size={32} />
           </div>
         ) : !data ? (
-          <div className="text-center py-20 bg-white rounded-3xl border-2 border-dashed border-gray-200 p-6">
+          <div className="text-center py-20 bg-white dark:bg-[#131326] rounded-3xl border-2 border-dashed border-gray-200 dark:border-gray-800 p-6">
             <p className="text-gray-400 font-medium">Failed to load analytics data.</p>
           </div>
         ) : (
@@ -194,9 +194,9 @@ export default function AnalyticsPage() {
             </div>
 
             {/* Views Chart */}
-            <div className="bg-white p-4 sm:p-8 lg:p-10 rounded-2xl sm:rounded-[2.5rem] border border-gray-200 mb-8 sm:mb-10">
+            <div className="bg-white dark:bg-[#131326] p-4 sm:p-8 lg:p-10 rounded-2xl sm:rounded-[2.5rem] border border-gray-200 dark:border-gray-800 mb-8 sm:mb-10">
               <div className="flex items-center justify-between mb-6 sm:mb-8">
-                <h3 className="text-lg sm:text-xl font-black text-gray-900 flex items-center gap-2 sm:gap-3">
+                <h3 className="text-lg sm:text-xl font-black text-gray-900 dark:text-white flex items-center gap-2 sm:gap-3">
                   <IconCalendar size={20} className="text-blue-500" />
                   Daily Views
                 </h3>
@@ -232,7 +232,7 @@ export default function AnalyticsPage() {
                           </div>
 
                           {/* Bar Track & Fill */}
-                          <div className="w-full flex-1 max-h-40 sm:max-h-48 flex items-end justify-center rounded-xl bg-gray-50 border border-gray-200 p-0.5 sm:p-1">
+                          <div className="w-full flex-1 max-h-40 sm:max-h-48 flex items-end justify-center rounded-xl bg-gray-50 dark:bg-[#1a1a32] border border-gray-200 dark:border-gray-800 p-0.5 sm:p-1">
                             <motion.div
                               initial={{ height: "0%" }}
                               animate={{ height: d.views > 0 ? `${Math.max(pct, 10)}%` : "4px" }}
@@ -260,8 +260,8 @@ export default function AnalyticsPage() {
             {/* Two Column: Devices + Referrers */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 mb-8 sm:mb-10">
               {/* Devices */}
-              <div className="bg-white p-5 sm:p-8 lg:p-10 rounded-2xl sm:rounded-[2.5rem] border border-gray-200">
-                <h3 className="text-base sm:text-lg font-black text-gray-900 mb-6 sm:mb-8 flex items-center gap-3">
+              <div className="bg-white dark:bg-[#131326] p-5 sm:p-8 lg:p-10 rounded-2xl sm:rounded-[2.5rem] border border-gray-200 dark:border-gray-800">
+                <h3 className="text-base sm:text-lg font-black text-gray-900 dark:text-white mb-6 sm:mb-8 flex items-center gap-3">
                   <IconDeviceDesktop size={20} className="text-purple-500" />
                   Devices
                 </h3>
@@ -276,21 +276,21 @@ export default function AnalyticsPage() {
                         return (
                           <div key={dev.device} className="space-y-2">
                             <div className="flex items-center justify-between text-xs sm:text-sm">
-                              <div className="flex items-center gap-2 font-bold text-gray-700 capitalize">
+                              <div className="flex items-center gap-2 font-bold text-gray-700 dark:text-gray-300 capitalize">
                                 <DeviceIcon device={dev.device} />
                                 {dev.device}
                               </div>
                               <div className="flex items-center gap-2">
-                                <span className="font-black text-gray-900">{dev.count.toLocaleString()}</span>
+                                <span className="font-black text-gray-900 dark:text-white">{dev.count.toLocaleString()}</span>
                                 <span className="text-xs text-gray-400 font-bold">({pct}%)</span>
                               </div>
                             </div>
-                            <div className="h-2.5 bg-gray-50 rounded-full overflow-hidden border border-gray-100">
+                            <div className="h-2.5 bg-gray-50 dark:bg-[#1a1a32] rounded-full overflow-hidden border border-gray-100 dark:border-transparent">
                               <motion.div
                                 initial={{ width: "0%" }}
                                 animate={{ width: `${pct}%` }}
                                 transition={{ duration: 0.6 }}
-                                className="h-full bg-purple-500 rounded-full"
+                                className="h-full bg-purple-50 dark:bg-purple-950/400 rounded-full"
                               />
                             </div>
                           </div>
@@ -301,8 +301,8 @@ export default function AnalyticsPage() {
               </div>
 
               {/* Referrers */}
-              <div className="bg-white p-5 sm:p-8 lg:p-10 rounded-2xl sm:rounded-[2.5rem] border border-gray-200">
-                <h3 className="text-base sm:text-lg font-black text-gray-900 mb-6 sm:mb-8 flex items-center gap-3">
+              <div className="bg-white dark:bg-[#131326] p-5 sm:p-8 lg:p-10 rounded-2xl sm:rounded-[2.5rem] border border-gray-200 dark:border-gray-800">
+                <h3 className="text-base sm:text-lg font-black text-gray-900 dark:text-white mb-6 sm:mb-8 flex items-center gap-3">
                   <IconWorld size={20} className="text-orange-500" />
                   Top Referrers
                 </h3>
@@ -313,17 +313,17 @@ export default function AnalyticsPage() {
                     {data.referrers.map((r, i) => (
                       <div
                         key={r.source}
-                        className="flex items-center justify-between py-2.5 sm:py-3 px-3.5 sm:px-4 rounded-xl sm:rounded-2xl hover:bg-gray-50 transition-colors"
+                        className="flex items-center justify-between py-2.5 sm:py-3 px-3.5 sm:px-4 rounded-xl sm:rounded-2xl hover:bg-gray-50 dark:hover:bg-white/5 dark:bg-[#1a1a32] transition-colors"
                       >
                         <div className="flex items-center gap-3">
                           <span className="text-xs font-black text-gray-300 w-6">
                             {String(i + 1).padStart(2, "0")}
                           </span>
-                          <span className="text-xs sm:text-sm font-bold text-gray-700">
+                          <span className="text-xs sm:text-sm font-bold text-gray-700 dark:text-gray-300">
                             {r.source.replace(/^www\./, "")}
                           </span>
                         </div>
-                        <span className="text-xs sm:text-sm font-black text-gray-900">
+                        <span className="text-xs sm:text-sm font-black text-gray-900 dark:text-white">
                           {r.count.toLocaleString()}
                         </span>
                       </div>
@@ -334,8 +334,8 @@ export default function AnalyticsPage() {
             </div>
 
             {/* Top Blogs */}
-            <div className="bg-white p-5 sm:p-8 lg:p-10 rounded-2xl sm:rounded-[2.5rem] border border-gray-200">
-              <h3 className="text-base sm:text-lg font-black text-gray-900 mb-6 sm:mb-8 flex items-center gap-3">
+            <div className="bg-white dark:bg-[#131326] p-5 sm:p-8 lg:p-10 rounded-2xl sm:rounded-[2.5rem] border border-gray-200 dark:border-gray-800">
+              <h3 className="text-base sm:text-lg font-black text-gray-900 dark:text-white mb-6 sm:mb-8 flex items-center gap-3">
                 <IconTrendingUp size={20} className="text-green-500" />
                 Top Performing Blogs
               </h3>
@@ -346,7 +346,7 @@ export default function AnalyticsPage() {
                   {data.topBlogs.map((blog, i) => (
                     <div
                       key={blog.blog_id}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3.5 sm:py-4 px-4 sm:px-5 rounded-2xl hover:bg-gray-50 transition-colors group border border-gray-50 sm:border-transparent"
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3.5 sm:py-4 px-4 sm:px-5 rounded-2xl hover:bg-gray-50 dark:hover:bg-white/5 dark:bg-[#1a1a32] transition-colors group border border-gray-50 sm:border-transparent"
                     >
                       <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
                         <span
@@ -354,16 +354,16 @@ export default function AnalyticsPage() {
                             i === 0
                               ? "bg-amber-100 text-amber-700"
                               : i === 1
-                              ? "bg-gray-100 text-gray-600"
+                              ? "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400"
                               : i === 2
-                              ? "bg-amber-50 text-amber-800"
-                              : "bg-gray-50 text-gray-400"
+                              ? "bg-amber-50 dark:bg-amber-950/40 text-amber-800"
+                              : "bg-gray-50 dark:bg-[#1a1a32] text-gray-400"
                           }`}
                         >
                           {i + 1}
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-bold text-gray-900 group-hover:text-blue-600 transition-colors truncate">
+                          <p className="text-sm font-bold text-gray-900 dark:text-white group-hover:text-blue-600 dark:text-blue-400 transition-colors truncate">
                             {blog.title}
                           </p>
                           <p className="text-xs font-medium text-gray-400">/{blog.slug}</p>
@@ -372,16 +372,16 @@ export default function AnalyticsPage() {
 
                       <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-6 pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-50">
                         <div className="text-left sm:text-right">
-                          <p className="text-xs sm:text-sm font-black text-gray-900">{blog.views.toLocaleString()}</p>
+                          <p className="text-xs sm:text-sm font-black text-gray-900 dark:text-white">{blog.views.toLocaleString()}</p>
                           <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Views</p>
                         </div>
                         <div className="text-left sm:text-right">
-                          <p className="text-xs sm:text-sm font-black text-gray-900">{blog.likes.toLocaleString()}</p>
+                          <p className="text-xs sm:text-sm font-black text-gray-900 dark:text-white">{blog.likes.toLocaleString()}</p>
                           <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Likes</p>
                         </div>
                         <Link
                           href={`/analytics/${blog.blog_id}`}
-                          className="p-2 text-gray-300 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all"
+                          className="p-2 text-gray-300 hover:text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:bg-blue-950/40 rounded-xl transition-all"
                           title="View details"
                         >
                           <IconArrowUpRight size={16} />
@@ -412,19 +412,19 @@ function StatCard({
   color: "blue" | "green" | "purple" | "orange";
 }) {
   const colorMap = {
-    blue: "bg-blue-50 text-blue-600",
-    green: "bg-green-50 text-green-600",
-    purple: "bg-purple-50 text-purple-600",
-    orange: "bg-orange-50 text-orange-600",
+    blue: "bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400",
+    green: "bg-green-50 dark:bg-green-950/40 text-green-600",
+    purple: "bg-purple-50 dark:bg-purple-950/40 text-purple-600",
+    orange: "bg-orange-50 dark:bg-orange-950/40 text-orange-600 dark:text-orange-400",
   };
 
   return (
-    <div className="bg-white p-4 sm:p-7 rounded-2xl sm:rounded-[2rem] border border-gray-200 hover:border-blue-300 transition-all">
+    <div className="bg-white dark:bg-[#131326] p-4 sm:p-7 rounded-2xl sm:rounded-[2rem] border border-gray-200 dark:border-gray-800 hover:border-blue-300 transition-all">
       <div className="flex items-center justify-between mb-3 sm:mb-4">
         <p className="text-[9px] sm:text-[10px] font-black text-gray-400 uppercase tracking-wider sm:tracking-[0.2em]">{label}</p>
         <div className={`p-2 sm:p-2.5 rounded-xl ${colorMap[color]}`}>{icon}</div>
       </div>
-      <p className="text-xl sm:text-3xl font-black text-gray-900 capitalize truncate">{value}</p>
+      <p className="text-xl sm:text-3xl font-black text-gray-900 dark:text-white capitalize truncate">{value}</p>
     </div>
   );
 }

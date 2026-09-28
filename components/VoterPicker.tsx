@@ -102,16 +102,16 @@ export default function VoterPicker({ assignedVoterIds, onAssign, onClose, apiEn
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 20 }}
         onClick={(e) => e.stopPropagation()}
-        className="bg-white rounded-2xl sm:rounded-[2rem] border border-gray-100 w-full max-w-3xl max-h-[85vh] sm:max-h-[80vh] flex flex-col overflow-hidden shadow-2xl"
+        className="bg-white dark:bg-[#131326] rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent w-full max-w-3xl max-h-[85vh] sm:max-h-[80vh] flex flex-col overflow-hidden shadow-2xl"
       >
         {/* Header */}
-        <div className="p-4 sm:p-6 pb-3 sm:pb-4 border-b border-gray-100">
+        <div className="p-4 sm:p-6 pb-3 sm:pb-4 border-b border-gray-100 dark:border-transparent">
           <div className="flex items-center justify-between mb-3 sm:mb-4">
-            <h3 className="text-base sm:text-lg font-black text-gray-900 flex items-center gap-2">
+            <h3 className="text-base sm:text-lg font-black text-gray-900 dark:text-white flex items-center gap-2">
               <IconUserPlus size={18} className="text-blue-500" />
               Assign Voters
             </h3>
-            <button onClick={onClose} className="p-1.5 sm:p-2 rounded-xl text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-all">
+            <button onClick={onClose} className="p-1.5 sm:p-2 rounded-xl text-gray-400 hover:text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:bg-gray-800 transition-all">
               <IconX size={18} />
             </button>
           </div>
@@ -126,7 +126,7 @@ export default function VoterPicker({ assignedVoterIds, onAssign, onClose, apiEn
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search voters..."
                 autoFocus
-                className="w-full pl-11 pr-10 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                className="w-full pl-11 pr-10 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 text-xs sm:text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
               />
               {search && (
                 <button onClick={() => setSearch("")} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500">
@@ -137,7 +137,7 @@ export default function VoterPicker({ assignedVoterIds, onAssign, onClose, apiEn
             <select
               value={levelFilter}
               onChange={(e) => setLevelFilter(e.target.value)}
-              className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm font-medium focus:border-blue-500 outline-none"
+              className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 text-xs sm:text-sm font-medium focus:border-blue-500 outline-none"
             >
               <option value="">All Levels</option>
               {uniqueLevels.map((lvl) => (
@@ -152,7 +152,7 @@ export default function VoterPicker({ assignedVoterIds, onAssign, onClose, apiEn
               <button
                 onClick={toggleSelectAll}
                 disabled={available.length === 0}
-                className="text-xs font-bold text-blue-600 hover:text-blue-700 disabled:text-gray-300 transition-colors"
+                className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 disabled:text-gray-300 transition-colors"
               >
                 {selected.size === available.length && available.length > 0 ? "Deselect All" : "Select All"}
               </button>
@@ -161,7 +161,7 @@ export default function VoterPicker({ assignedVoterIds, onAssign, onClose, apiEn
               </span>
             </div>
             {voters.length > 0 && voters.length > available.length && (
-              <span className="text-[10px] font-bold text-gray-400 bg-gray-100 px-2.5 py-1 rounded-full">
+              <span className="text-[10px] font-bold text-gray-400 bg-gray-100 dark:bg-gray-800 px-2.5 py-1 rounded-full">
                 {voters.length - available.length} already assigned
               </span>
             )}
@@ -172,7 +172,7 @@ export default function VoterPicker({ assignedVoterIds, onAssign, onClose, apiEn
         <div className="flex-1 overflow-y-auto">
           {loading ? (
             <div className="flex justify-center py-16">
-              <IconLoader2 className="animate-spin text-blue-600" size={24} />
+              <IconLoader2 className="animate-spin text-blue-600 dark:text-blue-400" size={24} />
             </div>
           ) : available.length === 0 ? (
             <div className="text-center py-16 px-6">
@@ -191,13 +191,13 @@ export default function VoterPicker({ assignedVoterIds, onAssign, onClose, apiEn
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-gray-50">
+            <div className="divide-y divide-gray-50 dark:divide-transparent">
               {available.map((voter) => (
                 <button
                   key={voter.id}
                   onClick={() => toggleSelect(voter.id)}
                   className={`w-full flex items-center gap-3 sm:gap-4 px-4 sm:px-6 py-3 sm:py-3.5 text-left hover:bg-blue-50/50 transition-colors ${
-                    selected.has(voter.id) ? "bg-blue-50/60" : ""
+                    selected.has(voter.id) ? "bg-blue-50 dark:bg-blue-950/40/60" : ""
                   }`}
                 >
                   <div
@@ -209,13 +209,13 @@ export default function VoterPicker({ assignedVoterIds, onAssign, onClose, apiEn
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 sm:gap-3">
-                      <span className="text-xs sm:text-sm font-bold text-gray-900 truncate">{voter.name}</span>
+                      <span className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white truncate">{voter.name}</span>
                       <span className="text-[10px] sm:text-[11px] font-medium text-gray-400">{voter.matric_number}</span>
                     </div>
                     <div className="flex items-center gap-2 sm:gap-3 mt-0.5">
                       <span className="text-[11px] sm:text-xs text-gray-400 truncate">{voter.email}</span>
                       {voter.level && (
-                        <span className="text-[10px] font-bold text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full shrink-0">
+                        <span className="text-[10px] font-bold text-gray-400 bg-gray-100 dark:bg-gray-800 px-2 py-0.5 rounded-full shrink-0">
                           L{voter.level}
                         </span>
                       )}
@@ -228,10 +228,10 @@ export default function VoterPicker({ assignedVoterIds, onAssign, onClose, apiEn
         </div>
 
         {/* Footer */}
-        <div className="p-4 sm:p-6 pt-3 sm:pt-4 border-t border-gray-100 flex items-center justify-between gap-3">
+        <div className="p-4 sm:p-6 pt-3 sm:pt-4 border-t border-gray-100 dark:border-transparent flex items-center justify-between gap-3">
           <button
             onClick={onClose}
-            className="px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-gray-500 hover:bg-gray-50 transition-colors"
+            className="px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-gray-500 hover:bg-gray-50 dark:hover:bg-white/5 dark:bg-[#1a1a32] transition-colors"
           >
             Cancel
           </button>

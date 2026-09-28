@@ -199,16 +199,16 @@ const PUZZLES: Puzzle[] = [
 
 /* ── Category colors ── */
 const CATEGORY_COLORS: Record<string, { bg: string; text: string; border: string }> = {
-  Movies:             { bg: "bg-blue-50",    text: "text-blue-600",    border: "border-blue-100" },
-  "TV Shows":         { bg: "bg-purple-50",  text: "text-purple-600",  border: "border-purple-100" },
+  Movies:             { bg: "bg-blue-50 dark:bg-blue-950/40",    text: "text-blue-600 dark:text-blue-400",    border: "border-blue-100" },
+  "TV Shows":         { bg: "bg-purple-50 dark:bg-purple-950/40",  text: "text-purple-600",  border: "border-purple-100" },
   Songs:              { bg: "bg-pink-50",    text: "text-pink-600",    border: "border-pink-100" },
-  Countries:          { bg: "bg-emerald-50", text: "text-emerald-600", border: "border-emerald-100" },
-  Foods:              { bg: "bg-orange-50",  text: "text-orange-600",  border: "border-orange-100" },
-  Phrases:            { bg: "bg-amber-50",   text: "text-amber-600",   border: "border-amber-100" },
-  "Nigerian Culture": { bg: "bg-green-50",   text: "text-green-700",   border: "border-green-100" },
-  Sports:             { bg: "bg-red-50",     text: "text-red-600",     border: "border-red-100" },
+  Countries:          { bg: "bg-emerald-50 dark:bg-emerald-950/40", text: "text-emerald-600", border: "border-emerald-100" },
+  Foods:              { bg: "bg-orange-50 dark:bg-orange-950/40",  text: "text-orange-600 dark:text-orange-400",  border: "border-orange-100" },
+  Phrases:            { bg: "bg-amber-50 dark:bg-amber-950/40",   text: "text-amber-600",   border: "border-amber-100" },
+  "Nigerian Culture": { bg: "bg-green-50 dark:bg-green-950/40",   text: "text-green-700 dark:text-green-400",   border: "border-green-100" },
+  Sports:             { bg: "bg-red-50 dark:bg-red-950/40",     text: "text-red-600 dark:text-red-400",     border: "border-red-100" },
   Animals:            { bg: "bg-teal-50",    text: "text-teal-600",    border: "border-teal-100" },
-  Books:              { bg: "bg-indigo-50",  text: "text-indigo-600",  border: "border-indigo-100" },
+  Books:              { bg: "bg-indigo-50 dark:bg-indigo-950/40",  text: "text-indigo-600",  border: "border-indigo-100" },
   Occupations:        { bg: "bg-slate-50",   text: "text-slate-600",   border: "border-slate-100" },
   Landmarks:          { bg: "bg-cyan-50",    text: "text-cyan-600",    border: "border-cyan-100" },
 };
@@ -251,12 +251,12 @@ export default function AnswersPage() {
         <div className="flex items-center gap-3">
           <Link
             href="/leaderboard"
-            className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors shrink-0"
+            className="w-9 h-9 rounded-xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center hover:bg-gray-200 transition-colors shrink-0"
           >
             <IconArrowLeft size={16} className="text-gray-500" />
           </Link>
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Emoji Decode - Answer Key</h1>
+            <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Emoji Decode - Answer Key</h1>
             <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
               All {PUZZLES.length} puzzles &middot; {CATEGORIES.length} categories &middot; Reference only
             </p>
@@ -265,14 +265,14 @@ export default function AnswersPage() {
       </div>
 
       {/* Search + Category filter */}
-      <div className="bg-white rounded-2xl border border-gray-100 p-4 sm:p-5 space-y-4">
+      <div className="bg-white dark:bg-[#131326] rounded-2xl border border-gray-100 dark:border-transparent p-4 sm:p-5 space-y-4">
         <div className="relative">
           <IconSearch size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by answer, emoji, or category..."
-            className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-gray-50 border border-gray-100 text-sm font-medium text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-50 focus:border-blue-200"
+            className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-gray-50 dark:bg-[#1a1a32] border border-gray-100 dark:border-transparent text-sm font-medium text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-50 focus:border-blue-200"
           />
         </div>
 
@@ -282,14 +282,14 @@ export default function AnswersPage() {
             className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
               activeCategory === "All"
                 ? "bg-gray-900 text-white border-gray-900"
-                : "bg-gray-50 text-gray-500 border-gray-100 hover:bg-gray-100"
+                : "bg-gray-50 dark:bg-[#1a1a32] text-gray-500 border-gray-100 dark:border-transparent hover:bg-gray-100 dark:bg-gray-800"
             }`}
           >
             All ({PUZZLES.length})
           </button>
           {CATEGORIES.map((cat) => {
             const count = PUZZLES.filter((p) => p.category === cat).length;
-            const colors = CATEGORY_COLORS[cat] ?? { bg: "bg-gray-50", text: "text-gray-500", border: "border-gray-100" };
+            const colors = CATEGORY_COLORS[cat] ?? { bg: "bg-gray-50 dark:bg-[#1a1a32]", text: "text-gray-500", border: "border-gray-100 dark:border-transparent" };
             const isActive = activeCategory === cat;
             return (
               <button
@@ -298,7 +298,7 @@ export default function AnswersPage() {
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
                   isActive
                     ? `${colors.bg} ${colors.text} ${colors.border}`
-                    : "bg-gray-50 text-gray-500 border-gray-100 hover:bg-gray-100"
+                    : "bg-gray-50 dark:bg-[#1a1a32] text-gray-500 border-gray-100 dark:border-transparent hover:bg-gray-100 dark:bg-gray-800"
                 }`}
               >
                 {cat} ({count})
@@ -316,13 +316,13 @@ export default function AnswersPage() {
 
       {/* Puzzle cards grouped by category */}
       {Object.entries(grouped).map(([category, puzzles]) => {
-        const colors = CATEGORY_COLORS[category] ?? { bg: "bg-gray-50", text: "text-gray-500", border: "border-gray-100" };
+        const colors = CATEGORY_COLORS[category] ?? { bg: "bg-gray-50 dark:bg-[#1a1a32]", text: "text-gray-500", border: "border-gray-100 dark:border-transparent" };
         return (
           <motion.div
             key={category}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-2xl border border-gray-100 overflow-hidden"
+            className="bg-white dark:bg-[#131326] rounded-2xl border border-gray-100 dark:border-transparent overflow-hidden"
           >
             <div className={`px-4 sm:px-5 py-3 border-b ${colors.border} ${colors.bg} flex items-center gap-2`}>
               <IconMoodSmile size={14} className={colors.text} />
@@ -330,15 +330,15 @@ export default function AnswersPage() {
               <span className={`ml-auto text-[10px] font-bold ${colors.text} opacity-60`}>{puzzles.length} puzzles</span>
             </div>
 
-            <div className="divide-y divide-gray-50">
+            <div className="divide-y divide-gray-50 dark:divide-transparent">
               {puzzles.map((puzzle) => (
-                <div key={puzzle.id} className="flex items-center gap-2 sm:gap-4 px-3.5 sm:px-5 py-3 hover:bg-gray-50/50 transition-colors">
+                <div key={puzzle.id} className="flex items-center gap-2 sm:gap-4 px-3.5 sm:px-5 py-3 hover:bg-gray-50 dark:hover:bg-white/5 dark:bg-[#1a1a32]/50 transition-colors">
                   <span className="text-[10px] font-mono font-bold text-gray-300 w-5 sm:w-6 text-right shrink-0">
                     #{puzzle.id}
                   </span>
                   <span className="text-xl sm:text-2xl shrink-0 w-20 sm:w-28 text-center">{puzzle.emojis}</span>
                   <div className="min-w-0 flex-grow">
-                    <p className="text-xs sm:text-sm font-bold text-gray-900 truncate">{puzzle.answer}</p>
+                    <p className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white truncate">{puzzle.answer}</p>
                     {puzzle.alternates && puzzle.alternates.length > 0 && (
                       <p className="text-[10px] sm:text-[11px] text-gray-400 truncate">
                         Also accepted: {puzzle.alternates.join(", ")}
@@ -353,7 +353,7 @@ export default function AnswersPage() {
       })}
 
       {filtered.length === 0 && (
-        <div className="bg-white rounded-2xl border border-gray-100 p-12 text-center">
+        <div className="bg-white dark:bg-[#131326] rounded-2xl border border-gray-100 dark:border-transparent p-12 text-center">
           <IconMoodSmile size={32} className="text-gray-200 mx-auto mb-3" />
           <p className="text-sm font-bold text-gray-400">No puzzles match your search.</p>
         </div>

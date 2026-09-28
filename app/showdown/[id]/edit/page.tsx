@@ -50,7 +50,7 @@ export default function EditShowdownQuizPage() {
   if (error || !quiz) {
     return (
       <div className="p-8 max-w-lg mx-auto text-center mt-12">
-        <h2 className="text-lg font-black text-gray-900 mb-2">Quiz Not Found</h2>
+        <h2 className="text-lg font-black text-gray-900 dark:text-white mb-2">Quiz Not Found</h2>
         <p className="text-xs text-gray-400 font-medium mb-6">{error || "Unable to locate this quiz."}</p>
         <Link
           href="/showdown"

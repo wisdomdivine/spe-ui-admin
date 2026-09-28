@@ -300,12 +300,12 @@ export default function ExcelQuestionUploadModal({
           initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.96 }}
-          className="relative w-full max-w-2xl bg-white rounded-2xl sm:rounded-3xl border border-gray-100 p-4 sm:p-8 flex flex-col max-h-[90vh] overflow-hidden"
+          className="relative w-full max-w-2xl bg-white dark:bg-[#131326] rounded-2xl sm:rounded-3xl border border-gray-100 dark:border-transparent p-4 sm:p-8 flex flex-col max-h-[90vh] overflow-hidden"
         >
           {/* Header */}
-          <div className="flex items-center justify-between pb-4 border-b border-gray-100">
+          <div className="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-transparent">
             <div>
-              <span className="text-[10px] font-black uppercase tracking-widest text-blue-600">
+              <span className="text-[10px] font-black uppercase tracking-widest text-blue-600 dark:text-blue-400">
                 Bulk Question Upload
               </span>
               <h2 className="text-lg sm:text-xl font-black text-gray-950 tracking-tight">
@@ -314,7 +314,7 @@ export default function ExcelQuestionUploadModal({
             </div>
             <button
               onClick={handleClose}
-              className="p-2 rounded-xl text-gray-400 hover:text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer"
+              className="p-2 rounded-xl text-gray-400 hover:text-gray-900 dark:text-white hover:bg-gray-100 dark:bg-gray-800 transition-colors cursor-pointer"
             >
               <IconX size={20} />
             </button>
@@ -323,9 +323,9 @@ export default function ExcelQuestionUploadModal({
           {/* Body Content */}
           <div className="flex-1 overflow-y-auto py-4 sm:py-6 space-y-4 sm:space-y-6">
             {/* Step 1: Download Template Helper */}
-            <div className="p-4 rounded-2xl bg-gray-50 border border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="p-4 rounded-2xl bg-gray-50 dark:bg-[#1a1a32] border border-gray-100 dark:border-transparent flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-bold text-gray-900">Need the standard spreadsheet format?</p>
+                <p className="text-xs font-bold text-gray-900 dark:text-white">Need the standard spreadsheet format?</p>
                 <p className="text-[11px] text-gray-500 font-medium">
                   Includes pre-filled petroleum & chapter questions with headers (Question, Option A–D, Correct Option, Time Limit, Points).
                 </p>
@@ -333,9 +333,9 @@ export default function ExcelQuestionUploadModal({
               <button
                 type="button"
                 onClick={downloadSampleExcelTemplate}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-gray-200 text-xs font-bold text-gray-800 hover:bg-gray-100 hover:border-gray-300 transition-colors shrink-0 cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-white dark:bg-[#131326] border border-gray-200 dark:border-gray-800 text-xs font-bold text-gray-800 hover:bg-gray-100 dark:bg-gray-800 hover:border-gray-300 transition-colors shrink-0 cursor-pointer"
               >
-                <IconDownload size={14} className="text-blue-600" />
+                <IconDownload size={14} className="text-blue-600 dark:text-blue-400" />
                 <span>Download Template (.xlsx)</span>
               </button>
             </div>
@@ -361,11 +361,11 @@ export default function ExcelQuestionUploadModal({
               onClick={() => fileInputRef.current?.click()}
               className={`p-5 sm:p-8 rounded-2xl border-2 border-dashed transition-all flex flex-col items-center justify-center text-center cursor-pointer ${
                 dragActive
-                  ? "border-blue-600 bg-blue-50/50"
-                  : "border-gray-200 bg-gray-50/50 hover:bg-gray-50 hover:border-gray-300"
+                  ? "border-blue-600 bg-blue-50 dark:bg-blue-950/40/50"
+                  : "border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-[#1a1a32]/50 hover:bg-gray-50 dark:hover:bg-white/5 hover:border-gray-300"
               }`}
             >
-              <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
+              <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-3">
                 <IconFileSpreadsheet size={24} />
               </div>
 
@@ -389,14 +389,14 @@ export default function ExcelQuestionUploadModal({
             {/* Processing Spinner */}
             {processing && (
               <div className="py-6 flex items-center justify-center gap-2 text-xs font-bold text-gray-500">
-                <IconLoader2 size={18} className="animate-spin text-blue-600" />
+                <IconLoader2 size={18} className="animate-spin text-blue-600 dark:text-blue-400" />
                 <span>Parsing questions from spreadsheet...</span>
               </div>
             )}
 
             {/* Parse Warnings / Errors */}
             {parseErrors.length > 0 && (
-              <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium space-y-1">
+              <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 text-amber-900 text-xs font-medium space-y-1">
                 <div className="flex items-center gap-1.5 font-bold mb-1">
                   <IconAlertCircle size={16} className="text-amber-600 shrink-0" />
                   <span>Notices ({parseErrors.length})</span>
@@ -414,8 +414,8 @@ export default function ExcelQuestionUploadModal({
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-green-500" />
-                    <span className="text-xs font-bold text-gray-900">
+                    <span className="w-2.5 h-2.5 rounded-full bg-green-50 dark:bg-green-950/400" />
+                    <span className="text-xs font-bold text-gray-900 dark:text-white">
                       {parsedQuestions.length} Questions Ready to Import
                     </span>
                   </div>
@@ -423,14 +423,14 @@ export default function ExcelQuestionUploadModal({
 
                 {/* Import Mode Option */}
                 {existingCount > 0 && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 p-1.5 rounded-2xl bg-gray-50 border border-gray-100">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 p-1.5 rounded-2xl bg-gray-50 dark:bg-[#1a1a32] border border-gray-100 dark:border-transparent">
                     <button
                       type="button"
                       onClick={() => setImportMode("append")}
                       className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                         importMode === "append"
-                          ? "bg-white text-blue-700 border border-blue-100 shadow-xs"
-                          : "text-gray-500 hover:text-gray-900"
+                          ? "bg-white dark:bg-[#131326] text-blue-700 border border-blue-100 shadow-xs"
+                          : "text-gray-500 hover:text-gray-900 dark:text-white"
                       }`}
                     >
                       Append (+{parsedQuestions.length} to existing {existingCount})
@@ -440,8 +440,8 @@ export default function ExcelQuestionUploadModal({
                       onClick={() => setImportMode("replace")}
                       className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                         importMode === "replace"
-                          ? "bg-white text-red-600 border border-red-100 shadow-xs"
-                          : "text-gray-500 hover:text-gray-900"
+                          ? "bg-white dark:bg-[#131326] text-red-600 dark:text-red-400 border border-red-100 shadow-xs"
+                          : "text-gray-500 hover:text-gray-900 dark:text-white"
                       }`}
                     >
                       Replace All ({existingCount} will be overwritten)
@@ -456,7 +456,7 @@ export default function ExcelQuestionUploadModal({
                     return (
                       <div
                         key={idx}
-                        className="p-3 rounded-2xl bg-gray-50 border border-gray-100 text-left flex items-center justify-between gap-3 text-xs"
+                        className="p-3 rounded-2xl bg-gray-50 dark:bg-[#1a1a32] border border-gray-100 dark:border-transparent text-left flex items-center justify-between gap-3 text-xs"
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 mb-1">
@@ -467,10 +467,10 @@ export default function ExcelQuestionUploadModal({
                               {q.time_limit}s • {q.points} pts
                             </span>
                           </div>
-                          <p className="font-bold text-gray-900 truncate">{q.question_text}</p>
+                          <p className="font-bold text-gray-900 dark:text-white truncate">{q.question_text}</p>
                         </div>
                         <div className="shrink-0 text-right">
-                          <span className="text-[10px] font-bold text-green-700 bg-green-50 border border-green-200 px-2 py-0.5 rounded-md">
+                          <span className="text-[10px] font-bold text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-950/40 border border-green-200 px-2 py-0.5 rounded-md">
                             Correct: {correctOpt?.text ? correctOpt.text.slice(0, 15) : "Option A"}
                           </span>
                         </div>
@@ -488,11 +488,11 @@ export default function ExcelQuestionUploadModal({
           </div>
 
           {/* Footer Actions */}
-          <div className="pt-4 border-t border-gray-100 flex items-center justify-between gap-3">
+          <div className="pt-4 border-t border-gray-100 dark:border-transparent flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={handleClose}
-              className="px-4 sm:px-5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-bold text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer"
+              className="px-4 sm:px-5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#131326] text-xs font-bold text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-white/5 dark:bg-[#1a1a32] transition-colors cursor-pointer"
             >
               Cancel
             </button>

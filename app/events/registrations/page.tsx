@@ -331,7 +331,7 @@ function RegistrationsContent() {
   if (loading) {
     return (
       <div className="p-4 sm:p-6 lg:p-12 flex items-center justify-center min-h-[60vh]">
-        <IconLoader2 className="animate-spin text-blue-600" size={32} />
+        <IconLoader2 className="animate-spin text-blue-600 dark:text-blue-400" size={32} />
       </div>
     );
   }
@@ -347,7 +347,7 @@ function RegistrationsContent() {
         <div className="mb-8">
           <Link
             href="/events"
-            className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-gray-400 hover:text-blue-600 transition-colors mb-6"
+            className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-gray-400 hover:text-blue-600 dark:text-blue-400 transition-colors mb-6"
           >
             <IconArrowLeft size={16} />
             Back to Events
@@ -367,7 +367,7 @@ function RegistrationsContent() {
               <button
                 onClick={fetchRegistrations}
                 disabled={isRefreshing}
-                className="group flex-1 sm:flex-none justify-center bg-gray-100 hover:bg-gray-200 active:scale-[0.98] text-gray-800 px-5 sm:px-8 py-3.5 sm:py-4 rounded-xl sm:rounded-[2rem] font-black text-xs uppercase tracking-widest transition-all flex items-center gap-3 disabled:opacity-75"
+                className="group flex-1 sm:flex-none justify-center bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 active:scale-[0.98] text-gray-800 px-5 sm:px-8 py-3.5 sm:py-4 rounded-xl sm:rounded-[2rem] font-black text-xs uppercase tracking-widest transition-all flex items-center gap-3 disabled:opacity-75"
               >
                 <IconRotateClockwise
                   size={16}
@@ -391,8 +391,8 @@ function RegistrationsContent() {
 
         {/* Overview Stat Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mb-6">
-          <div className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-[2rem] border border-gray-100 flex items-center gap-4 sm:gap-5">
-            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-black shrink-0">
+          <div className="bg-white dark:bg-[#131326] p-4 sm:p-6 rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent flex items-center gap-4 sm:gap-5">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center font-black shrink-0">
               <IconUsers size={22} />
             </div>
             <div>
@@ -405,8 +405,8 @@ function RegistrationsContent() {
             </div>
           </div>
 
-          <div className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-[2rem] border border-gray-100 flex items-center gap-4 sm:gap-5">
-            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-green-50 text-green-600 flex items-center justify-center font-black shrink-0">
+          <div className="bg-white dark:bg-[#131326] p-4 sm:p-6 rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent flex items-center gap-4 sm:gap-5">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-green-50 dark:bg-green-950/40 text-green-600 flex items-center justify-center font-black shrink-0">
               <IconCircleCheck size={22} />
             </div>
             <div>
@@ -419,8 +419,8 @@ function RegistrationsContent() {
             </div>
           </div>
 
-          <div className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-[2rem] border border-gray-100 flex items-center gap-4 sm:gap-5">
-            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center font-black shrink-0">
+          <div className="bg-white dark:bg-[#131326] p-4 sm:p-6 rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent flex items-center gap-4 sm:gap-5">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 flex items-center justify-center font-black shrink-0">
               <IconClock size={22} />
             </div>
             <div>
@@ -435,10 +435,10 @@ function RegistrationsContent() {
         </div>
 
         {/* Daily Check-In Attendance Tracker */}
-        <div className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-[2.5rem] border border-gray-100 mb-8 sm:mb-10">
+        <div className="bg-white dark:bg-[#131326] p-4 sm:p-6 rounded-2xl sm:rounded-[2.5rem] border border-gray-100 dark:border-transparent mb-8 sm:mb-10">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
-              <span className="text-[10px] font-black uppercase tracking-widest text-blue-600">
+              <span className="text-[10px] font-black uppercase tracking-widest text-blue-600 dark:text-blue-400">
                 Daily Check-In Tracker
               </span>
               <h3 className="text-base font-black text-gray-950 mt-0.5">
@@ -447,15 +447,15 @@ function RegistrationsContent() {
             </div>
 
             {/* Day Toggles */}
-            <div className="flex items-center gap-1.5 bg-gray-50 p-1.5 rounded-xl sm:rounded-2xl border border-gray-100 self-start sm:self-auto overflow-x-auto max-w-full">
+            <div className="flex items-center gap-1.5 bg-gray-50 dark:bg-[#1a1a32] p-1.5 rounded-xl sm:rounded-2xl border border-gray-100 dark:border-transparent self-start sm:self-auto overflow-x-auto max-w-full">
               {[1, 2, 3, 4, 5].map((d) => (
                 <button
                   key={d}
                   onClick={() => setSelectedStatsDay(d)}
                   className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap ${
                     selectedStatsDay === d
-                      ? "bg-white text-gray-950 shadow-sm border border-gray-100"
-                      : "text-gray-400 hover:text-gray-700 hover:bg-gray-100/60"
+                      ? "bg-white dark:bg-[#131326] text-gray-950 shadow-sm border border-gray-100 dark:border-transparent"
+                      : "text-gray-400 hover:text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:bg-gray-800/60"
                   }`}
                 >
                   Day {d}
@@ -467,7 +467,7 @@ function RegistrationsContent() {
           {/* 2 Cards Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
             {/* Card 1: Checked In */}
-            <div className="p-4 sm:p-6 rounded-xl sm:rounded-[2rem] bg-emerald-50/50 border border-emerald-100 flex items-center justify-between">
+            <div className="p-4 sm:p-6 rounded-xl sm:rounded-[2rem] bg-emerald-50 dark:bg-emerald-950/40/50 border border-emerald-100 flex items-center justify-between">
               <div className="flex items-center gap-4 sm:gap-5">
                 <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-emerald-100/80 text-emerald-700 flex items-center justify-center font-black shrink-0">
                   <IconCircleCheck size={24} />
@@ -487,7 +487,7 @@ function RegistrationsContent() {
             </div>
 
             {/* Card 2: Not Checked In */}
-            <div className="p-4 sm:p-6 rounded-xl sm:rounded-[2rem] bg-amber-50/40 border border-amber-100 flex items-center justify-between">
+            <div className="p-4 sm:p-6 rounded-xl sm:rounded-[2rem] bg-amber-50 dark:bg-amber-950/40/40 border border-amber-100 flex items-center justify-between">
               <div className="flex items-center gap-4 sm:gap-5">
                 <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-amber-100/80 text-amber-700 flex items-center justify-center font-black shrink-0">
                   <IconClock size={24} />
@@ -509,7 +509,7 @@ function RegistrationsContent() {
         </div>
 
         {/* Filter Controls & Search */}
-        <div className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-[2.5rem] border border-gray-100 mb-8 sm:mb-10 flex flex-col md:flex-row gap-4 sm:gap-6 items-center">
+        <div className="bg-white dark:bg-[#131326] p-4 sm:p-6 rounded-2xl sm:rounded-[2.5rem] border border-gray-100 dark:border-transparent mb-8 sm:mb-10 flex flex-col md:flex-row gap-4 sm:gap-6 items-center">
           <div className="flex-1 relative w-full">
             <IconSearch
               className="absolute left-5 sm:left-6 top-1/2 -translate-y-1/2 text-gray-300"
@@ -518,7 +518,7 @@ function RegistrationsContent() {
             <input
               type="text"
               placeholder="Search attendees by name, email, code, ticket ID, department..."
-              className="w-full bg-gray-50 border-none rounded-2xl sm:rounded-3xl pl-12 sm:pl-14 pr-4 sm:pr-6 py-3.5 sm:py-4 font-bold text-sm focus:ring-2 focus:ring-blue-500/10 placeholder-gray-300 outline-none"
+              className="w-full bg-gray-50 dark:bg-[#1a1a32] border-none rounded-2xl sm:rounded-3xl pl-12 sm:pl-14 pr-4 sm:pr-6 py-3.5 sm:py-4 font-bold text-sm focus:ring-2 focus:ring-blue-500/10 placeholder-gray-300 outline-none"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -536,7 +536,7 @@ function RegistrationsContent() {
                 className={`px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl text-[10px] font-black uppercase tracking-widest whitespace-nowrap transition-all ${
                   selectedEvent.toLowerCase() === evt.toLowerCase()
                     ? "bg-gray-950 text-white"
-                    : "bg-gray-50 text-gray-400 hover:bg-gray-100"
+                    : "bg-gray-50 dark:bg-[#1a1a32] text-gray-400 hover:bg-gray-100 dark:bg-gray-800"
                 }`}
               >
                 {evt}
@@ -547,8 +547,8 @@ function RegistrationsContent() {
 
         {/* Table of Registrations */}
         {filteredRegistrations.length === 0 ? (
-          <div className="text-center py-16 sm:py-24 bg-white rounded-2xl sm:rounded-[3rem] border-2 border-dashed border-gray-100">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gray-50 rounded-2xl sm:rounded-3xl flex items-center justify-center text-gray-300 mx-auto mb-4 sm:mb-6">
+          <div className="text-center py-16 sm:py-24 bg-white dark:bg-[#131326] rounded-2xl sm:rounded-[3rem] border-2 border-dashed border-gray-100 dark:border-transparent">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gray-50 dark:bg-[#1a1a32] rounded-2xl sm:rounded-3xl flex items-center justify-center text-gray-300 mx-auto mb-4 sm:mb-6">
               <IconUsers size={32} />
             </div>
             <h3 className="text-lg sm:text-xl font-black text-gray-950">
@@ -561,7 +561,7 @@ function RegistrationsContent() {
             </p>
           </div>
         ) : (
-          <div className="bg-white rounded-2xl sm:rounded-[3rem] border border-gray-50 overflow-hidden w-full max-w-full">
+          <div className="bg-white dark:bg-[#131326] rounded-2xl sm:rounded-[3rem] border border-gray-50 overflow-hidden w-full max-w-full">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
@@ -575,13 +575,13 @@ function RegistrationsContent() {
                     <th className="px-4 sm:px-8 py-4 sm:py-7">Registered Date & Time</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-50">
+                <tbody className="divide-y divide-gray-50 dark:divide-transparent">
                   {paginatedRegistrations.map((reg) => {
                     const { date, time } = formatDate(reg.created_at);
                     return (
                       <tr
                         key={reg.id}
-                        className="group hover:bg-gray-50/50 transition-colors whitespace-nowrap"
+                        className="group hover:bg-gray-50 dark:hover:bg-white/5 dark:bg-[#1a1a32]/50 transition-colors whitespace-nowrap"
                       >
                         {/* Name & Email */}
                         <td className="px-4 sm:px-8 py-4 sm:py-6">
@@ -601,7 +601,7 @@ function RegistrationsContent() {
                         {/* Access Code */}
                         <td className="px-4 sm:px-8 py-4 sm:py-6">
                           {reg.access_code ? (
-                            <div className="text-sm sm:text-base font-black font-mono text-blue-600 tracking-wider">
+                            <div className="text-sm sm:text-base font-black font-mono text-blue-600 dark:text-blue-400 tracking-wider">
                               {reg.access_code}
                             </div>
                           ) : (
@@ -646,7 +646,7 @@ function RegistrationsContent() {
                                     checked={isClaimed}
                                     disabled={isClaimed}
                                     onChange={() => !isClaimed && handleClaimChange(reg, dayNum)}
-                                    className="rounded border-gray-200 text-blue-600 focus:ring-blue-500 w-4 h-4 cursor-pointer disabled:cursor-not-allowed"
+                                    className="rounded border-gray-200 dark:border-gray-800 text-blue-600 dark:text-blue-400 focus:ring-blue-500 w-4 h-4 cursor-pointer disabled:cursor-not-allowed"
                                   />
                                   <span
                                     className={`text-[10px] font-black uppercase tracking-wider ${
@@ -664,12 +664,12 @@ function RegistrationsContent() {
                         {/* Department */}
                         <td className="px-4 sm:px-8 py-4 sm:py-6">
                           <div className="flex flex-col gap-1">
-                            <div className="flex items-center gap-2 text-xs font-bold text-gray-700">
+                            <div className="flex items-center gap-2 text-xs font-bold text-gray-700 dark:text-gray-300">
                               <IconBuilding size={14} className="text-gray-300" />
                               {reg.department}
                             </div>
                             {reg.selected_days && (
-                              <div className="text-[10px] font-bold text-gray-400 bg-gray-50 border border-gray-100 rounded-lg px-2 py-1 w-fit uppercase tracking-widest text-[8px] font-black">
+                              <div className="text-[10px] font-bold text-gray-400 bg-gray-50 dark:bg-[#1a1a32] border border-gray-100 dark:border-transparent rounded-lg px-2 py-1 w-fit uppercase tracking-widest text-[8px] font-black">
                                 {reg.selected_days}
                               </div>
                             )}
@@ -680,18 +680,18 @@ function RegistrationsContent() {
                         <td className="px-4 sm:px-8 py-4 sm:py-6">
                           {reg.is_spe_member ? (
                             reg.is_membership_active ? (
-                              <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full border text-green-700 border-green-200 bg-green-50">
+                              <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full border text-green-700 dark:text-green-400 border-green-200 bg-green-50 dark:bg-green-950/40">
                                 <IconCircleCheck size={13} />
                                 Active
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full border text-amber-700 border-amber-200 bg-amber-50">
+                              <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full border text-amber-700 border-amber-200 bg-amber-50 dark:bg-amber-950/40">
                                 <IconCircleX size={13} />
                                 Inactive
                               </span>
                             )
                           ) : (
-                            <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full border text-blue-700 border-blue-200 bg-blue-50">
+                            <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full border text-blue-700 border-blue-200 bg-blue-50 dark:bg-blue-950/40">
                               <IconClock size={13} />
                               Waitlist Guest
                             </span>
@@ -701,7 +701,7 @@ function RegistrationsContent() {
                         {/* WhatsApp Number or N/A */}
                         <td className="px-4 sm:px-8 py-4 sm:py-6">
                           {reg.whatsapp_number ? (
-                            <div className="flex items-center gap-2 text-xs font-bold text-green-700 bg-green-50/60 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl border border-green-100 w-fit">
+                            <div className="flex items-center gap-2 text-xs font-bold text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-950/40/60 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl border border-green-100 w-fit">
                               <IconPhone size={13} />
                               {reg.whatsapp_number}
                             </div>
@@ -715,7 +715,7 @@ function RegistrationsContent() {
                         {/* Date & Time */}
                         <td className="px-4 sm:px-8 py-4 sm:py-6">
                           <div className="space-y-1">
-                            <div className="flex items-center gap-2 text-xs font-bold text-gray-700">
+                            <div className="flex items-center gap-2 text-xs font-bold text-gray-700 dark:text-gray-300">
                               <IconCalendar size={13} className="text-blue-500" />
                               {date}
                             </div>
@@ -734,7 +734,7 @@ function RegistrationsContent() {
 
             {/* Pagination Controls */}
             {filteredRegistrations.length > 0 && (
-              <div className="border-t border-gray-100 px-4 sm:px-8 py-4 sm:py-5 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white">
+              <div className="border-t border-gray-100 dark:border-transparent px-4 sm:px-8 py-4 sm:py-5 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white dark:bg-[#131326]">
                 {/* Left: Showing Range & Per Page Selector */}
                 <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs text-gray-500 font-medium">
                   <span>
@@ -742,7 +742,7 @@ function RegistrationsContent() {
                     <strong className="text-gray-950 font-black">{showingEnd}</strong> of{" "}
                     <strong className="text-gray-950 font-black">{filteredRegistrations.length}</strong> attendees
                   </span>
-                  <div className="flex items-center gap-2 border-l border-gray-100 pl-3 sm:pl-4">
+                  <div className="flex items-center gap-2 border-l border-gray-100 dark:border-transparent pl-3 sm:pl-4">
                     <span className="text-[10px] font-black uppercase tracking-wider text-gray-400">Per page:</span>
                     <div className="flex items-center gap-1">
                       {[25, 50, 100].map((size) => (
@@ -752,7 +752,7 @@ function RegistrationsContent() {
                           className={`px-2.5 py-1 rounded-lg text-xs font-black transition-colors ${
                             itemsPerPage === size
                               ? "bg-gray-950 text-white"
-                              : "bg-gray-50 text-gray-500 hover:bg-gray-100"
+                              : "bg-gray-50 dark:bg-[#1a1a32] text-gray-500 hover:bg-gray-100 dark:bg-gray-800"
                           }`}
                         >
                           {size}
@@ -767,7 +767,7 @@ function RegistrationsContent() {
                   <button
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                     disabled={currentPage === 1}
-                    className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold text-gray-600 bg-gray-50 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-[#1a1a32] hover:bg-gray-100 dark:bg-gray-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                   >
                     <IconChevronLeft size={14} />
                     Previous
@@ -790,7 +790,7 @@ function RegistrationsContent() {
                           className={`min-w-[32px] h-8 px-2 rounded-xl text-xs font-black transition-colors ${
                             isCurrent
                               ? "bg-gray-950 text-white"
-                              : "bg-gray-50 text-gray-600 hover:bg-gray-100"
+                              : "bg-gray-50 dark:bg-[#1a1a32] text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:bg-gray-800"
                           }`}
                         >
                           {page}
@@ -802,7 +802,7 @@ function RegistrationsContent() {
                   <button
                     onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                     disabled={currentPage >= totalPages}
-                    className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold text-gray-600 bg-gray-50 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-[#1a1a32] hover:bg-gray-100 dark:bg-gray-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                   >
                     Next
                     <IconChevronRight size={14} />
@@ -822,7 +822,7 @@ export default function EventRegistrationsPage() {
     <Suspense
       fallback={
         <div className="p-4 sm:p-6 lg:p-12 flex items-center justify-center min-h-[60vh]">
-          <IconLoader2 className="animate-spin text-blue-600" size={32} />
+          <IconLoader2 className="animate-spin text-blue-600 dark:text-blue-400" size={32} />
         </div>
       }
     >

@@ -101,7 +101,7 @@ export default function LeaderboardPage() {
   if (loading)
     return (
       <div className="p-4 sm:p-6 lg:p-12 flex items-center justify-center min-h-[60vh]">
-        <IconLoader2 className="animate-spin text-blue-600" size={32} />
+        <IconLoader2 className="animate-spin text-blue-600 dark:text-blue-400" size={32} />
       </div>
     );
 
@@ -111,13 +111,13 @@ export default function LeaderboardPage() {
         {/* Header */}
         <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 sm:gap-8 mb-8 sm:mb-12">
           <div className="space-y-1 sm:space-y-2">
-            <h2 className="text-2xl sm:text-4xl font-black text-gray-900 tracking-tight">Leaderboard</h2>
+            <h2 className="text-2xl sm:text-4xl font-black text-gray-900 dark:text-white tracking-tight">Leaderboard</h2>
             <p className="text-xs sm:text-sm text-gray-500 font-medium">All-time scores from Reaction Speed Test, Emoji Decode, and Barrel Stacker.</p>
           </div>
           <div className="flex items-center gap-2 sm:gap-3 text-sm flex-wrap">
             <Link
               href="/leaderboard/answers"
-              className="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-2xl bg-blue-50 text-blue-600 font-black text-xs uppercase tracking-widest hover:bg-blue-100 transition-colors"
+              className="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-2xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-black text-xs uppercase tracking-widest hover:bg-blue-100 transition-colors"
             >
               <IconBook size={14} />
               Answer Key
@@ -125,13 +125,13 @@ export default function LeaderboardPage() {
             <span className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-2xl bg-rose-50 text-rose-600 font-black text-xs uppercase tracking-widest">
               {reactionEntries.length} Reaction
             </span>
-            <span className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-2xl bg-violet-50 text-violet-600 font-black text-xs uppercase tracking-widest">
+            <span className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-2xl bg-violet-50 dark:bg-violet-950/40 text-violet-600 font-black text-xs uppercase tracking-widest">
               {emojiEntries.length} Emoji
             </span>
-            <span className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-2xl bg-blue-50 text-blue-600 font-black text-xs uppercase tracking-widest">
+            <span className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-2xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-black text-xs uppercase tracking-widest">
               {stackerEntries.length} Stacker
             </span>
-            <span className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-2xl bg-gray-50 text-gray-400 font-black text-xs uppercase tracking-widest">
+            <span className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-2xl bg-gray-50 dark:bg-[#1a1a32] text-gray-400 font-black text-xs uppercase tracking-widest">
               {uniquePlayers} Players
             </span>
           </div>
@@ -139,14 +139,14 @@ export default function LeaderboardPage() {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8 sm:mb-10">
-          <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6">
+          <div className="bg-white dark:bg-[#131326] border border-gray-100 dark:border-transparent rounded-2xl p-4 sm:p-6">
             <div className="flex items-center gap-2 mb-2 sm:mb-3">
               <IconBolt size={16} className="text-rose-600" />
               <p className="text-[10px] font-black text-gray-300 uppercase tracking-widest">Fastest Reaction</p>
             </div>
             {bestReaction ? (
               <div>
-                <p className="text-xl sm:text-2xl font-black text-gray-900">
+                <p className="text-xl sm:text-2xl font-black text-gray-900 dark:text-white">
                   {bestReaction.score.toFixed(0)}<span className="text-sm text-gray-400 ml-1">ms</span>
                 </p>
                 <p className="text-xs font-bold text-gray-400 mt-1 truncate">by {bestReaction.player_name}</p>
@@ -156,14 +156,14 @@ export default function LeaderboardPage() {
             )}
           </div>
 
-          <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6">
+          <div className="bg-white dark:bg-[#131326] border border-gray-100 dark:border-transparent rounded-2xl p-4 sm:p-6">
             <div className="flex items-center gap-2 mb-2 sm:mb-3">
               <IconMoodSmile size={16} className="text-violet-600" />
               <p className="text-[10px] font-black text-gray-300 uppercase tracking-widest">Top Emoji Score</p>
             </div>
             {bestEmoji ? (
               <div>
-                <p className="text-xl sm:text-2xl font-black text-gray-900">
+                <p className="text-xl sm:text-2xl font-black text-gray-900 dark:text-white">
                   {bestEmoji.score}<span className="text-sm text-gray-400 ml-1">pts</span>
                 </p>
                 <p className="text-xs font-bold text-gray-400 mt-1 truncate">by {bestEmoji.player_name}</p>
@@ -173,14 +173,14 @@ export default function LeaderboardPage() {
             )}
           </div>
 
-          <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6">
+          <div className="bg-white dark:bg-[#131326] border border-gray-100 dark:border-transparent rounded-2xl p-4 sm:p-6">
             <div className="flex items-center gap-2 mb-2 sm:mb-3">
-              <IconLayersIntersect size={16} className="text-blue-600" />
+              <IconLayersIntersect size={16} className="text-blue-600 dark:text-blue-400" />
               <p className="text-[10px] font-black text-gray-300 uppercase tracking-widest">Top Stacker</p>
             </div>
             {bestStacker ? (
               <div>
-                <p className="text-xl sm:text-2xl font-black text-gray-900">
+                <p className="text-xl sm:text-2xl font-black text-gray-900 dark:text-white">
                   {bestStacker.score}<span className="text-sm text-gray-400 ml-1">barrels</span>
                 </p>
                 <p className="text-xs font-bold text-gray-400 mt-1 truncate">by {bestStacker.player_name}</p>
@@ -190,24 +190,24 @@ export default function LeaderboardPage() {
             )}
           </div>
 
-          <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6">
+          <div className="bg-white dark:bg-[#131326] border border-gray-100 dark:border-transparent rounded-2xl p-4 sm:p-6">
             <div className="flex items-center gap-2 mb-2 sm:mb-3">
               <IconTrophy size={16} className="text-amber-500" />
               <p className="text-[10px] font-black text-gray-300 uppercase tracking-widest">Total Plays</p>
             </div>
-            <p className="text-xl sm:text-2xl font-black text-gray-900">{entries.length}</p>
+            <p className="text-xl sm:text-2xl font-black text-gray-900 dark:text-white">{entries.length}</p>
             <p className="text-xs font-bold text-gray-400 mt-1">{uniquePlayers} unique players</p>
           </div>
         </div>
 
         {/* Search + Filter */}
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-8 sm:mb-10">
-          <div className="flex-1 bg-white border border-gray-100 rounded-2xl px-4 sm:px-6 py-3.5 sm:py-4 flex items-center gap-3 sm:gap-4 text-gray-400 focus-within:border-blue-200 transition-colors">
+          <div className="flex-1 bg-white dark:bg-[#131326] border border-gray-100 dark:border-transparent rounded-2xl px-4 sm:px-6 py-3.5 sm:py-4 flex items-center gap-3 sm:gap-4 text-gray-400 focus-within:border-blue-200 transition-colors">
             <IconSearch size={18} />
             <input
               type="text"
               placeholder="Search by player name..."
-              className="bg-transparent border-0 outline-none text-sm font-bold text-gray-900 w-full placeholder:text-gray-200"
+              className="bg-transparent border-0 outline-none text-sm font-bold text-gray-900 dark:text-white w-full placeholder:text-gray-200"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -227,7 +227,7 @@ export default function LeaderboardPage() {
                         : g === "stacker"
                           ? "bg-blue-600 text-white shadow-lg shadow-blue-200"
                           : "bg-gray-900 text-white shadow-lg"
-                    : "bg-white border border-gray-100 text-gray-400 hover:text-gray-900"
+                    : "bg-white dark:bg-[#131326] border border-gray-100 dark:border-transparent text-gray-400 hover:text-gray-900 dark:text-white"
                 }`}
               >
                 {g === "all" ? "All" : g === "reaction" ? "Reaction" : g === "emoji" ? "Emoji" : "Stacker"}
@@ -239,7 +239,7 @@ export default function LeaderboardPage() {
         {/* Table */}
         {filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-32 text-center">
-            <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-gray-50">
+            <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-gray-50 dark:bg-[#1a1a32]">
               <IconTrophy size={32} className="text-gray-200" />
             </div>
             <h3 className="text-xl font-black text-gray-300 mb-2">No Entries</h3>
@@ -250,7 +250,7 @@ export default function LeaderboardPage() {
             </p>
           </div>
         ) : (
-          <div className="bg-white border border-gray-100 rounded-2xl overflow-hidden">
+          <div className="bg-white dark:bg-[#131326] border border-gray-100 dark:border-transparent rounded-2xl overflow-hidden">
             {/* Desktop Table */}
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left">
@@ -272,7 +272,7 @@ export default function LeaderboardPage() {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="border-b border-gray-50 last:border-0 hover:bg-gray-50/50 transition-colors"
+                        className="border-b border-gray-50 last:border-0 hover:bg-gray-50 dark:hover:bg-white/5 dark:bg-[#1a1a32]/50 transition-colors"
                       >
                         <td className="px-6 py-4">
                           <span
@@ -294,7 +294,7 @@ export default function LeaderboardPage() {
                           </span>
                         </td>
                         <td className="px-6 py-4">
-                          <span className="text-sm font-bold text-gray-900">{entry.player_name}</span>
+                          <span className="text-sm font-bold text-gray-900 dark:text-white">{entry.player_name}</span>
                         </td>
                         <td className="px-6 py-4">
                           <span
@@ -302,8 +302,8 @@ export default function LeaderboardPage() {
                               entry.game === "reaction"
                                 ? "bg-rose-50 text-rose-600 border border-rose-100"
                                 : entry.game === "stacker"
-                                  ? "bg-blue-50 text-blue-600 border border-blue-100"
-                                  : "bg-violet-50 text-violet-600 border border-violet-100"
+                                  ? "bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-100"
+                                  : "bg-violet-50 dark:bg-violet-950/40 text-violet-600 border border-violet-100"
                             }`}
                           >
                             {entry.game === "reaction" ? <IconBolt size={10} /> : entry.game === "stacker" ? <IconLayersIntersect size={10} /> : <IconMoodSmile size={10} />}
@@ -311,7 +311,7 @@ export default function LeaderboardPage() {
                           </span>
                         </td>
                         <td className="px-6 py-4">
-                          <span className="text-sm font-black text-gray-900">
+                          <span className="text-sm font-black text-gray-900 dark:text-white">
                             {entry.game === "reaction"
                               ? `${entry.score.toFixed(0)} ms`
                               : entry.game === "stacker"
@@ -328,7 +328,7 @@ export default function LeaderboardPage() {
                         <td className="px-6 py-4">
                           <button
                             onClick={() => handleDelete(entry.id)}
-                            className="p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all"
+                            className="p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 dark:bg-red-950/40 rounded-xl transition-all"
                           >
                             <IconTrash size={14} />
                           </button>
@@ -341,7 +341,7 @@ export default function LeaderboardPage() {
             </div>
 
             {/* Mobile Cards */}
-            <div className="md:hidden divide-y divide-gray-50">
+            <div className="md:hidden divide-y divide-gray-50 dark:divide-transparent">
               {filtered.map((entry, i) => (
                 <div key={entry.id} className="p-4 flex items-center gap-4">
                   <span
@@ -354,15 +354,15 @@ export default function LeaderboardPage() {
                     {i === 0 && gameFilter !== "all" ? <IconCrown size={14} className="mx-auto" /> : i + 1}
                   </span>
                   <div className="flex-grow min-w-0">
-                    <p className="text-sm font-bold text-gray-900 truncate">{entry.player_name}</p>
+                    <p className="text-sm font-bold text-gray-900 dark:text-white truncate">{entry.player_name}</p>
                     <div className="flex items-center gap-2 mt-1">
                       <span
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-black uppercase ${
                           entry.game === "reaction"
                             ? "bg-rose-50 text-rose-600"
                             : entry.game === "stacker"
-                              ? "bg-blue-50 text-blue-600"
-                              : "bg-violet-50 text-violet-600"
+                              ? "bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400"
+                              : "bg-violet-50 dark:bg-violet-950/40 text-violet-600"
                         }`}
                       >
                         {entry.game === "reaction" ? <IconBolt size={8} /> : entry.game === "stacker" ? <IconLayersIntersect size={8} /> : <IconMoodSmile size={8} />}
@@ -371,7 +371,7 @@ export default function LeaderboardPage() {
                       <span className="text-[10px] font-medium text-gray-300">{formatDate(entry.created_at)}</span>
                     </div>
                   </div>
-                  <span className="text-sm font-black text-gray-900 shrink-0">
+                  <span className="text-sm font-black text-gray-900 dark:text-white shrink-0">
                     {entry.game === "reaction" ? `${entry.score.toFixed(0)}ms` : entry.game === "stacker" ? `${entry.score}` : `${entry.score}pts`}
                   </span>
                   <button

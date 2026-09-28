@@ -61,7 +61,7 @@ const MenuButton = ({
     className={`p-2 rounded-lg transition-all ${
       isActive
         ? "bg-blue-600 text-white shadow-lg shadow-blue-200"
-        : "text-gray-400 hover:bg-gray-50 hover:text-gray-900"
+        : "text-gray-400 hover:bg-gray-50 dark:hover:bg-white/5 dark:bg-[#1a1a32] hover:text-gray-900 dark:text-white"
     } disabled:opacity-30`}
   >
     {children}
@@ -115,7 +115,7 @@ export default function BlogEditor({ content, onChange }: BlogEditorProps) {
       TiptapLink.configure({
         openOnClick: false,
         HTMLAttributes: {
-          class: "text-blue-600 underline cursor-pointer hover:text-blue-800",
+          class: "text-blue-600 dark:text-blue-400 underline cursor-pointer hover:text-blue-800",
         },
       }),
       ResizableImage.configure({
@@ -212,9 +212,9 @@ export default function BlogEditor({ content, onChange }: BlogEditorProps) {
   const charCount = editor.storage.characterCount.characters();
 
   return (
-    <div className="w-full bg-white rounded-3xl border border-gray-100 shadow-xl shadow-blue-50/20 overflow-hidden">
+    <div className="w-full bg-white dark:bg-[#131326] rounded-3xl border border-gray-100 dark:border-transparent shadow-xl shadow-blue-50/20 overflow-hidden">
       {/* Toolbar */}
-      <div className="px-3 sm:px-6 py-3 sm:py-4 border-b border-gray-50 flex flex-wrap items-center gap-1 bg-gray-50/30">
+      <div className="px-3 sm:px-6 py-3 sm:py-4 border-b border-gray-50 flex flex-wrap items-center gap-1 bg-gray-50 dark:bg-[#1a1a32]/30">
         {/* Headings */}
         <MenuButton
           onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
@@ -376,7 +376,7 @@ export default function BlogEditor({ content, onChange }: BlogEditorProps) {
 
       {/* Link Input Bar */}
       {showLinkInput && (
-        <div className="px-4 sm:px-6 py-3 border-b border-gray-50 bg-blue-50/50 flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-3">
+        <div className="px-4 sm:px-6 py-3 border-b border-gray-50 bg-blue-50 dark:bg-blue-950/40/50 flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-3">
           <IconLink size={16} className="text-blue-500 shrink-0" />
           <input
             type="url"
@@ -405,7 +405,7 @@ export default function BlogEditor({ content, onChange }: BlogEditorProps) {
                 setShowLinkInput(false);
                 setLinkUrl("");
               }}
-              className="px-3 sm:px-4 py-1.5 text-gray-400 text-xs font-black uppercase tracking-widest rounded-lg hover:text-gray-900 transition-colors"
+              className="px-3 sm:px-4 py-1.5 text-gray-400 text-xs font-black uppercase tracking-widest rounded-lg hover:text-gray-900 dark:text-white transition-colors"
             >
               Cancel
             </button>
@@ -419,7 +419,7 @@ export default function BlogEditor({ content, onChange }: BlogEditorProps) {
       </div>
 
       {/* Status Bar */}
-      <div className="px-4 sm:px-6 py-3 border-t border-gray-50 bg-gray-50/30 flex flex-wrap gap-2 justify-between items-center">
+      <div className="px-4 sm:px-6 py-3 border-t border-gray-50 bg-gray-50 dark:bg-[#1a1a32]/30 flex flex-wrap gap-2 justify-between items-center">
         <div className="flex items-center gap-4 sm:gap-6">
           <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
             {wordCount} {wordCount === 1 ? "Word" : "Words"}
@@ -434,7 +434,7 @@ export default function BlogEditor({ content, onChange }: BlogEditorProps) {
             {currentTime}
           </p>
           <p className="text-[10px] font-black text-blue-500 uppercase tracking-widest flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-blue-50 dark:bg-blue-950/400 animate-pulse" />
             Auto-saving
           </p>
         </div>

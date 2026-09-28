@@ -373,16 +373,16 @@ export default function ShowdownHostPage() {
 
   if (quizError || !quiz) {
     return (
-      <div className="max-w-xl mx-auto my-12 p-8 bg-white border border-gray-100 rounded-3xl text-center">
-        <div className="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center mx-auto mb-4 font-bold">
+      <div className="max-w-xl mx-auto my-12 p-8 bg-white dark:bg-[#131326] border border-gray-100 dark:border-transparent rounded-3xl text-center">
+        <div className="w-12 h-12 rounded-2xl bg-red-50 dark:bg-red-950/40 text-red-600 flex items-center justify-center mx-auto mb-4 font-bold">
           !
         </div>
-        <h2 className="text-lg font-black text-gray-900 mb-1">Quiz Load Error</h2>
+        <h2 className="text-lg font-black text-gray-900 dark:text-white mb-1">Quiz Load Error</h2>
         <p className="text-xs text-gray-500 mb-6">{quizError || "Quiz not found"}</p>
         <div className="flex items-center justify-center gap-3">
           <button
             onClick={fetchQuiz}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-700 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 text-xs font-bold text-gray-700 dark:text-gray-300 transition-colors cursor-pointer"
           >
             <IconRefresh size={14} />
             Retry
@@ -410,21 +410,21 @@ export default function ShowdownHostPage() {
   return (
     <div className="min-h-screen bg-[#f8faff] dark:bg-[#0f0f1a] text-gray-900 dark:text-white flex flex-col font-sans select-none pb-12">
       {/* Top Presentation Bar */}
-      <header className="px-3 sm:px-6 py-3 sm:py-4 border-b border-gray-100 dark:border-transparent flex flex-wrap items-center justify-between gap-3 sm:gap-4 bg-white/95 dark:bg-[#16162a]/95 backdrop-blur-md sticky top-0 z-20">
+      <header className="px-3 sm:px-6 py-3 sm:py-4 border-b border-gray-100 dark:border-transparent flex flex-wrap items-center justify-between gap-3 sm:gap-4 bg-white dark:bg-[#131326]/95 dark:bg-[#16162a]/95 backdrop-blur-md sticky top-0 z-20">
         <div className="flex items-center gap-2 sm:gap-3">
           <Link
             href="/showdown"
-            className="p-2 rounded-xl border border-gray-200 dark:border-transparent bg-gray-50 dark:bg-[#1f1f38] text-gray-600 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#28284c] transition-colors cursor-pointer"
+            className="p-2 rounded-xl border border-gray-200 dark:border-gray-800 dark:border-transparent bg-gray-50 dark:bg-[#1a1a32] dark:bg-[#1f1f38] text-gray-600 dark:text-gray-400 dark:text-gray-200 hover:text-gray-900 dark:text-white dark:hover:text-white hover:bg-gray-100 dark:bg-gray-800 dark:hover:bg-[#28284c] transition-colors cursor-pointer"
             title="Return to Quizzes"
           >
             <IconArrowLeft size={16} />
           </Link>
           <div>
             <div className="flex items-center gap-1.5 sm:gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 border border-blue-100 dark:border-blue-900/50">
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/40 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 border border-blue-100 dark:border-blue-900/50">
                 Live Host
               </span>
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800/80 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700">
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800/80 text-gray-700 dark:text-gray-300 dark:text-gray-200 border border-gray-200 dark:border-gray-800 dark:border-gray-700">
                 {roomState?.progressionMode === "AUTO" ? "Auto-Progress" : "Host Paced"}
               </span>
               {quiz.category && (
@@ -444,8 +444,8 @@ export default function ShowdownHostPage() {
               onClick={handleTogglePause}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
                 roomState?.isPaused
-                  ? "bg-amber-500 hover:bg-amber-600 text-white border-amber-600"
-                  : "bg-gray-50 dark:bg-[#1f1f38] hover:bg-gray-100 dark:hover:bg-[#28284c] text-gray-700 dark:text-gray-200 border-gray-200 dark:border-transparent"
+                  ? "bg-amber-50 dark:bg-amber-950/400 hover:bg-amber-600 text-white border-amber-600"
+                  : "bg-gray-50 dark:bg-[#1a1a32] dark:bg-[#1f1f38] hover:bg-gray-100 dark:bg-gray-800 dark:hover:bg-[#28284c] text-gray-700 dark:text-gray-300 dark:text-gray-200 border-gray-200 dark:border-gray-800 dark:border-transparent"
               }`}
             >
               {roomState?.isPaused ? <IconPlayerPlay size={14} /> : <IconPlayerPause size={14} />}
@@ -454,7 +454,7 @@ export default function ShowdownHostPage() {
           )}
 
           {/* Game PIN Badge */}
-          <div className="flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 rounded-xl bg-gray-50 dark:bg-[#1f1f38] border border-gray-200 dark:border-transparent">
+          <div className="flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 rounded-xl bg-gray-50 dark:bg-[#1a1a32] dark:bg-[#1f1f38] border border-gray-200 dark:border-gray-800 dark:border-transparent">
             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider hidden sm:inline">Game PIN</span>
             <span className="font-mono text-xs font-black text-gray-900 dark:text-white tracking-widest">{pin}</span>
           </div>
@@ -462,7 +462,7 @@ export default function ShowdownHostPage() {
           {/* Open Full Screen Button */}
           <button
             onClick={toggleFullscreen}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-50 dark:bg-[#1f1f38] border border-gray-200 dark:border-transparent text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#28284c] hover:text-gray-900 dark:hover:text-white transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-50 dark:bg-[#1a1a32] dark:bg-[#1f1f38] border border-gray-200 dark:border-gray-800 dark:border-transparent text-xs font-semibold text-gray-700 dark:text-gray-300 dark:text-gray-200 hover:bg-gray-100 dark:bg-gray-800 dark:hover:bg-[#28284c] hover:text-gray-900 dark:text-white dark:hover:text-white transition-colors cursor-pointer"
           >
             {isFullscreen ? <IconMinimize size={14} /> : <IconMaximize size={14} />}
             <span className="hidden sm:inline">{isFullscreen ? "Exit Full Screen" : "Open Full Screen"}</span>
@@ -475,7 +475,7 @@ export default function ShowdownHostPage() {
         <div className="bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-900/40 px-4 sm:px-6 py-3 sticky top-[73px] z-10">
           <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
             <div className="flex items-center gap-2 text-amber-900">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" />
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-50 dark:bg-amber-950/400 shrink-0" />
               <p className="text-xs font-bold">
                 Session Paused by Host. All question timers and player answer pads are on hold.
               </p>
@@ -496,7 +496,7 @@ export default function ShowdownHostPage() {
         {/* STAGE 1: LOBBY */}
         {currentStatus === "LOBBY" && (
           <div className="w-full space-y-6 sm:space-y-8">
-            <div className="bg-white border border-gray-100 rounded-3xl p-5 sm:p-12 text-center max-w-3xl mx-auto">
+            <div className="bg-white dark:bg-[#131326] border border-gray-100 dark:border-transparent rounded-3xl p-5 sm:p-12 text-center max-w-3xl mx-auto">
               <div className="flex justify-center mb-6">
                 <ShowdownCharacter mood="waving" size={100} />
               </div>
@@ -504,14 +504,14 @@ export default function ShowdownHostPage() {
               <p className="text-xs font-bold uppercase tracking-widest text-blue-600 mb-2">
                 SPE Showdown Arena
               </p>
-              <h2 className="text-2xl sm:text-3xl font-black text-gray-900 mb-6 sm:mb-8 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white mb-6 sm:mb-8 tracking-tight">
                 Join the Live Game
               </h2>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center max-w-xl mx-auto mb-8">
                 {/* QR Code Box */}
-                <div className="p-5 bg-gray-50 border border-gray-200 rounded-2xl flex flex-col items-center justify-center">
-                  <div className="p-3 bg-white border border-gray-200 rounded-xl">
+                <div className="p-5 bg-gray-50 dark:bg-[#1a1a32] border border-gray-200 dark:border-gray-800 rounded-2xl flex flex-col items-center justify-center">
+                  <div className="p-3 bg-white dark:bg-[#131326] border border-gray-200 dark:border-gray-800 rounded-xl">
                     <QRCodeSVG value={joinUrl} size={130} level="M" />
                   </div>
                   <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mt-3">
@@ -520,26 +520,26 @@ export default function ShowdownHostPage() {
                 </div>
 
                 {/* PIN Code Box */}
-                <div className="p-5 bg-gray-50 border border-gray-200 rounded-2xl flex flex-col items-center justify-center text-center">
+                <div className="p-5 bg-gray-50 dark:bg-[#1a1a32] border border-gray-200 dark:border-gray-800 rounded-2xl flex flex-col items-center justify-center text-center">
                   <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">
                     Or Enter Game PIN
                   </span>
-                  <div className="font-mono text-3xl sm:text-4xl font-black text-gray-900 tracking-widest my-2">
+                  <div className="font-mono text-3xl sm:text-4xl font-black text-gray-900 dark:text-white tracking-widest my-2">
                     {pin}
                   </div>
                   <p className="text-[11px] text-gray-500 font-medium">
-                    Visit <span className="font-bold text-gray-700">speui.org/showdown</span>
+                    Visit <span className="font-bold text-gray-700 dark:text-gray-300">speui.org/showdown</span>
                   </p>
                 </div>
               </div>
 
               {/* Progression Mode Choice (Locked after Start) */}
-              <div className="mb-8 p-4 rounded-2xl bg-gray-50 border border-gray-200 text-left max-w-xl mx-auto">
+              <div className="mb-8 p-4 rounded-2xl bg-gray-50 dark:bg-[#1a1a32] border border-gray-200 dark:border-gray-800 text-left max-w-xl mx-auto">
                 <div className="mb-3">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500">
                     Progression Setting (Chosen at Start)
                   </span>
-                  <p className="text-xs text-gray-600 font-medium mt-0.5">
+                  <p className="text-xs text-gray-600 dark:text-gray-400 font-medium mt-0.5">
                     Select how rounds advance. This setting is locked once the game starts.
                   </p>
                 </div>
@@ -551,12 +551,12 @@ export default function ShowdownHostPage() {
                     onClick={() => handleSetProgressionMode("MANUAL")}
                     className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                       (roomState?.progressionMode || progressionMode) === "MANUAL"
-                        ? "bg-white border-blue-600 ring-2 ring-blue-600/10"
-                        : "bg-white border-gray-200 hover:border-gray-300"
+                        ? "bg-white dark:bg-[#131326] border-blue-600 ring-2 ring-blue-600/10"
+                        : "bg-white dark:bg-[#131326] border-gray-200 dark:border-gray-800 hover:border-gray-300"
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs font-black text-gray-900">Host Paced</span>
+                      <span className="text-xs font-black text-gray-900 dark:text-white">Host Paced</span>
                       {(roomState?.progressionMode || progressionMode) === "MANUAL" && (
                         <span className="w-2 h-2 rounded-full bg-blue-600" />
                       )}
@@ -572,12 +572,12 @@ export default function ShowdownHostPage() {
                     onClick={() => handleSetProgressionMode("AUTO")}
                     className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                       (roomState?.progressionMode || progressionMode) === "AUTO"
-                        ? "bg-white border-blue-600 ring-2 ring-blue-600/10"
-                        : "bg-white border-gray-200 hover:border-gray-300"
+                        ? "bg-white dark:bg-[#131326] border-blue-600 ring-2 ring-blue-600/10"
+                        : "bg-white dark:bg-[#131326] border-gray-200 dark:border-gray-800 hover:border-gray-300"
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs font-black text-gray-900">Auto-Progress</span>
+                      <span className="text-xs font-black text-gray-900 dark:text-white">Auto-Progress</span>
                       {(roomState?.progressionMode || progressionMode) === "AUTO" && (
                         <span className="w-2 h-2 rounded-full bg-blue-600" />
                       )}
@@ -605,7 +605,7 @@ export default function ShowdownHostPage() {
             </div>
 
             {/* Joined Players Section */}
-            <div className="bg-white border border-gray-100 rounded-3xl p-6 sm:p-8 max-w-3xl mx-auto">
+            <div className="bg-white dark:bg-[#131326] border border-gray-100 dark:border-transparent rounded-3xl p-6 sm:p-8 max-w-3xl mx-auto">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
                   <IconUsers size={16} className="text-gray-400" />
@@ -617,14 +617,14 @@ export default function ShowdownHostPage() {
 
               {connectedPlayers.length === 0 ? (
                 <div className="py-8 text-center text-xs text-gray-400 font-medium">
-                  Waiting for players to join with PIN: <span className="font-mono font-bold text-gray-700">{pin}</span>
+                  Waiting for players to join with PIN: <span className="font-mono font-bold text-gray-700 dark:text-gray-300">{pin}</span>
                 </div>
               ) : (
                 <div className="flex flex-wrap gap-2">
                   {connectedPlayers.map((player) => (
                     <div
                       key={player.id}
-                      className="group inline-flex items-center gap-2 pl-2.5 pr-3.5 py-1.5 rounded-xl bg-gray-50 border border-gray-200 text-xs font-bold text-gray-800"
+                      className="group inline-flex items-center gap-2 pl-2.5 pr-3.5 py-1.5 rounded-xl bg-gray-50 dark:bg-[#1a1a32] border border-gray-200 dark:border-gray-800 text-xs font-bold text-gray-800"
                     >
                       <div className="w-5 h-5 flex items-center justify-center pointer-events-none shrink-0">
                         <ShowdownCharacter
@@ -652,17 +652,17 @@ export default function ShowdownHostPage() {
 
         {/* STAGE 2: COUNTDOWN */}
         {currentStatus === "COUNTDOWN" && (
-          <div className="bg-white border border-gray-100 rounded-3xl p-12 text-center max-w-lg mx-auto w-full">
+          <div className="bg-white dark:bg-[#131326] border border-gray-100 dark:border-transparent rounded-3xl p-12 text-center max-w-lg mx-auto w-full">
             <div className="flex justify-center mb-6">
               <ShowdownCharacter mood="thinking" size={100} />
             </div>
             <p className="text-xs font-bold uppercase tracking-widest text-blue-600 mb-2">
               Question {(roomState?.currentQuestionIndex || 0) + 1} of {roomState?.totalQuestions || quiz.questions.length}
             </p>
-            <h2 className="text-sm font-black text-gray-900 uppercase tracking-widest mb-6">
+            <h2 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-widest mb-6">
               Get Ready
             </h2>
-            <div className="font-mono text-7xl font-black text-gray-900 tracking-tighter">
+            <div className="font-mono text-7xl font-black text-gray-900 dark:text-white tracking-tighter">
               {countdownNum}
             </div>
           </div>
@@ -689,8 +689,8 @@ export default function ShowdownHostPage() {
                 <div
                   className={`flex items-center gap-2.5 px-6 py-2 rounded-2xl border-2 transition-all ${
                     timeLeft <= 5
-                      ? "bg-red-50 border-red-500 text-red-600 animate-pulse"
-                      : "bg-white border-gray-200 text-gray-900"
+                      ? "bg-red-50 dark:bg-red-950/40 border-red-500 text-red-600 animate-pulse"
+                      : "bg-white dark:bg-[#131326] border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white"
                   }`}
                 >
                   <IconClock size={20} className={timeLeft <= 5 ? "text-red-600" : "text-gray-400"} />
@@ -701,7 +701,7 @@ export default function ShowdownHostPage() {
 
                 <button
                   onClick={handleEndQuestionEarly}
-                  className="px-4 py-2.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-xs font-bold text-gray-600 transition-colors cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#131326] hover:bg-gray-50 dark:bg-[#1a1a32] dark:hover:bg-white/5 text-xs font-bold text-gray-600 dark:text-gray-400 transition-colors cursor-pointer"
                 >
                   Skip Timer
                 </button>
@@ -709,10 +709,10 @@ export default function ShowdownHostPage() {
             </div>
 
             {/* Linear Progress Bar for Question Timer */}
-            <div className="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden border border-gray-200">
+            <div className="w-full h-2.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden border border-gray-200 dark:border-gray-800">
               <div
                 className={`h-full transition-all duration-1000 ease-linear rounded-full ${
-                  timeLeft <= 5 ? "bg-red-500" : "bg-blue-600"
+                  timeLeft <= 5 ? "bg-red-50 dark:bg-red-950/400" : "bg-blue-600"
                 }`}
                 style={{
                   width: `${Math.max(0, Math.min(100, (timeLeft / (roomState.currentQuestion?.time_limit || 20)) * 100))}%`,
@@ -721,8 +721,8 @@ export default function ShowdownHostPage() {
             </div>
 
             {/* Big Question Card */}
-            <div className="bg-white border border-gray-100 rounded-3xl p-8 sm:p-12 text-center">
-              <h2 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight leading-snug">
+            <div className="bg-white dark:bg-[#131326] border border-gray-100 dark:border-transparent rounded-3xl p-8 sm:p-12 text-center">
+              <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white tracking-tight leading-snug">
                 {roomState.currentQuestion.question_text}
               </h2>
             </div>
@@ -742,7 +742,7 @@ export default function ShowdownHostPage() {
                     >
                       {labels[idx]}
                     </div>
-                    <span className="text-base font-bold text-gray-900 leading-tight">
+                    <span className="text-base font-bold text-gray-900 dark:text-white leading-tight">
                       {opt.text}
                     </span>
                   </div>
@@ -773,7 +773,7 @@ export default function ShowdownHostPage() {
               <div className="flex items-center gap-3">
                 {/* Auto Advance Indicator if active */}
                 {roomState.progressionMode === "AUTO" && (
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold">
+                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 text-blue-700 text-xs font-bold">
                     <span className="font-mono">Auto Leaderboard in {autoAdvanceTime}s</span>
                   </div>
                 )}
@@ -790,7 +790,7 @@ export default function ShowdownHostPage() {
 
             {/* Auto Advance Linear Bar */}
             {roomState.progressionMode === "AUTO" && (
-              <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden border border-gray-200">
+              <div className="w-full h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden border border-gray-200 dark:border-gray-800">
                 <div
                   className="h-full bg-blue-600 transition-all duration-1000 ease-linear rounded-full"
                   style={{ width: `${(autoAdvanceTime / 5) * 100}%` }}
@@ -799,11 +799,11 @@ export default function ShowdownHostPage() {
             )}
 
             {/* Question Text */}
-            <div className="bg-white border border-gray-100 rounded-3xl p-6 sm:p-8 text-center">
+            <div className="bg-white dark:bg-[#131326] border border-gray-100 dark:border-transparent rounded-3xl p-6 sm:p-8 text-center">
               <div className="flex justify-center mb-3">
                 <ShowdownCharacter mood="happy" size={70} />
               </div>
-              <h2 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">
+              <h2 className="text-xl sm:text-2xl font-black text-gray-900 dark:text-white tracking-tight">
                 {roomState.currentQuestion.question_text}
               </h2>
             </div>
@@ -823,8 +823,8 @@ export default function ShowdownHostPage() {
                     key={opt.id}
                     className={`p-5 rounded-2xl border-2 text-left flex flex-col gap-3 relative overflow-hidden transition-all ${
                       isCorrect
-                        ? "bg-white border-blue-600 ring-2 ring-blue-600/10"
-                        : "bg-white border-gray-200 opacity-60"
+                        ? "bg-white dark:bg-[#131326] border-blue-600 ring-2 ring-blue-600/10"
+                        : "bg-white dark:bg-[#131326] border-gray-200 dark:border-gray-800 opacity-60"
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -834,10 +834,10 @@ export default function ShowdownHostPage() {
                         >
                           {labels[idx]}
                         </div>
-                        <span className="text-sm font-bold text-gray-900">{opt.text}</span>
+                        <span className="text-sm font-bold text-gray-900 dark:text-white">{opt.text}</span>
                       </div>
                       {isCorrect && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-[10px] font-bold uppercase tracking-wider">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-700 text-[10px] font-bold uppercase tracking-wider">
                           <IconCheck size={12} /> Correct
                         </span>
                       )}
@@ -849,7 +849,7 @@ export default function ShowdownHostPage() {
                         <span>{count} Answers</span>
                         <span>{percentage}%</span>
                       </div>
-                      <div className="h-2 w-full bg-gray-100 rounded-full overflow-hidden">
+                      <div className="h-2 w-full bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
                         <div
                           className={`h-full ${isCorrect ? "bg-blue-600" : "bg-gray-400"}`}
                           style={{ width: `${percentage}%` }}
@@ -866,14 +866,14 @@ export default function ShowdownHostPage() {
         {/* STAGE 5: LEADERBOARD */}
         {currentStatus === "LEADERBOARD" && (
           <div className="w-full max-w-2xl mx-auto space-y-6">
-            <div className="bg-white border border-gray-100 rounded-3xl p-8 sm:p-10 text-center">
+            <div className="bg-white dark:bg-[#131326] border border-gray-100 dark:border-transparent rounded-3xl p-8 sm:p-10 text-center">
               <div className="flex justify-center mb-4">
                 <ShowdownCharacter mood="celebrating" size={80} />
               </div>
               <p className="text-xs font-bold uppercase tracking-widest text-blue-600 mb-1">
                 Scoreboard
               </p>
-              <h2 className="text-2xl font-black text-gray-900 tracking-tight mb-8">
+              <h2 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight mb-8">
                 Top Performers
               </h2>
 
@@ -881,7 +881,7 @@ export default function ShowdownHostPage() {
                 {sortedPlayers.slice(0, 5).map((player, idx) => (
                   <div
                     key={player.id}
-                    className="flex items-center justify-between p-4 rounded-2xl border border-gray-100 bg-gray-50/70"
+                    className="flex items-center justify-between p-4 rounded-2xl border border-gray-100 dark:border-transparent bg-gray-50 dark:bg-[#1a1a32]/70"
                   >
                     <div className="flex items-center gap-3">
                       <div
@@ -891,9 +891,9 @@ export default function ShowdownHostPage() {
                         #{idx + 1}
                       </div>
                       <div>
-                        <span className="text-sm font-bold text-gray-900">{player.nickname}</span>
+                        <span className="text-sm font-bold text-gray-900 dark:text-white">{player.nickname}</span>
                         {player.streak > 1 && (
-                          <span className="ml-2 text-[10px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
+                          <span className="ml-2 text-[10px] font-bold text-amber-600 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-md border border-amber-200">
                             {player.streak} streak
                           </span>
                         )}
@@ -901,7 +901,7 @@ export default function ShowdownHostPage() {
                     </div>
 
                     <div className="text-right">
-                      <div className="font-mono text-sm font-black text-gray-900">
+                      <div className="font-mono text-sm font-black text-gray-900 dark:text-white">
                         {player.score.toLocaleString()} pts
                       </div>
                       {player.lastPoints > 0 && (
@@ -916,7 +916,7 @@ export default function ShowdownHostPage() {
 
               {/* Auto Advance Indicator on Leaderboard */}
               {roomState?.progressionMode === "AUTO" && (
-                <div className="mt-6 p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold flex items-center justify-between">
+                <div className="mt-6 p-3 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 text-blue-700 text-xs font-bold flex items-center justify-between">
                   <span>Auto-advancing in {autoAdvanceTime}s...</span>
                   <div className="w-24 h-1.5 bg-blue-200 rounded-full overflow-hidden">
                     <div
@@ -947,7 +947,7 @@ export default function ShowdownHostPage() {
         {/* STAGE 6: FINAL PODIUM */}
         {currentStatus === "PODIUM" && (
           <div className="w-full max-w-3xl mx-auto text-center space-y-8">
-            <div className="bg-white border border-gray-100 rounded-3xl p-8 sm:p-12">
+            <div className="bg-white dark:bg-[#131326] border border-gray-100 dark:border-transparent rounded-3xl p-8 sm:p-12">
               <div className="flex justify-center mb-6">
                 <ShowdownCharacter mood="celebrating" size={120} />
               </div>
@@ -955,7 +955,7 @@ export default function ShowdownHostPage() {
               <p className="text-xs font-bold uppercase tracking-widest text-blue-600 mb-1">
                 Showdown Completed
               </p>
-              <h2 className="text-3xl font-black text-gray-900 tracking-tight mb-10">
+              <h2 className="text-3xl font-black text-gray-900 dark:text-white tracking-tight mb-10">
                 Podium Winners
               </h2>
 
@@ -972,13 +972,13 @@ export default function ShowdownHostPage() {
                       className="mb-2"
                     />
                   )}
-                  <span className="text-xs font-bold text-gray-900 mb-1 truncate max-w-full">
+                  <span className="text-xs font-bold text-gray-900 dark:text-white mb-1 truncate max-w-full">
                     {sortedPlayers[1]?.nickname || "-"}
                   </span>
                   <span className="text-[11px] font-mono text-gray-500 mb-2">
                     {sortedPlayers[1]?.score.toLocaleString() || 0} pts
                   </span>
-                  <div className="w-full h-24 bg-gray-100 border border-gray-200 rounded-t-2xl flex items-center justify-center font-mono font-black text-base text-gray-600">
+                  <div className="w-full h-24 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-800 rounded-t-2xl flex items-center justify-center font-mono font-black text-base text-gray-600 dark:text-gray-400">
                     2nd
                   </div>
                 </div>
@@ -1000,7 +1000,7 @@ export default function ShowdownHostPage() {
                   <span className="text-xs font-mono font-bold text-blue-600 mb-2">
                     {sortedPlayers[0]?.score.toLocaleString() || 0} pts
                   </span>
-                  <div className="w-full h-36 bg-blue-50 border-2 border-blue-600 rounded-t-2xl flex items-center justify-center font-mono font-black text-xl text-blue-700">
+                  <div className="w-full h-36 bg-blue-50 dark:bg-blue-950/40 border-2 border-blue-600 rounded-t-2xl flex items-center justify-center font-mono font-black text-xl text-blue-700">
                     1st
                   </div>
                 </div>
@@ -1016,13 +1016,13 @@ export default function ShowdownHostPage() {
                       className="mb-2"
                     />
                   )}
-                  <span className="text-xs font-bold text-gray-900 mb-1 truncate max-w-full">
+                  <span className="text-xs font-bold text-gray-900 dark:text-white mb-1 truncate max-w-full">
                     {sortedPlayers[2]?.nickname || "-"}
                   </span>
                   <span className="text-[11px] font-mono text-gray-500 mb-2">
                     {sortedPlayers[2]?.score.toLocaleString() || 0} pts
                   </span>
-                  <div className="w-full h-16 bg-gray-100 border border-gray-200 rounded-t-2xl flex items-center justify-center font-mono font-black text-sm text-gray-600">
+                  <div className="w-full h-16 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-800 rounded-t-2xl flex items-center justify-center font-mono font-black text-sm text-gray-600 dark:text-gray-400">
                     3rd
                   </div>
                 </div>
@@ -1032,7 +1032,7 @@ export default function ShowdownHostPage() {
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                 <button
                   onClick={handleRestartGame}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-800 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 text-xs font-bold text-gray-800 transition-colors cursor-pointer"
                 >
                   <IconRefresh size={14} />
                   Play Again
