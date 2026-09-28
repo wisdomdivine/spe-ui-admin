@@ -1,6 +1,8 @@
 /* Relative path: Turbopack resolves bare "tailwindcss" from $HOME when a parent lockfile exists */
 @import "../node_modules/tailwindcss/index.css";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
