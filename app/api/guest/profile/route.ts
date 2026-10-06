@@ -14,6 +14,7 @@ export const DEFAULT_BRANDING = {
   portal_badge: "Official Guest Electoral Portal",
   auth_badge: "Guest Voter Verification",
   faculty_name: "Guest Session",
+  hide_completed_elections: false,
 };
 
 /**
@@ -63,6 +64,7 @@ export async function PUT(req: NextRequest) {
       portal_badge: (body.portal_badge ?? DEFAULT_BRANDING.portal_badge).trim(),
       auth_badge: (body.auth_badge ?? DEFAULT_BRANDING.auth_badge).trim(),
       faculty_name: (body.faculty_name ?? DEFAULT_BRANDING.faculty_name).trim(),
+      hide_completed_elections: body.hide_completed_elections !== undefined ? Boolean(body.hide_completed_elections) : DEFAULT_BRANDING.hide_completed_elections,
       updated_at: new Date().toISOString(),
     };
 

@@ -36,6 +36,8 @@ import {
   IconHash,
   IconConfetti,
   IconSparkles,
+  IconEye,
+  IconEyeOff,
 } from "@tabler/icons-react";
 import VoterPicker from "@/components/VoterPicker";
 import MediaPickerModal from "@/components/cms/MediaPickerModal";
@@ -75,6 +77,7 @@ interface Election {
   positions_count: number;
   candidates_count: number;
   voters_count: number;
+  is_hidden?: boolean;
 }
 
 interface Position {
@@ -259,9 +262,41 @@ export default function GuestElectionsPage() {
   const [deleteError, setDeleteError] = useState("");
   const [deletingElection, setDeletingElection] = useState(false);
 
+  const [hideCompletedElections, setHideCompletedElections] = useState(false);
+  const [togglingHideCompleted, setTogglingHideCompleted] = useState(false);
+
   useEffect(() => {
     fetchElections();
+    fetchProfileSettings();
   }, []);
+
+  const fetchProfileSettings = async () => {
+    try {
+      const res = await fetch("/api/guest/profile");
+      if (res.ok) {
+        const d = await res.json();
+        setHideCompletedElections(Boolean(d.hide_completed_elections));
+      }
+    } catch {}
+  };
+
+  const handleToggleHideCompleted = async () => {
+    setTogglingHideCompleted(true);
+    const nextVal = !hideCompletedElections;
+    setHideCompletedElections(nextVal);
+    try {
+      const res = await fetch("/api/guest/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ hide_completed_elections: nextVal }),
+      });
+      if (!res.ok) setHideCompletedElections(!nextVal);
+    } catch {
+      setHideCompletedElections(!nextVal);
+    } finally {
+      setTogglingHideCompleted(false);
+    }
+  };
 
   const fetchElections = async () => {
     setLoading(true);
@@ -544,12 +579,38 @@ export default function GuestElectionsPage() {
               </div>
               <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 font-medium">Manage electoral sessions, candidates, and voter rolls.</p>
             </div>
-            <button
-              onClick={() => setShowCreate(true)}
-              className="flex items-center justify-center gap-2 bg-blue-600 text-white px-5 sm:px-6 py-2.5 sm:py-3 rounded-2xl font-bold text-xs sm:text-sm hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200 dark:shadow-none shrink-0 cursor-pointer"
-            >
-              <IconPlus size={18} /> New Election
-            </button>
+            <div className="flex items-center gap-3 flex-wrap">
+              <button
+                type="button"
+                onClick={handleToggleHideCompleted}
+                disabled={togglingHideCompleted}
+                className={`flex items-center gap-2 px-4 py-2.5 sm:py-3 rounded-2xl font-bold text-xs border transition-all cursor-pointer ${
+                  hideCompletedElections
+                    ? "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900/50"
+                    : "bg-white text-gray-600 border-gray-200 dark:bg-[#131326] dark:text-gray-300 dark:border-gray-800"
+                }`}
+                title={
+                  hideCompletedElections
+                    ? "Completed elections are hidden from the frontend portal"
+                    : "Completed elections are visible on the frontend portal"
+                }
+              >
+                {togglingHideCompleted ? (
+                  <IconLoader2 size={16} className="animate-spin" />
+                ) : hideCompletedElections ? (
+                  <IconEyeOff size={16} className="text-amber-600" />
+                ) : (
+                  <IconEye size={16} className="text-gray-400" />
+                )}
+                <span>Hide Completed on Portal: <strong>{hideCompletedElections ? "ON" : "OFF"}</strong></span>
+              </button>
+              <button
+                onClick={() => setShowCreate(true)}
+                className="flex items-center justify-center gap-2 bg-blue-600 text-white px-5 sm:px-6 py-2.5 sm:py-3 rounded-2xl font-bold text-xs sm:text-sm hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200 dark:shadow-none shrink-0 cursor-pointer"
+              >
+                <IconPlus size={18} /> New Election
+              </button>
+            </div>
           </header>
 
           {/* Create Dialog */}
@@ -809,6 +870,16 @@ export default function GuestElectionsPage() {
                             <IconMail size={10} /> Email Auth
                           </span>
                         ) : null}
+                        {election.status === "Completed" && hideCompletedElections && (
+                          <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 flex items-center gap-1 shrink-0" title="Completed elections hidden on guest portal">
+                            <IconEyeOff size={10} /> Hidden on portal
+                          </span>
+                        )}
+                        {election.is_hidden && (
+                          <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 flex items-center gap-1 shrink-0" title="Hidden from guest portal">
+                            <IconEyeOff size={10} /> Hidden
+                          </span>
+                        )}
                       </div>
                       {election.description && (
                         <p className="text-sm text-gray-400 dark:text-gray-400 font-medium truncate mb-3">{election.description}</p>
@@ -1013,6 +1084,8 @@ function ElectionDetail({
   const [isOpen, setIsOpen] = useState(election.is_open ?? false);
   const [showLiveVoterNames, setShowLiveVoterNames] = useState(election.show_live_voter_names ?? true);
   const [savingPrivacy, setSavingPrivacy] = useState(false);
+  const [isHidden, setIsHidden] = useState(election.is_hidden ?? false);
+  const [savingIsHidden, setSavingIsHidden] = useState(false);
   const [savingControl, setSavingControl] = useState(false);
   const [editingSchedule, setEditingSchedule] = useState(false);
   const [schedDate, setSchedDate] = useState(election.election_date || "");
@@ -1026,6 +1099,7 @@ function ElectionDetail({
     setStatus(election.status);
     setIsOpen(election.is_open ?? false);
     setShowLiveVoterNames(election.show_live_voter_names ?? true);
+    setIsHidden(election.is_hidden ?? false);
     if (!editingSchedule) {
       setSchedDate(election.election_date || "");
       setSchedStart(election.start_time?.slice(0, 5) || "");
@@ -1110,6 +1184,28 @@ function ElectionDetail({
       setShowLiveVoterNames(!next);
     } finally {
       setSavingPrivacy(false);
+    }
+  };
+
+  const handleToggleIsHidden = async () => {
+    const next = !isHidden;
+    setIsHidden(next);
+    setSavingIsHidden(true);
+    try {
+      const res = await fetch(`/api/guest/elections/${election.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", ...electionAuthHeaders(election.id) },
+        body: JSON.stringify({ is_hidden: next }),
+      });
+      if (!res.ok) {
+        setIsHidden(!next);
+      } else {
+        onRefresh();
+      }
+    } catch {
+      setIsHidden(!next);
+    } finally {
+      setSavingIsHidden(false);
     }
   };
 
@@ -1211,6 +1307,30 @@ function ElectionDetail({
             >
               {showLiveVoterNames ? <IconToggleRight size={16} /> : <IconToggleLeft size={16} />}
               {showLiveVoterNames ? "Names On" : "Names Off"}
+            </button>
+          </div>
+        </div>
+
+        {/* Portal Visibility Card */}
+        <div className="bg-white dark:bg-[#131326] p-4 sm:p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm mb-6 sm:mb-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-widest">Portal Visibility</h3>
+              <p className="mt-1 text-xs sm:text-sm font-medium text-gray-500 dark:text-gray-400">
+                Hide or show this election on the public guest electoral portal.
+              </p>
+            </div>
+            <button
+              onClick={handleToggleIsHidden}
+              disabled={savingIsHidden}
+              className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-black uppercase tracking-wider transition-all self-start sm:self-auto shrink-0 cursor-pointer ${
+                isHidden
+                  ? "bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300"
+                  : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300"
+              } ${savingIsHidden ? "opacity-50 cursor-not-allowed" : ""}`}
+            >
+              {isHidden ? <IconEyeOff size={16} /> : <IconEye size={16} />}
+              {isHidden ? "Hidden from Portal" : "Visible on Portal"}
             </button>
           </div>
         </div>

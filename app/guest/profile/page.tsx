@@ -12,8 +12,7 @@ import {
   IconLoader2, 
   IconSparkles, 
   IconX, 
-  IconInfoCircle, 
-  IconEye
+  IconInfoCircle
 } from "@tabler/icons-react";
 import { showAlert, showConfirm } from "@/components/CustomDialog";
 import MediaPickerModal from "@/components/cms/MediaPickerModal";
@@ -30,6 +29,7 @@ interface BrandingProfile {
   portal_badge: string;
   auth_badge: string;
   faculty_name: string;
+  hide_completed_elections?: boolean;
 }
 
 const DEFAULT_BRANDING: BrandingProfile = {
@@ -44,6 +44,7 @@ const DEFAULT_BRANDING: BrandingProfile = {
   portal_badge: "Official Guest Electoral Portal",
   auth_badge: "Guest Voter Verification",
   faculty_name: "Guest Session",
+  hide_completed_elections: false,
 };
 
 export default function GuestProfilePage() {
@@ -460,13 +461,57 @@ export default function GuestProfilePage() {
               </div>
             </div>
           </div>
+
+          {/* Section 4: Portal Display Preferences */}
+          <div className="bg-white dark:bg-[#131326] p-6 sm:p-8 rounded-2xl sm:rounded-[2.5rem] border border-gray-100 dark:border-transparent space-y-6">
+            <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-800 pb-4">
+              <div>
+                <h3 className="text-lg font-black text-gray-900 dark:text-white">
+                  Portal Display Preferences
+                </h3>
+                <p className="text-xs text-gray-500 font-medium mt-0.5">
+                  Control which election sections are visible on the public frontend portal.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-gray-50 dark:bg-[#1a1a32] border border-gray-100 dark:border-transparent">
+              <div className="space-y-0.5">
+                <span className="text-sm font-black text-gray-900 dark:text-white block">
+                  Hide Completed Elections
+                </span>
+                <span className="text-xs text-gray-500 dark:text-gray-400 font-medium block">
+                  When enabled, completed elections will not appear on the guest portal frontend.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setProfile((prev) => ({
+                    ...prev,
+                    hide_completed_elections: !prev.hide_completed_elections,
+                  }));
+                  setSaveSuccess(false);
+                }}
+                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                  profile.hide_completed_elections ? "bg-blue-600" : "bg-gray-200 dark:bg-gray-700"
+                }`}
+              >
+                <span
+                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+                    profile.hide_completed_elections ? "translate-x-5" : "translate-x-0"
+                  }`}
+                />
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* Right Column: Live Interactive Preview */}
         <div className="lg:col-span-5 sticky top-6 space-y-4">
           <div className="flex items-center justify-between px-2">
-            <span className="text-xs font-black uppercase tracking-widest text-gray-400 flex items-center gap-1.5">
-              <IconEye size={14} className="text-blue-500" /> Live Frontend Preview
+            <span className="text-xs font-black uppercase tracking-widest text-gray-400">
+              Live Frontend Preview
             </span>
             <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-0.5 rounded-full">
               Real-time
@@ -510,11 +555,20 @@ export default function GuestProfilePage() {
               {profile.hero_description || "Electoral portal provided in collaboration with..."}
             </p>
 
-            {/* Badge */}
-            <div>
-              <span className="inline-flex items-center rounded-full bg-gray-100 dark:bg-white/10 px-3.5 py-1.5 text-[11px] font-bold text-gray-700 dark:text-gray-200 border border-gray-200/50 dark:border-transparent">
-                {profile.portal_badge || "Official Electoral Portal"}
-              </span>
+            {/* Badge & Portal Settings Status */}
+            <div className="space-y-3">
+              <div>
+                <span className="inline-flex items-center rounded-full bg-gray-100 dark:bg-white/10 px-3.5 py-1.5 text-[11px] font-bold text-gray-700 dark:text-gray-200 border border-gray-200/50 dark:border-transparent">
+                  {profile.portal_badge || "Official Electoral Portal"}
+                </span>
+              </div>
+
+              <div className="pt-3 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between text-xs">
+                <span className="font-bold text-gray-400">Completed Elections Section</span>
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${profile.hide_completed_elections ? "bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300" : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"}`}>
+                  {profile.hide_completed_elections ? "Hidden from Frontend" : "Visible on Frontend"}
+                </span>
+              </div>
             </div>
           </div>
 

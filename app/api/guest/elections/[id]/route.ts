@@ -70,6 +70,7 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
     if (body.election_date !== undefined) updates.election_date = body.election_date;
     if (body.start_time !== undefined) updates.start_time = body.start_time;
     if (body.end_time !== undefined) updates.end_time = body.end_time;
+    if (body.is_hidden !== undefined) updates.is_hidden = Boolean(body.is_hidden);
     if (body.hide_live_results_from_admin !== undefined && !current.hide_live_results_from_admin) {
       updates.hide_live_results_from_admin = Boolean(body.hide_live_results_from_admin);
     }
