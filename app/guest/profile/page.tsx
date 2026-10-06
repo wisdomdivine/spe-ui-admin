@@ -11,10 +11,8 @@ import {
   IconDeviceFloppy, 
   IconLoader2, 
   IconSparkles, 
-  IconBuildingCommunity,
-  IconShieldCheck,
-  IconX,
-  IconInfoCircle,
+  IconX, 
+  IconInfoCircle, 
   IconEye
 } from "@tabler/icons-react";
 import { showAlert, showConfirm } from "@/components/CustomDialog";
@@ -177,9 +175,6 @@ export default function GuestProfilePage() {
         className="flex flex-col md:flex-row md:items-end justify-between gap-6"
       >
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-bold uppercase tracking-widest mb-3">
-            <IconBuildingCommunity size={14} /> Guest Electoral Suite
-          </div>
           <h2 className="text-3xl sm:text-4xl font-black text-gray-950 dark:text-white tracking-tight">
             Guest Profile &amp; Branding
           </h2>
