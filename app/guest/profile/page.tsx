@@ -260,7 +260,7 @@ export default function GuestProfilePage() {
                   Partner Logo &amp; Identity
                 </h3>
                 <p className="text-xs text-gray-500 font-medium mt-0.5">
-                  The SPE UI logo remains permanently fixed on the left; customize your partner logo here.
+                  Customize your guest organization logo and identity here.
                 </p>
               </div>
             </div>
@@ -480,15 +480,7 @@ export default function GuestProfilePage() {
             </div>
 
             {/* Lockup */}
-            <div className="flex items-center gap-3.5 flex-wrap">
-              <div className="bg-white rounded-xl p-1.5 flex items-center shadow-xs border border-gray-100 dark:border-transparent shrink-0">
-                <img
-                  src="/speui.png"
-                  alt="SPE UI"
-                  className="h-7 w-auto object-contain"
-                />
-              </div>
-              <span className="text-gray-300 dark:text-gray-600 text-sm font-light select-none">/</span>
+            <div className="flex items-center gap-3 flex-wrap">
               {profile.logo_url ? (
                 <div className="w-10 h-10 rounded-xl flex items-center justify-center p-0.5 shrink-0 overflow-hidden">
                   <img
@@ -498,7 +490,7 @@ export default function GuestProfilePage() {
                   />
                 </div>
               ) : null}
-              <div className="flex flex-col justify-center pl-1 min-w-0">
+              <div className="flex flex-col justify-center min-w-0">
                 <span className="text-xs font-black tracking-widest uppercase text-gray-900 dark:text-white truncate">
                   {profile.cobranding_title || "SPE UI x PARTNER"}
                 </span>
