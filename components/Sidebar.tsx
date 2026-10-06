@@ -124,6 +124,7 @@ const ALL_MENU_ITEMS = [
   { href: "/guest/email-analytics", icon: IconMailCheck, label: "Email Stats", roles: ["guest"] },
   { href: "/guest/elections", icon: IconChecklist, label: "Elections", roles: ["guest"] },
   { href: "/guest/voters", icon: IconUserCheck, label: "Voters", roles: ["guest"] },
+  { href: "/guest/profile", icon: IconUserCircle, label: "Profile", roles: ["guest", "admin"] },
 ];
 
 interface SidebarProps {

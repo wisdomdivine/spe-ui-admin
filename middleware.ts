@@ -15,7 +15,7 @@ const ROLE_PAGES: Record<string, string[]> = {
   overall:     ["/team"],
   partnership: ["/sponsors"],
   electoral:   ["/elections", "/voters", "/email-analytics"],
-  guest:       ["/guest/media", "/guest/email-analytics", "/guest/elections", "/guest/voters", "/guest"],
+  guest:       ["/guest/media", "/guest/email-analytics", "/guest/elections", "/guest/voters", "/guest/profile", "/guest"],
 };
 
 export async function middleware(req: NextRequest) {
