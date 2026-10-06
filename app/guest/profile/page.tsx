@@ -261,8 +261,7 @@ export default function GuestProfilePage() {
           <div className="bg-white dark:bg-[#131326] p-6 sm:p-8 rounded-2xl sm:rounded-[2.5rem] border border-gray-100 dark:border-transparent space-y-6">
             <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-800 pb-4">
               <div>
-                <h3 className="text-lg font-black text-gray-900 dark:text-white flex items-center gap-2">
-                  <IconPhoto size={20} className="text-blue-600 dark:text-blue-400" />
+                <h3 className="text-lg font-black text-gray-900 dark:text-white">
                   Partner Logo &amp; Identity
                 </h3>
                 <p className="text-xs text-gray-500 font-medium mt-0.5">
@@ -400,8 +399,7 @@ export default function GuestProfilePage() {
           <div className="bg-white dark:bg-[#131326] p-6 sm:p-8 rounded-2xl sm:rounded-[2.5rem] border border-gray-100 dark:border-transparent space-y-6">
             <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-800 pb-4">
               <div>
-                <h3 className="text-lg font-black text-gray-900 dark:text-white flex items-center gap-2">
-                  <IconShieldCheck size={20} className="text-blue-600 dark:text-blue-400" />
+                <h3 className="text-lg font-black text-gray-900 dark:text-white">
                   Portal Messaging &amp; Badges
                 </h3>
                 <p className="text-xs text-gray-500 font-medium mt-0.5">
@@ -481,59 +479,63 @@ export default function GuestProfilePage() {
           </div>
 
           {/* Preview Card 1: Homepage Header */}
-          <div className="bg-[#F8FAFF] rounded-3xl p-6 sm:p-8 border border-gray-200 text-gray-900 shadow-xl space-y-6">
-            <div className="flex items-center gap-1.5 text-[10px] font-black text-gray-400 uppercase tracking-widest pb-3 border-b border-gray-200/80">
+          <div className="bg-white dark:bg-[#131326] rounded-3xl p-6 sm:p-8 border border-gray-100 dark:border-transparent text-gray-900 dark:text-white shadow-xl space-y-6 transition-colors">
+            <div className="flex items-center gap-1.5 text-[10px] font-black text-gray-400 dark:text-gray-400 uppercase tracking-widest pb-3 border-b border-gray-100 dark:border-gray-800">
               <IconInfoCircle size={14} /> Guest Portal Header Mockup
             </div>
 
             {/* Lockup */}
             <div className="flex items-center gap-3.5 flex-wrap">
-              <img
-                src="/speui.png"
-                alt="SPE UI"
-                className="h-8 w-auto object-contain"
-              />
-              <span className="text-gray-300 text-sm font-light select-none">/</span>
-              {profile.logo_url ? (
+              <div className="bg-white rounded-xl p-1.5 flex items-center shadow-xs border border-gray-100 dark:border-transparent shrink-0">
                 <img
-                  src={profile.logo_url}
-                  alt={profile.organization_acronym}
-                  className="h-10 w-10 object-contain"
+                  src="/speui.png"
+                  alt="SPE UI"
+                  className="h-7 w-auto object-contain"
                 />
+              </div>
+              <span className="text-gray-300 dark:text-gray-600 text-sm font-light select-none">/</span>
+              {profile.logo_url ? (
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center p-0.5 shrink-0 overflow-hidden">
+                  <img
+                    src={profile.logo_url}
+                    alt={profile.organization_acronym}
+                    className="w-full h-full object-contain"
+                  />
+                </div>
               ) : null}
-              <div className="flex flex-col justify-center pl-1">
-                <span className="text-xs font-black tracking-widest uppercase text-gray-900">
+              <div className="flex flex-col justify-center pl-1 min-w-0">
+                <span className="text-xs font-black tracking-widest uppercase text-gray-900 dark:text-white truncate">
                   {profile.cobranding_title || "SPE UI x PARTNER"}
                 </span>
-                <span className="text-[10px] text-gray-500 font-medium">
+                <span className="text-[10px] text-gray-500 dark:text-gray-400 font-medium">
                   {profile.organization_full_name || "Partner Organization"}
                 </span>
               </div>
             </div>
 
             {/* Hero Heading */}
-            <h1 className="text-2xl sm:text-3xl font-black leading-tight text-gray-900 tracking-tight whitespace-pre-line">
+            <h1 className="text-2xl sm:text-3xl font-black leading-tight text-gray-900 dark:text-white tracking-tight whitespace-pre-line">
               {profile.hero_title || "Guest Voting,\nSecure & Direct."}
             </h1>
 
             {/* Hero Description */}
-            <p className="text-xs sm:text-sm font-medium text-gray-600 leading-relaxed">
+            <p className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-300 leading-relaxed">
               {profile.hero_description || "Electoral portal provided in collaboration with..."}
             </p>
 
             {/* Badge */}
             <div>
-              <span className="inline-flex items-center rounded-full bg-gray-200 px-3 py-1 text-[11px] font-bold text-gray-700">
+              <span className="inline-flex items-center rounded-full bg-gray-100 dark:bg-white/10 px-3.5 py-1.5 text-[11px] font-bold text-gray-700 dark:text-gray-200 border border-gray-200/50 dark:border-transparent">
                 {profile.portal_badge || "Official Electoral Portal"}
               </span>
             </div>
           </div>
 
           {/* Preview Card 2: Auth Verification Header */}
-          <div className="rounded-3xl border border-gray-200 bg-white p-5 shadow-sm space-y-3">
-            <div className="text-[10px] font-black text-gray-400 uppercase tracking-widest pb-2 border-b border-gray-100 flex items-center justify-between">
+          <div className="rounded-3xl border border-gray-100 dark:border-transparent bg-white dark:bg-[#131326] p-5 shadow-sm space-y-3 transition-colors">
+            <div className="text-[10px] font-black text-gray-400 dark:text-gray-400 uppercase tracking-widest pb-2 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
               <span>Voter Auth Screen Stripe</span>
-              <span className="text-blue-600 font-bold">Step 1</span>
+              <span className="text-blue-600 dark:text-blue-400 font-bold">Step 1</span>
             </div>
 
             <div className="bg-gradient-to-br from-blue-600 to-blue-700 rounded-2xl p-5 text-white">
