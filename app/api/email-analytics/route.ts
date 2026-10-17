@@ -50,7 +50,12 @@ export async function GET(req: NextRequest) {
         .order("created_at", { ascending: false })
         .range(from, from + PAGE_SIZE - 1);
 
-      if (source) query = query.eq("source", source);
+      if (source) {
+        query = query.eq("source", source);
+      } else {
+        // Exclude guest campaigns from main admin email analytics
+        query = query.not("source", "like", "guest%");
+      }
       if (batchId) query = query.eq("batch_id", batchId);
 
       const { data, error } = await query;
@@ -287,10 +292,11 @@ export async function DELETE(req: NextRequest) {
       });
     }
 
-    // Reset ALL stats back to zero
+    // Reset ALL stats back to zero (main campaigns only)
     const { error: delAllErr } = await supabase
       .from("email_queue")
       .delete()
+      .not("source", "like", "guest%")
       .neq("id", "00000000-0000-0000-0000-000000000000");
 
     if (delAllErr) throw new Error(delAllErr.message);

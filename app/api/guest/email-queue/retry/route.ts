@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { processGuestQueue, retryFailedGuestEmailsForBatch } from "@/lib/mailer";
+import {
+  processGuestQueue,
+  retryFailedGuestEmailsForBatch,
+  processQueue,
+  retryFailedEmailsForBatch,
+} from "@/lib/mailer";
 
 /**
  * POST /api/guest/email-queue/retry
@@ -22,7 +27,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "batch_id is required" }, { status: 400 });
     }
 
-    const { retried } = await retryFailedGuestEmailsForBatch(batchId);
+    let { retried } = await retryFailedGuestEmailsForBatch(batchId);
+    let isMainQueue = false;
+
+    if (retried === 0) {
+      const mainRetry = await retryFailedEmailsForBatch(batchId);
+      retried = mainRetry.retried;
+      isMainQueue = true;
+    }
+
     if (retried === 0) {
       return NextResponse.json({ retried: 0, message: "No failed emails for this batch" });
     }
@@ -32,7 +45,7 @@ export async function POST(req: NextRequest) {
     const perRound = 100;
     const maxRounds = Math.min(15, Math.max(1, Math.ceil(retried / perRound)));
     for (let i = 0; i < maxRounds; i++) {
-      const r = await processGuestQueue(perRound);
+      const r = isMainQueue ? await processQueue(perRound) : await processGuestQueue(perRound);
       sent += r.sent;
       failed += r.failed;
       if (r.sent === 0 && r.failed === 0) break;

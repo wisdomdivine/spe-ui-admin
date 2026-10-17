@@ -297,6 +297,8 @@ export default function GuestVotersPage() {
             loadingRecipients={loading}
             recipientCountLabel={`${emailRecipients.length} voters with email addresses`}
             includeUnsubscribe={false}
+            sendEndpoint="/api/guest/email-queue/send"
+            mediaEndpoint="/api/guest/media"
             onSendComplete={() => setShowEmailEditor(false)}
           />
         </motion.div>

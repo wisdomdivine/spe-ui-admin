@@ -20,7 +20,7 @@ export async function GET(req: NextRequest) {
     const days = parseInt(searchParams.get("days") || "30", 10);
     const since = new Date(Date.now() - days * 86400000).toISOString();
 
-    // 1. Fetch campaigns (grouped by batch_id) with pagination past 1000 limit
+    // 1a. Fetch from guest_email_queue with pagination
     type EmailQueueRow = {
       id: string;
       batch_id: string;
@@ -31,6 +31,7 @@ export async function GET(req: NextRequest) {
       created_at: string;
       sent_at: string | null;
       error: string | null;
+      _sourceTable?: "guest" | "main";
     };
 
     const emails: EmailQueueRow[] = [];
@@ -50,10 +51,35 @@ export async function GET(req: NextRequest) {
 
       const { data, error } = await query;
       if (error) throw new Error(error.message);
-      const batch = (data || []) as EmailQueueRow[];
+      const batch = ((data || []) as EmailQueueRow[]).map((r) => ({ ...r, _sourceTable: "guest" as const }));
       emails.push(...batch);
       if (batch.length < PAGE_SIZE) break;
       from += PAGE_SIZE;
+    }
+
+    // 1b. Also fetch any guest campaigns sent via main email_queue (source starting with 'guest')
+    let fromMain = 0;
+    for (;;) {
+      let query = supabase
+        .from("email_queue")
+        .select("id, batch_id, subject, source, status, to_email, created_at, sent_at, error")
+        .gte("created_at", since)
+        .ilike("source", "guest%")
+        .order("created_at", { ascending: false })
+        .range(fromMain, fromMain + PAGE_SIZE - 1);
+
+      if (source) query = query.eq("source", source);
+      if (batchId) query = query.eq("batch_id", batchId);
+
+      const { data, error } = await query;
+      if (error) {
+        console.warn("Could not query guest emails from email_queue:", error.message);
+        break;
+      }
+      const batch = ((data || []) as EmailQueueRow[]).map((r) => ({ ...r, _sourceTable: "main" as const }));
+      emails.push(...batch);
+      if (batch.length < PAGE_SIZE) break;
+      fromMain += PAGE_SIZE;
     }
 
     if (emails.length === 0) {
@@ -61,16 +87,27 @@ export async function GET(req: NextRequest) {
     }
 
     // 2. Fetch opens and clicks in safe chunks of 200 IDs
-    const queueIds = emails.map((e) => e.id);
+    const guestIds = emails.filter((e) => e._sourceTable === "guest").map((e) => e.id);
+    const mainIds = emails.filter((e) => e._sourceTable === "main").map((e) => e.id);
     const opens: { queue_id: string; opened_at: string }[] = [];
     const clicks: { queue_id: string; url: string; clicked_at: string }[] = [];
     const CHUNK_SIZE = 200;
 
-    for (let i = 0; i < queueIds.length; i += CHUNK_SIZE) {
-      const chunk = queueIds.slice(i, i + CHUNK_SIZE);
+    for (let i = 0; i < guestIds.length; i += CHUNK_SIZE) {
+      const chunk = guestIds.slice(i, i + CHUNK_SIZE);
       const [opensRes, clicksRes] = await Promise.all([
         supabase.from("guest_email_opens").select("queue_id, opened_at").in("queue_id", chunk),
         supabase.from("guest_email_clicks").select("queue_id, url, clicked_at").in("queue_id", chunk),
+      ]);
+      if (opensRes.data) opens.push(...opensRes.data);
+      if (clicksRes.data) clicks.push(...clicksRes.data);
+    }
+
+    for (let i = 0; i < mainIds.length; i += CHUNK_SIZE) {
+      const chunk = mainIds.slice(i, i + CHUNK_SIZE);
+      const [opensRes, clicksRes] = await Promise.all([
+        supabase.from("email_opens").select("queue_id, opened_at").in("queue_id", chunk),
+        supabase.from("email_clicks").select("queue_id, url, clicked_at").in("queue_id", chunk),
       ]);
       if (opensRes.data) opens.push(...opensRes.data);
       if (clicksRes.data) clicks.push(...clicksRes.data);
@@ -259,16 +296,20 @@ export async function DELETE(req: NextRequest) {
       let totalDeleted = 0;
       for (let i = 0; i < batchIds.length; i += CHUNK_SIZE) {
         const chunk = batchIds.slice(i, i + CHUNK_SIZE);
-        const { error: delErr, count } = await supabase
-          .from("guest_email_queue")
-          .delete({ count: "exact" })
-          .in("batch_id", chunk);
+        const [guestRes, mainRes] = await Promise.all([
+          supabase.from("guest_email_queue").delete({ count: "exact" }).in("batch_id", chunk),
+          supabase.from("email_queue").delete({ count: "exact" }).ilike("source", "guest%").in("batch_id", chunk),
+        ]);
 
-        if (delErr) {
-          console.error("Error deleting guest_email_queue batch:", delErr);
-          throw new Error(delErr.message);
+        if (guestRes.error) {
+          console.error("Error deleting guest_email_queue batch:", guestRes.error);
+          throw new Error(guestRes.error.message);
         }
-        totalDeleted += count ?? chunk.length;
+        if (mainRes.error) {
+          console.error("Error deleting guest campaign from email_queue:", mainRes.error);
+          throw new Error(mainRes.error.message);
+        }
+        totalDeleted += (guestRes.count ?? 0) + (mainRes.count ?? 0);
       }
 
       return NextResponse.json({
@@ -278,13 +319,14 @@ export async function DELETE(req: NextRequest) {
       });
     }
 
-    // Reset ALL stats back to zero
-    const { error: delAllErr } = await supabase
-      .from("guest_email_queue")
-      .delete()
-      .neq("id", "00000000-0000-0000-0000-000000000000");
+    // Reset ALL stats back to zero (guest only)
+    const [delGuestErr, delMainGuestErr] = await Promise.all([
+      supabase.from("guest_email_queue").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
+      supabase.from("email_queue").delete().ilike("source", "guest%"),
+    ]);
 
-    if (delAllErr) throw new Error(delAllErr.message);
+    if (delGuestErr.error) throw new Error(delGuestErr.error.message);
+    if (delMainGuestErr.error) throw new Error(delMainGuestErr.error.message);
 
     return NextResponse.json({ success: true, message: "All email stats reset to zero." });
   } catch (err: unknown) {
