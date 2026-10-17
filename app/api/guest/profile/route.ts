@@ -15,6 +15,11 @@ export const DEFAULT_BRANDING = {
   auth_badge: "Guest Voter Verification",
   faculty_name: "Guest Session",
   hide_completed_elections: false,
+  pdf_header_title: "",
+  pdf_commission_title: "INDEPENDENT ELECTORAL COMMISSION",
+  pdf_institution_title: "UNIVERSITY OF IBADAN",
+  pdf_primary_color: "#B40F69",
+  pdf_watermark_url: "",
 };
 
 /**
@@ -65,6 +70,11 @@ export async function PUT(req: NextRequest) {
       auth_badge: (body.auth_badge ?? DEFAULT_BRANDING.auth_badge).trim(),
       faculty_name: (body.faculty_name ?? DEFAULT_BRANDING.faculty_name).trim(),
       hide_completed_elections: body.hide_completed_elections !== undefined ? Boolean(body.hide_completed_elections) : DEFAULT_BRANDING.hide_completed_elections,
+      pdf_header_title: (body.pdf_header_title ?? DEFAULT_BRANDING.pdf_header_title).trim(),
+      pdf_commission_title: (body.pdf_commission_title ?? DEFAULT_BRANDING.pdf_commission_title).trim(),
+      pdf_institution_title: (body.pdf_institution_title ?? DEFAULT_BRANDING.pdf_institution_title).trim(),
+      pdf_primary_color: (body.pdf_primary_color ?? DEFAULT_BRANDING.pdf_primary_color).trim(),
+      pdf_watermark_url: (body.pdf_watermark_url ?? DEFAULT_BRANDING.pdf_watermark_url).trim(),
       updated_at: new Date().toISOString(),
     };
 

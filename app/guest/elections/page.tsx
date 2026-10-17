@@ -2639,8 +2639,63 @@ async function buildElectionPdfWatermarkDataUrl(imageSrc: string): Promise<{ dat
   }
 }
 
+async function buildElectionPdfImageDataUrl(imageSrc: string): Promise<string | null> {
+  if (!imageSrc) return null;
+  if (imageSrc.startsWith("data:")) return imageSrc;
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.crossOrigin = "anonymous";
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("logo image load failed"));
+      el.src = imageSrc;
+    });
+    const w = img.naturalWidth || 100;
+    const h = img.naturalHeight || 100;
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.drawImage(img, 0, 0);
+    return canvas.toDataURL("image/png");
+  } catch {
+    try {
+      const res = await fetch(imageSrc);
+      const blob = await res.blob();
+      return await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(String(reader.result || ""));
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    } catch {
+      return null;
+    }
+  }
+}
+
+function hexToRgb(hex?: string): [number, number, number] {
+  if (!hex) return [180, 15, 105];
+  const clean = hex.replace("#", "").trim();
+  if (clean.length === 3) {
+    const r = parseInt(clean[0] + clean[0], 16);
+    const g = parseInt(clean[1] + clean[1], 16);
+    const b = parseInt(clean[2] + clean[2], 16);
+    return [isNaN(r) ? 180 : r, isNaN(g) ? 15 : g, isNaN(b) ? 105 : b];
+  }
+  if (clean.length === 6) {
+    const r = parseInt(clean.substring(0, 2), 16);
+    const g = parseInt(clean.substring(2, 4), 16);
+    const b = parseInt(clean.substring(4, 6), 16);
+    return [isNaN(r) ? 180 : r, isNaN(g) ? 15 : g, isNaN(b) ? 105 : b];
+  }
+  return [180, 15, 105];
+}
+
 function ResultsTab({ electionId }: { electionId: string }) {
   const [data, setData] = useState<ResultsData | null>(null);
+  const [branding, setBranding] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [selectedPositionId, setSelectedPositionId] = useState<string>("");
@@ -2675,23 +2730,39 @@ function ResultsTab({ electionId }: { electionId: string }) {
     const pageWidth = pdf.internal.pageSize.getWidth();
     const pageHeight = pdf.internal.pageSize.getHeight();
 
-    const logoUrl = `${window.location.origin}/afas-logo.png`;
-    let logoDataUrl: string | null = null;
-    try {
-      const res = await fetch(logoUrl);
-      const blob = await res.blob();
-      logoDataUrl = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(String(reader.result || ""));
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      });
-    } catch {
-      logoDataUrl = null;
+    // Ensure branding is loaded
+    let activeBranding = branding;
+    if (!activeBranding) {
+      try {
+        const res = await fetch("/api/guest/profile");
+        if (res.ok) activeBranding = await res.json();
+      } catch {}
     }
 
-    const watermarkUrl = `${window.location.origin}/afas-logo.png`;
-    const watermark = await buildElectionPdfWatermarkDataUrl(watermarkUrl);
+    const logoSource = activeBranding?.logo_url || `${window.location.origin}/afas-logo.png`;
+    const watermarkSource = activeBranding?.pdf_watermark_url || activeBranding?.logo_url || `${window.location.origin}/afas-logo.png`;
+
+    const [logoDataUrl, watermark] = await Promise.all([
+      buildElectionPdfImageDataUrl(logoSource),
+      buildElectionPdfWatermarkDataUrl(watermarkSource),
+    ]);
+
+    const [pR, pG, pB] = hexToRgb(activeBranding?.pdf_primary_color);
+    const headerTitle = String(
+      activeBranding?.pdf_header_title ||
+      activeBranding?.organization_full_name ||
+      activeBranding?.organization_name ||
+      "GUEST ELECTORAL SESSION"
+    ).toUpperCase();
+    const commissionTitle = String(
+      activeBranding?.pdf_commission_title ||
+      "INDEPENDENT ELECTORAL COMMISSION"
+    ).toUpperCase();
+    const institutionTitle = String(
+      activeBranding?.pdf_institution_title ||
+      "UNIVERSITY OF IBADAN"
+    ).toUpperCase();
+    const coverSubtitle = `${institutionTitle} · ${commissionTitle}`;
 
     const drawWatermark = () => {
       if (!watermark) return;
@@ -2713,15 +2784,15 @@ function ResultsTab({ electionId }: { electionId: string }) {
         pdf.addImage(logoDataUrl, "PNG", 40, 18, 58, 58);
       }
       pdf.setFont("helvetica", "bold");
-      pdf.setTextColor(180, 15, 105);
+      pdf.setTextColor(pR, pG, pB);
       pdf.setFontSize(10);
-      pdf.text("ASSOCIATION OF FACULTY OF ARTS STUDENTS", pageWidth - 40, 38, { align: "right" });
+      pdf.text(headerTitle, pageWidth - 40, 38, { align: "right" });
       pdf.setFontSize(8.5);
       pdf.setTextColor(71, 85, 105);
-      pdf.text("INDEPENDENT ELECTORAL COMMISSION", pageWidth - 40, 51, { align: "right" });
+      pdf.text(commissionTitle, pageWidth - 40, 51, { align: "right" });
       pdf.setFontSize(8);
       pdf.setTextColor(100, 116, 139);
-      pdf.text("UNIVERSITY OF IBADAN", pageWidth - 40, 63, { align: "right" });
+      pdf.text(institutionTitle, pageWidth - 40, 63, { align: "right" });
     };
 
     const prettyDate = (() => {
@@ -2746,15 +2817,15 @@ function ResultsTab({ electionId }: { electionId: string }) {
       pdf.addImage(logoDataUrl, "PNG", (pageWidth - coverLogoW) / 2, pageHeight / 2 - 150, coverLogoW, coverLogoH);
     }
     pdf.setFont("helvetica", "bold");
-    pdf.setTextColor(180, 15, 105);
+    pdf.setTextColor(pR, pG, pB);
     pdf.setFontSize(13);
-    pdf.text("ASSOCIATION OF FACULTY OF ARTS STUDENTS", pageWidth / 2, pageHeight / 2 - 32, { align: "center" });
+    pdf.text(headerTitle, pageWidth / 2, pageHeight / 2 - 32, { align: "center" });
     pdf.setFontSize(10);
     pdf.setTextColor(100, 116, 139);
-    pdf.text("UNIVERSITY OF IBADAN · ELECTORAL COMMISSION", pageWidth / 2, pageHeight / 2 - 14, { align: "center" });
+    pdf.text(coverSubtitle, pageWidth / 2, pageHeight / 2 - 14, { align: "center" });
 
     pdf.setFont("helvetica", "bold");
-    pdf.setTextColor(180, 15, 105);
+    pdf.setTextColor(pR, pG, pB);
     pdf.setFontSize(28);
     pdf.text("OFFICIAL ELECTION RESULT", pageWidth / 2, pageHeight / 2 + 30, { align: "center" });
 
@@ -2769,7 +2840,7 @@ function ResultsTab({ electionId }: { electionId: string }) {
     drawHeaderBrand();
 
     pdf.setFont("helvetica", "bold");
-    pdf.setTextColor(180, 15, 105);
+    pdf.setTextColor(pR, pG, pB);
     pdf.setFontSize(22);
     pdf.text("ELECTION OVERVIEW", pageWidth / 2, 230, { align: "center" });
 
@@ -2795,7 +2866,7 @@ function ResultsTab({ electionId }: { electionId: string }) {
         halign: "left",
       },
       columnStyles: {
-        0: { fontStyle: "bold", textColor: [180, 15, 105], cellWidth: 180 },
+        0: { fontStyle: "bold", textColor: [pR, pG, pB], cellWidth: 180 },
         1: { cellWidth: 315 },
       },
       margin: { left: 50, right: 50 },
@@ -2826,7 +2897,7 @@ function ResultsTab({ electionId }: { electionId: string }) {
       const startY = Math.max(170, (pageHeight - blockHeight) / 2);
 
       pdf.setFontSize(18);
-      pdf.setTextColor(180, 15, 105);
+      pdf.setTextColor(pR, pG, pB);
       pdf.text(`${String(pos.title).toUpperCase()} ELECTION RESULT`, pageWidth / 2, startY, { align: "center" });
 
       pdf.setFont("helvetica", "bold");
@@ -2839,7 +2910,7 @@ function ResultsTab({ electionId }: { electionId: string }) {
         head: [["S/N", "CANDIDATE NAME", "VOTES RECEIVED", "PERCENTAGE (%)"]],
         body: rows,
         theme: "grid",
-        headStyles: { fillColor: [180, 15, 105], textColor: 255, fontStyle: "bold", fontSize: 10, halign: "center" },
+        headStyles: { fillColor: [pR, pG, pB], textColor: 255, fontStyle: "bold", fontSize: 10, halign: "center" },
         bodyStyles: { fontSize: 10, textColor: [30, 41, 59], halign: "center" },
         styles: { cellPadding: 6, lineColor: [203, 213, 225], lineWidth: 0.8, halign: "center" },
         columnStyles: {
@@ -2864,12 +2935,19 @@ function ResultsTab({ electionId }: { electionId: string }) {
       pdf.text(`Page ${i} of ${pageCount}`, pageWidth / 2, pageHeight - 24, { align: "center" });
     }
 
-    const safeTitle = String(data.election.title || "AFAS-Election-Result").replace(/[^a-z0-9-_]+/gi, "-");
+    const defaultPrefix = activeBranding?.organization_acronym || "Official";
+    const safeTitle = String(data.election.title || `${defaultPrefix}-Election-Result`).replace(/[^a-z0-9-_]+/gi, "-");
     pdf.save(`${safeTitle}-Official-Result.pdf`);
   };
 
   useEffect(() => {
     fetchResults();
+    fetch("/api/guest/profile")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((b) => {
+        if (b) setBranding(b);
+      })
+      .catch(() => {});
     // Auto-refresh every 30 seconds
     const iv = setInterval(() => fetchResults(true), 30000);
     return () => clearInterval(iv);
