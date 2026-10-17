@@ -2701,6 +2701,7 @@ function ResultsTab({ electionId }: { electionId: string }) {
   const [selectedPositionId, setSelectedPositionId] = useState<string>("");
   const [resultsView, setResultsView] = useState<"chart" | "list">("chart");
   const [confettiBurstKey, setConfettiBurstKey] = useState<number>(0);
+  const [showCoverPreviewModal, setShowCoverPreviewModal] = useState(false);
   const firedConfettiRef = useRef(false);
 
   const fetchResults = async (isRefresh = false) => {
@@ -3087,7 +3088,16 @@ function ResultsTab({ electionId }: { electionId: string }) {
         </p>
         <div className="flex items-center gap-2.5 w-full sm:w-auto justify-between sm:justify-end">
           {!data.is_results_hidden && (
-            <button
+            <>
+              <button
+                type="button"
+                onClick={() => setShowCoverPreviewModal(true)}
+                className="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/50 text-xs font-black uppercase tracking-wider transition-colors border border-purple-200 dark:border-purple-800/40 cursor-pointer shrink-0"
+                title="Preview Cover Page of Results PDF"
+              >
+                <IconEye size={14} /> Preview Cover
+              </button>
+              <button
               onClick={() => {
                 if (!isElectionCompleted) {
                   showAlert(
@@ -3119,6 +3129,7 @@ function ResultsTab({ electionId }: { electionId: string }) {
                 </>
               )}
             </button>
+            </>
           )}
           <button
             onClick={() => fetchResults(true)}
@@ -3469,6 +3480,107 @@ function ResultsTab({ electionId }: { electionId: string }) {
         </div>
       )}
         </>
+      )}
+
+      {/* Cover Page Preview Modal */}
+      {showCoverPreviewModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="relative w-full max-w-lg bg-white dark:bg-[#131326] rounded-3xl shadow-2xl border border-gray-200 dark:border-gray-800 overflow-hidden max-h-[90vh] flex flex-col">
+            {/* Modal Header */}
+            <div className="p-4 sm:p-5 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-purple-500" />
+                <h3 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-wider">
+                  Official PDF Cover Page Preview
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCoverPreviewModal(false)}
+                className="w-8 h-8 rounded-full bg-gray-100 dark:bg-white/5 flex items-center justify-center text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors cursor-pointer"
+              >
+                <IconX size={16} />
+              </button>
+            </div>
+
+            {/* Modal Body: A4 Paper Preview */}
+            <div className="p-4 sm:p-6 overflow-y-auto bg-slate-50 dark:bg-black/20 flex justify-center">
+              <div className="w-full max-w-md bg-white rounded-2xl p-6 sm:p-8 shadow-md border border-slate-200 text-slate-800 relative overflow-hidden flex flex-col items-center text-center space-y-5">
+                {/* Watermark in background */}
+                {(branding?.pdf_watermark_url || branding?.logo_url) && (
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.08] select-none p-6">
+                    <img
+                      src={branding?.pdf_watermark_url || branding?.logo_url}
+                      alt="Watermark"
+                      className="max-w-[75%] max-h-[75%] object-contain"
+                    />
+                  </div>
+                )}
+
+                <div className="w-20 h-20 rounded-2xl bg-white border border-slate-200 p-2 flex items-center justify-center shrink-0 shadow-xs">
+                  {branding?.logo_url || branding?.pdf_watermark_url ? (
+                    <img
+                      src={branding?.logo_url || branding?.pdf_watermark_url}
+                      alt="Logo"
+                      className="w-full h-full object-contain"
+                    />
+                  ) : (
+                    <IconPhoto size={32} className="text-slate-300" />
+                  )}
+                </div>
+
+                <div className="space-y-1">
+                  <h4
+                    className="text-sm sm:text-base font-black tracking-tight uppercase leading-snug"
+                    style={{ color: branding?.pdf_primary_color || "#B40F69" }}
+                  >
+                    {branding?.pdf_header_title || branding?.organization_full_name || branding?.organization_name || "GUEST ORGANIZATION"}
+                  </h4>
+                  <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                    {branding?.pdf_commission_title || "INDEPENDENT ELECTORAL COMMISSION"}
+                  </p>
+                  <p className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest">
+                    {branding?.pdf_institution_title || "UNIVERSITY OF IBADAN"}
+                  </p>
+                </div>
+
+                <div
+                  className="w-16 h-1 rounded-full"
+                  style={{ backgroundColor: branding?.pdf_primary_color || "#B40F69" }}
+                />
+
+                <div className="space-y-1">
+                  <h3
+                    className="text-xl sm:text-2xl font-black tracking-tight uppercase"
+                    style={{ color: branding?.pdf_primary_color || "#B40F69" }}
+                  >
+                    OFFICIAL ELECTION RESULT
+                  </h3>
+                  <p className="text-xs sm:text-sm font-bold text-slate-700">
+                    {data.election.title || "Election"}
+                  </p>
+                </div>
+
+                <div className="w-full pt-4 border-t border-slate-100 flex items-center justify-between text-[9px] font-semibold text-slate-400">
+                  <span>Certified Digital Seal</span>
+                  <span className="font-bold">Page 1 of Document</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div className="p-4 border-t border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-[#131326] flex items-center justify-between text-xs">
+              <span className="text-gray-500 text-[11px]">Full results PDF unlocks when voting completes.</span>
+              <button
+                type="button"
+                onClick={() => setShowCoverPreviewModal(false)}
+                className="px-4 py-2 rounded-xl bg-gray-200 dark:bg-white/10 hover:bg-gray-300 dark:hover:bg-white/20 font-bold text-gray-800 dark:text-gray-200 transition-colors cursor-pointer"
+              >
+                Close Preview
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

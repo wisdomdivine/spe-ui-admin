@@ -78,6 +78,7 @@ export default function GuestProfilePage() {
   const [showMediaPicker, setShowMediaPicker] = useState(false);
   const [showWatermarkMediaPicker, setShowWatermarkMediaPicker] = useState(false);
   const [previewTab, setPreviewTab] = useState<"portal" | "pdf">("portal");
+  const [pdfPreviewPage, setPdfPreviewPage] = useState<1 | 2>(1);
   const [saveSuccess, setSaveSuccess] = useState(false);
 
   useEffect(() => {
@@ -867,26 +868,33 @@ export default function GuestProfilePage() {
                   <span className="text-blue-600 dark:text-blue-400 font-bold">Step 1</span>
                 </div>
 
-                <div className="bg-gradient-to-br from-blue-600 to-blue-700 rounded-2xl p-5 text-white">
+                <div 
+                  className="rounded-2xl p-5 text-white transition-all shadow-md"
+                  style={{
+                    background: profile.pdf_primary_color
+                      ? `linear-gradient(135deg, ${profile.pdf_primary_color}, #0F172A)`
+                      : "linear-gradient(135deg, #2563EB, #1D4ED8)"
+                  }}
+                >
                   <div className="flex items-center gap-2 mb-2">
                     <div className="h-6 w-6 rounded-md bg-white/20 flex items-center justify-center text-xs font-black">
                       ✓
                     </div>
-                    <span className="text-[10px] font-bold tracking-[0.15em] uppercase text-blue-200">
+                    <span className="text-[10px] font-bold tracking-[0.15em] uppercase text-white/90">
                       {profile.auth_badge || "Voter Verification"}
                     </span>
                   </div>
                   <p className="text-sm font-bold">Executive Council Elections</p>
-                  <p className="text-[11px] text-blue-200 mt-0.5">Verify your matric number to access the voting booth.</p>
+                  <p className="text-[11px] text-white/80 mt-0.5">Verify your matric number to access the voting booth.</p>
                 </div>
               </div>
             </>
           ) : (
             /* Results PDF Mockup */
-            <div className="bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-gray-200 space-y-5 text-slate-800 relative overflow-hidden">
+            <div className="bg-white rounded-3xl p-5 sm:p-7 shadow-2xl border border-gray-200 space-y-4 text-slate-800 relative overflow-hidden">
               {/* Watermark preview in background */}
               {(profile.pdf_watermark_url || profile.logo_url) && (
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.08] select-none p-8">
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.09] select-none p-8">
                   <img
                     src={profile.pdf_watermark_url || profile.logo_url}
                     alt="Watermark"
@@ -895,105 +903,193 @@ export default function GuestProfilePage() {
                 </div>
               )}
 
-              {/* PDF Document Header bar */}
-              <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+              {/* PDF Document Header bar & Page Switcher */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200">
                 <div className="flex items-center gap-2">
                   <div className="w-2.5 h-2.5 rounded-full bg-red-400" />
                   <div className="w-2.5 h-2.5 rounded-full bg-amber-400" />
                   <div className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
                   <span className="text-[10px] font-mono font-bold text-slate-400 ml-1">
-                    Exported A4 Page Preview
+                    A4 PDF Live Preview
                   </span>
                 </div>
-                <span
-                  className="text-[10px] font-bold px-2 py-0.5 rounded text-white"
-                  style={{ backgroundColor: profile.pdf_primary_color || "#B40F69" }}
-                >
-                  Official Result
-                </span>
-              </div>
 
-              {/* Running PDF Header */}
-              <div className="flex items-start justify-between gap-3 pt-1">
-                {(profile.logo_url || profile.pdf_watermark_url) ? (
-                  <div className="w-12 h-12 rounded-lg p-0.5 bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden">
-                    <img
-                      src={profile.logo_url || profile.pdf_watermark_url}
-                      alt="Logo"
-                      className="w-full h-full object-contain"
-                    />
-                  </div>
-                ) : (
-                  <div className="w-12 h-12 rounded-lg bg-slate-100 flex items-center justify-center text-[10px] font-bold text-slate-400 shrink-0">
-                    Logo
-                  </div>
-                )}
-
-                <div className="text-right">
-                  <p
-                    className="text-xs font-black uppercase leading-tight"
-                    style={{ color: profile.pdf_primary_color || "#B40F69" }}
+                <div className="flex items-center gap-1 p-0.5 bg-slate-100 rounded-lg">
+                  <button
+                    type="button"
+                    onClick={() => setPdfPreviewPage(1)}
+                    className={`px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
+                      pdfPreviewPage === 1
+                        ? "bg-white text-slate-900 shadow-xs"
+                        : "text-slate-500 hover:text-slate-900"
+                    }`}
                   >
-                    {profile.pdf_header_title || profile.organization_full_name || profile.organization_name || "GUEST ORGANIZATION"}
-                  </p>
-                  <p className="text-[9px] font-bold text-slate-600 uppercase mt-0.5">
-                    {profile.pdf_commission_title || "INDEPENDENT ELECTORAL COMMISSION"}
-                  </p>
-                  <p className="text-[8px] font-semibold text-slate-400 uppercase">
-                    {profile.pdf_institution_title || "UNIVERSITY OF IBADAN"}
-                  </p>
+                    Page 1: Cover
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPdfPreviewPage(2)}
+                    className={`px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
+                      pdfPreviewPage === 2
+                        ? "bg-white text-slate-900 shadow-xs"
+                        : "text-slate-500 hover:text-slate-900"
+                    }`}
+                  >
+                    Page 2: Results
+                  </button>
                 </div>
               </div>
 
-              {/* PDF Document Title Banner */}
-              <div className="text-center pt-2 pb-1">
-                <p
-                  className="text-base font-black tracking-tight uppercase"
-                  style={{ color: profile.pdf_primary_color || "#B40F69" }}
-                >
-                  PRESIDENT ELECTION RESULT
-                </p>
-                <p className="text-[10px] font-bold text-slate-500 mt-0.5">
-                  Total Votes Counted: 774
-                </p>
-              </div>
+              {pdfPreviewPage === 1 ? (
+                /* ─── PAGE 1: OFFICIAL COVER PAGE PREVIEW ─── */
+                <div className="py-6 px-3 flex flex-col items-center text-center space-y-6 relative min-h-[460px] justify-between">
+                  {/* Top Seal Tag */}
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-[10px] font-bold text-slate-600 uppercase tracking-widest">
+                    <span>Official Electoral Document</span>
+                  </div>
 
-              {/* Simulated AutoTable */}
-              <div className="border border-slate-200 rounded-xl overflow-hidden shadow-sm text-xs">
-                <table className="w-full border-collapse">
-                  <thead>
-                    <tr
-                      className="text-white text-[9px] font-black uppercase tracking-wider"
+                  {/* Centered Large Logo */}
+                  <div className="space-y-4 flex flex-col items-center">
+                    <div className="w-24 h-24 rounded-2xl bg-white border border-slate-200/80 p-2 flex items-center justify-center shrink-0 shadow-sm overflow-hidden">
+                      {profile.logo_url || profile.pdf_watermark_url ? (
+                        <img
+                          src={profile.logo_url || profile.pdf_watermark_url}
+                          alt="Organization Logo"
+                          className="w-full h-full object-contain"
+                        />
+                      ) : (
+                        <IconPhoto size={36} className="text-slate-300" />
+                      )}
+                    </div>
+
+                    {/* Organization & Commission Titles */}
+                    <div className="space-y-1 max-w-sm">
+                      <h3
+                        className="text-base sm:text-lg font-black tracking-tight uppercase leading-snug"
+                        style={{ color: profile.pdf_primary_color || "#B40F69" }}
+                      >
+                        {profile.pdf_header_title || profile.organization_full_name || profile.organization_name || "GUEST ORGANIZATION"}
+                      </h3>
+                      <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                        {profile.pdf_commission_title || "INDEPENDENT ELECTORAL COMMISSION"}
+                      </p>
+                      <p className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest">
+                        {profile.pdf_institution_title || "UNIVERSITY OF IBADAN"}
+                      </p>
+                    </div>
+
+                    {/* Decorative Divider */}
+                    <div
+                      className="w-16 h-1 rounded-full my-2"
                       style={{ backgroundColor: profile.pdf_primary_color || "#B40F69" }}
-                    >
-                      <th className="py-2 px-2 text-center w-10">S/N</th>
-                      <th className="py-2 px-3 text-left">CANDIDATE NAME</th>
-                      <th className="py-2 px-2 text-center w-16">VOTES</th>
-                      <th className="py-2 px-2 text-center w-14">%</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200 text-[10px] font-medium text-slate-700 bg-white">
-                    <tr>
-                      <td className="py-2 px-2 text-center font-bold text-slate-400">1</td>
-                      <td className="py-2 px-3 font-bold text-slate-900">Adebayo Oluwaseun E.</td>
-                      <td className="py-2 px-2 text-center font-bold">452</td>
-                      <td className="py-2 px-2 text-center font-bold text-emerald-600">58.4%</td>
-                    </tr>
-                    <tr className="bg-slate-50/50">
-                      <td className="py-2 px-2 text-center font-bold text-slate-400">2</td>
-                      <td className="py-2 px-3 font-bold text-slate-900">Ogunleye Toluwani P.</td>
-                      <td className="py-2 px-2 text-center font-bold">322</td>
-                      <td className="py-2 px-2 text-center font-bold text-slate-600">41.6%</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+                    />
 
-              {/* PDF Document Footer */}
-              <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[9px] font-medium text-slate-400">
-                <span>Certified by Electoral Commission</span>
-                <span>Page 1 of 5</span>
-              </div>
+                    {/* Large Document Title */}
+                    <div className="space-y-1 pt-1">
+                      <h2
+                        className="text-2xl sm:text-3xl font-black tracking-tight uppercase"
+                        style={{ color: profile.pdf_primary_color || "#B40F69" }}
+                      >
+                        OFFICIAL ELECTION RESULT
+                      </h2>
+                      <p className="text-sm font-bold text-slate-700">
+                        Executive Council Elections
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Certified Footnote */}
+                  <div className="w-full pt-4 border-t border-slate-100 flex items-center justify-between text-[9px] font-semibold text-slate-400">
+                    <span>Certified &amp; Irreversible</span>
+                    <span className="font-bold">Page 1 of 5 (Cover)</span>
+                  </div>
+                </div>
+              ) : (
+                /* ─── PAGE 2: RESULTS BREAKDOWN & TABLES ─── */
+                <div className="space-y-4">
+                  {/* Running PDF Header */}
+                  <div className="flex items-start justify-between gap-3 pt-1">
+                    {(profile.logo_url || profile.pdf_watermark_url) ? (
+                      <div className="w-12 h-12 rounded-lg p-0.5 bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden">
+                        <img
+                          src={profile.logo_url || profile.pdf_watermark_url}
+                          alt="Logo"
+                          className="w-full h-full object-contain"
+                        />
+                      </div>
+                    ) : (
+                      <div className="w-12 h-12 rounded-lg bg-slate-100 flex items-center justify-center text-[10px] font-bold text-slate-400 shrink-0">
+                        Logo
+                      </div>
+                    )}
+
+                    <div className="text-right">
+                      <p
+                        className="text-xs font-black uppercase leading-tight"
+                        style={{ color: profile.pdf_primary_color || "#B40F69" }}
+                      >
+                        {profile.pdf_header_title || profile.organization_full_name || profile.organization_name || "GUEST ORGANIZATION"}
+                      </p>
+                      <p className="text-[9px] font-bold text-slate-600 uppercase mt-0.5">
+                        {profile.pdf_commission_title || "INDEPENDENT ELECTORAL COMMISSION"}
+                      </p>
+                      <p className="text-[8px] font-semibold text-slate-400 uppercase">
+                        {profile.pdf_institution_title || "UNIVERSITY OF IBADAN"}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* PDF Document Title Banner */}
+                  <div className="text-center pt-2 pb-1">
+                    <p
+                      className="text-base font-black tracking-tight uppercase"
+                      style={{ color: profile.pdf_primary_color || "#B40F69" }}
+                    >
+                      PRESIDENT ELECTION RESULT
+                    </p>
+                    <p className="text-[10px] font-bold text-slate-500 mt-0.5">
+                      Total Votes Counted: 774
+                    </p>
+                  </div>
+
+                  {/* Simulated AutoTable */}
+                  <div className="border border-slate-200 rounded-xl overflow-hidden shadow-sm text-xs">
+                    <table className="w-full border-collapse">
+                      <thead>
+                        <tr
+                          className="text-white text-[9px] font-black uppercase tracking-wider"
+                          style={{ backgroundColor: profile.pdf_primary_color || "#B40F69" }}
+                        >
+                          <th className="py-2 px-2 text-center w-10">S/N</th>
+                          <th className="py-2 px-3 text-left">CANDIDATE NAME</th>
+                          <th className="py-2 px-2 text-center w-16">VOTES</th>
+                          <th className="py-2 px-2 text-center w-14">%</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200 text-[10px] font-medium text-slate-700 bg-white">
+                        <tr>
+                          <td className="py-2 px-2 text-center font-bold text-slate-400">1</td>
+                          <td className="py-2 px-3 font-bold text-slate-900">Adebayo Oluwaseun E.</td>
+                          <td className="py-2 px-2 text-center font-bold">452</td>
+                          <td className="py-2 px-2 text-center font-bold text-emerald-600">58.4%</td>
+                        </tr>
+                        <tr className="bg-slate-50/50">
+                          <td className="py-2 px-2 text-center font-bold text-slate-400">2</td>
+                          <td className="py-2 px-3 font-bold text-slate-900">Ogunleye Toluwani P.</td>
+                          <td className="py-2 px-2 text-center font-bold">322</td>
+                          <td className="py-2 px-2 text-center font-bold text-slate-600">41.6%</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {/* PDF Document Footer */}
+                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[9px] font-medium text-slate-400">
+                    <span>Certified by Electoral Commission</span>
+                    <span className="font-bold">Page 2 of 5 (Results)</span>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
