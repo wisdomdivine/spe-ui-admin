@@ -2724,8 +2724,22 @@ function ResultsTab({ electionId }: { electionId: string }) {
     setRefreshing(false);
   };
 
+  const isElectionCompleted =
+    Boolean(data) &&
+    (data?.election.status === "Completed" ||
+      (!data?.election.is_open &&
+        data?.election.status !== "Upcoming" &&
+        data?.election.status !== "Draft"));
+
   const exportResultsPdf = async () => {
     if (!data) return;
+    if (!isElectionCompleted) {
+      showAlert(
+        "The official election results PDF can only be downloaded after the election has been completed and voting is officially concluded.",
+        { title: "PDF Export Unavailable" }
+      );
+      return;
+    }
     const pdf = new jsPDF({ unit: "pt", format: "a4" });
     const pageWidth = pdf.internal.pageSize.getWidth();
     const pageHeight = pdf.internal.pageSize.getHeight();
@@ -3031,9 +3045,7 @@ function ResultsTab({ electionId }: { electionId: string }) {
     .filter((c) => c.id !== "placeholder")
     .reduce((acc, c) => acc + c.votes, 0);
 
-  const isElectionDone =
-    Boolean(data) &&
-    (data?.election.status === "Completed" || data?.election.is_open === false);
+  const isElectionDone = isElectionCompleted;
 
   return (
     <div className="space-y-6">
@@ -3076,10 +3088,36 @@ function ResultsTab({ electionId }: { electionId: string }) {
         <div className="flex items-center gap-2.5 w-full sm:w-auto justify-between sm:justify-end">
           {!data.is_results_hidden && (
             <button
-              onClick={exportResultsPdf}
-              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-black uppercase tracking-wider sm:tracking-widest hover:bg-emerald-700 transition-colors shadow-md shadow-emerald-200 dark:shadow-none cursor-pointer"
+              onClick={() => {
+                if (!isElectionCompleted) {
+                  showAlert(
+                    "The official election results PDF can only be downloaded after the election has been completed and voting is officially concluded.",
+                    { title: "PDF Export Unavailable" }
+                  );
+                  return;
+                }
+                exportResultsPdf();
+              }}
+              className={
+                isElectionCompleted
+                  ? "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-black uppercase tracking-wider sm:tracking-widest hover:bg-emerald-700 transition-colors shadow-md shadow-emerald-200 dark:shadow-none cursor-pointer"
+                  : "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gray-100 dark:bg-white/5 text-gray-400 dark:text-gray-500 text-xs font-black uppercase tracking-wider sm:tracking-widest border border-gray-200 dark:border-white/10 hover:bg-gray-200/60 dark:hover:bg-white/10 transition-colors cursor-pointer"
+              }
+              title={
+                isElectionCompleted
+                  ? "Export Official Results PDF"
+                  : "PDF export is only available when the election has completed"
+              }
             >
-              <IconDownload size={14} /> Export PDF
+              {isElectionCompleted ? (
+                <>
+                  <IconDownload size={14} /> Export PDF
+                </>
+              ) : (
+                <>
+                  <IconLock size={14} /> Export PDF (Locked)
+                </>
+              )}
             </button>
           )}
           <button
