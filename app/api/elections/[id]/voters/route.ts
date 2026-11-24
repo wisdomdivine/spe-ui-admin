@@ -77,6 +77,8 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
           normalized["level"] || normalized["class"] || normalized["year"] || "";
         const department =
           normalized["department"] || normalized["dept"] || "";
+        const floor =
+          normalized["floor"] || normalized["hall_floor"] || normalized["block_floor"] || normalized["block"] || normalized["wing"] || "";
 
         return {
           name: name.trim(),
@@ -84,6 +86,7 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
           email: rawEmail.trim().toLowerCase(),
           level: level.trim() || null,
           department: department.trim() || null,
+          floor: floor.trim() || null,
         };
       });
 
@@ -114,6 +117,7 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
             matric_number: existing.matric_number || voter.matric_number,
             level: existing.level || voter.level,
             department: existing.department || voter.department,
+            floor: existing.floor || voter.floor,
           };
         } else {
           const newIdx = deduplicatedVoters.length;

@@ -14,6 +14,7 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const search = searchParams.get("search")?.trim() || "";
     const level = searchParams.get("level")?.trim() || "";
+    const floor = searchParams.get("floor")?.trim() || "";
     const rawLimit = searchParams.get("limit");
     const isAll = searchParams.get("all") === "true" || rawLimit === "all" || rawLimit === "-1";
     const limit = isAll ? 50000 : Math.min(parseInt(rawLimit || "500", 10), 50000);
@@ -35,8 +36,12 @@ export async function GET(req: NextRequest) {
         query = query.eq("level", level);
       }
 
+      if (floor) {
+        query = query.eq("floor", floor);
+      }
+
       if (search) {
-        query = query.or(`name.ilike.%${search}%,matric_number.ilike.%${search}%,email.ilike.%${search}%`);
+        query = query.or(`name.ilike.%${search}%,matric_number.ilike.%${search}%,email.ilike.%${search}%,floor.ilike.%${search}%`);
       }
 
       const res = await query.range(currentOffset, currentOffset + batchSize - 1);
@@ -120,6 +125,7 @@ export async function POST(req: NextRequest) {
           email: cleanEmail,
           level: body.level?.trim() || null,
           department: body.department?.trim() || null,
+          floor: body.floor?.trim() || null,
         })
         .select()
         .single();
@@ -166,12 +172,15 @@ export async function POST(req: NextRequest) {
         normalized["level"] || normalized["class"] || normalized["year"] || "";
       const department =
         normalized["department"] || normalized["dept"] || "";
+      const floor =
+        normalized["floor"] || normalized["hall_floor"] || normalized["block_floor"] || normalized["block"] || normalized["wing"] || "";
 
       const cleanName = name.trim();
       const cleanEmail = rawEmail.trim().toLowerCase();
       const cleanMatric = rawMatric.trim() ? rawMatric.trim().toUpperCase() : null;
       const cleanLevel = level.trim() || null;
       const cleanDept = department.trim() || null;
+      const cleanFloor = floor.trim() || null;
 
       return {
         name: cleanName,
@@ -179,6 +188,7 @@ export async function POST(req: NextRequest) {
         email: cleanEmail,
         level: cleanLevel,
         department: cleanDept,
+        floor: cleanFloor,
       };
     });
 
@@ -246,6 +256,7 @@ export async function POST(req: NextRequest) {
           email: voter.email || existing.email,
           level: voter.level || existing.level,
           department: voter.department || existing.department,
+          floor: voter.floor || existing.floor,
         };
         if (voter.matric_number && !existing.matric_number) {
           matricMap.set(voter.matric_number, existingIndex);
@@ -395,6 +406,7 @@ export async function PATCH(req: NextRequest) {
     if (email !== undefined) updates.email = email;
     if (body.level !== undefined) updates.level = body.level?.trim() || null;
     if (body.department !== undefined) updates.department = body.department?.trim() || null;
+    if (body.floor !== undefined) updates.floor = body.floor?.trim() || null;
 
     const { data, error } = await supabase
       .from("guest_voters")

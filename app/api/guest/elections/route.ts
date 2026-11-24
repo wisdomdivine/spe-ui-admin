@@ -69,6 +69,11 @@ export async function POST(req: NextRequest) {
 
     const access_password = rawAccess ? await hashElectionAccessPassword(rawAccess) : null;
 
+    const electionType =
+      body.election_type === "legislative" || body.election_type === "both"
+        ? body.election_type
+        : "executive";
+
     const { data, error } = await supabase
       .from("guest_elections")
       .insert({
@@ -83,6 +88,7 @@ export async function POST(req: NextRequest) {
         access_password,
         hide_live_results_from_admin: Boolean(body.hide_live_results_from_admin),
         voter_auth_type: body.voter_auth_type === "email" ? "email" : "matric",
+        election_type: electionType,
       })
       .select()
       .single();

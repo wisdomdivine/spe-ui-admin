@@ -7,13 +7,25 @@ import { supabase } from "@/lib/supabase";
 export async function ledgerBallotCountForElection(electionId: string): Promise<number> {
   const { data: posRows, error: posErr } = await supabase
     .from("election_positions")
-    .select("id, allow_multiple")
+    .select("id, allow_multiple, eligible_levels, eligible_departments, eligible_floors")
     .eq("election_id", electionId);
   if (posErr) throw posErr;
   if (!posRows?.length) return 0;
 
-  const singleSelectPositions = posRows.filter((p: { id: string; allow_multiple?: boolean }) => !p.allow_multiple);
-  if (singleSelectPositions.length === 0) {
+  const unrestrictedSinglePositions = posRows.filter(
+    (p: {
+      id: string;
+      allow_multiple?: boolean;
+      eligible_levels?: string[];
+      eligible_departments?: string[];
+      eligible_floors?: string[];
+    }) =>
+      !p.allow_multiple &&
+      (!p.eligible_levels || p.eligible_levels.length === 0) &&
+      (!p.eligible_departments || p.eligible_departments.length === 0) &&
+      (!p.eligible_floors || p.eligible_floors.length === 0)
+  );
+  if (unrestrictedSinglePositions.length === 0) {
     const { count, error } = await supabase
       .from("election_voter_assignments")
       .select("*", { count: "exact", head: true })
@@ -24,7 +36,7 @@ export async function ledgerBallotCountForElection(electionId: string): Promise<
   }
 
   const counts = await Promise.all(
-    singleSelectPositions.map(async (p: { id: string }) => {
+    unrestrictedSinglePositions.map(async (p: { id: string }) => {
       const { count, error } = await supabase
         .from("election_votes")
         .select("*", { count: "exact", head: true })

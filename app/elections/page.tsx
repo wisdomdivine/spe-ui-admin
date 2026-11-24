@@ -38,6 +38,7 @@ import {
   IconSparkles,
 } from "@tabler/icons-react";
 import VoterPicker from "@/components/VoterPicker";
+import EligibilitySelector from "@/components/EligibilitySelector";
 import MediaPickerModal from "@/components/cms/MediaPickerModal";
 import GlitterConfetti from "@/components/GlitterConfetti";
 import jsPDF from "jspdf";
@@ -68,6 +69,8 @@ interface Election {
   hide_live_results_from_admin?: boolean;
   /** Method of voter identity verification ('matric' or 'email') */
   voter_auth_type?: "matric" | "email";
+  /** Election category ('executive', 'legislative', or 'both') */
+  election_type?: "executive" | "legislative" | "both";
   election_date: string | null;
   start_time: string | null;
   end_time: string | null;
@@ -85,9 +88,13 @@ interface Position {
   title: string;
   description: string | null;
   sort_order: number;
+  position_type?: "executive" | "legislative";
   allow_multiple?: boolean;
   min_selections?: number;
   max_selections?: number;
+  eligible_levels?: string[];
+  eligible_departments?: string[];
+  eligible_floors?: string[];
 }
 
 interface Candidate {
@@ -123,6 +130,7 @@ interface Voter {
   email: string;
   level: string | null;
   department: string | null;
+  floor?: string | null;
   has_voted: boolean;
   assigned_at: string;
 }
@@ -253,6 +261,7 @@ export default function ElectionsPage() {
   const [newAccessPasswordConfirm, setNewAccessPasswordConfirm] = useState("");
   const [newHideResults, setNewHideResults] = useState(false);
   const [newVoterAuthType, setNewVoterAuthType] = useState<"matric" | "email">("matric");
+  const [newElectionType, setNewElectionType] = useState<"executive" | "legislative" | "both">("executive");
   const [passwordGateElectionId, setPasswordGateElectionId] = useState<string | null>(null);
   const [gatePassword, setGatePassword] = useState("");
   const [gateError, setGateError] = useState("");
@@ -313,6 +322,7 @@ export default function ElectionsPage() {
           access_password: accessPasswordPlain || undefined,
           hide_live_results_from_admin: newHideResults,
           voter_auth_type: newVoterAuthType,
+          election_type: newElectionType,
         }),
       });
       if (res.ok) {
@@ -341,6 +351,7 @@ export default function ElectionsPage() {
         setNewAccessPasswordConfirm("");
         setNewHideResults(false);
         setNewVoterAuthType("matric");
+        setNewElectionType("executive");
         setCreateError("");
         setShowCreate(false);
         fetchElections();
@@ -617,6 +628,60 @@ export default function ElectionsPage() {
                       </div>
                     </div>
 
+                    {/* Election Type Selector */}
+                    <div>
+                      <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">
+                        Election Type
+                      </label>
+                      <p className="text-xs text-gray-400 mb-2.5">
+                        Choose whether this election is for executive seats, legislative seats (with multi-select &amp; constituency filtering), or both.
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        {[
+                          {
+                            value: "executive" as const,
+                            label: "Executive",
+                            desc: "Standard single-choice executive positions.",
+                            badge: "Default",
+                          },
+                          {
+                            value: "legislative" as const,
+                            label: "Legislative",
+                            desc: "Supports multi-select & voter eligibility rules.",
+                          },
+                          {
+                            value: "both" as const,
+                            label: "Executive & Legislative",
+                            desc: "Combined ballot; tag each position individually.",
+                          },
+                        ].map((opt) => (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            onClick={() => setNewElectionType(opt.value)}
+                            className={`flex items-start gap-2.5 p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                              newElectionType === opt.value
+                                ? "border-blue-600 bg-blue-50 dark:bg-blue-950/40 ring-1 ring-blue-600"
+                                : "border-gray-200 dark:border-gray-800 hover:border-gray-300 bg-white dark:bg-[#131326]"
+                            }`}
+                          >
+                            <div className={`mt-0.5 p-2 rounded-lg shrink-0 ${newElectionType === opt.value ? "bg-blue-600 text-white" : "bg-gray-100 dark:bg-gray-800 text-gray-500"}`}>
+                              {opt.value === "executive" ? <IconCrown size={15} /> : opt.value === "legislative" ? <IconChecklist size={15} /> : <IconBriefcase size={15} />}
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="text-xs font-bold text-gray-900 dark:text-white">{opt.label}</span>
+                                {opt.badge && newElectionType === opt.value && (
+                                  <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">{opt.badge}</span>
+                                )}
+                              </div>
+                              <p className="text-[11px] text-gray-500 mt-0.5 leading-snug">{opt.desc}</p>
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
                     {/* Voter Authentication Method Selector */}
                     <div>
                       <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">
@@ -751,7 +816,7 @@ export default function ElectionsPage() {
 
                     <div className="flex gap-3 justify-end">
                       <button
-                        onClick={() => { setShowCreate(false); setCreateError(""); setNewAccessPassword(""); setNewAccessPasswordConfirm(""); }}
+                        onClick={() => { setShowCreate(false); setCreateError(""); setNewAccessPassword(""); setNewAccessPasswordConfirm(""); setNewElectionType("executive"); }}
                         className="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-50 dark:hover:bg-white/5 dark:bg-[#1a1a32]"
                       >
                         Cancel
@@ -815,6 +880,15 @@ export default function ElectionsPage() {
                         {election.voter_auth_type === "email" ? (
                           <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 flex items-center gap-1 shrink-0" title="Email authentication">
                             <IconMail size={10} /> Email Auth
+                          </span>
+                        ) : null}
+                        {election.election_type === "legislative" ? (
+                          <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 shrink-0">
+                            Legislative
+                          </span>
+                        ) : election.election_type === "both" ? (
+                          <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 shrink-0">
+                            Exec &amp; Legislative
                           </span>
                         ) : null}
                       </div>
@@ -1019,6 +1093,8 @@ function ElectionDetail({
   const [tab, setTab] = useState<"positions" | "candidates" | "voters" | "results">("positions");
   const [status, setStatus] = useState<Election["status"]>(election.status);
   const [isOpen, setIsOpen] = useState(election.is_open ?? false);
+  const [electionType, setElectionType] = useState<"executive" | "legislative" | "both">(election.election_type || "executive");
+  const [savingElectionType, setSavingElectionType] = useState(false);
   const [showLiveVoterNames, setShowLiveVoterNames] = useState(election.show_live_voter_names ?? true);
   const [savingPrivacy, setSavingPrivacy] = useState(false);
   const [savingControl, setSavingControl] = useState(false);
@@ -1033,6 +1109,7 @@ function ElectionDetail({
   useEffect(() => {
     setStatus(election.status);
     setIsOpen(election.is_open ?? false);
+    setElectionType(election.election_type || "executive");
     setShowLiveVoterNames(election.show_live_voter_names ?? true);
     if (!editingSchedule) {
       setSchedDate(election.election_date || "");
@@ -1062,6 +1139,28 @@ function ElectionDetail({
       onRefresh();
     } catch {}
     setSavingControl(false);
+  };
+
+  const handleElectionTypeChange = async (nextType: "executive" | "legislative" | "both") => {
+    const prev = electionType;
+    setElectionType(nextType);
+    setSavingElectionType(true);
+    try {
+      const res = await fetch(`/api/elections/${election.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", ...electionAuthHeaders(election.id) },
+        body: JSON.stringify({ election_type: nextType }),
+      });
+      if (!res.ok) {
+        setElectionType(prev);
+      } else {
+        onRefresh();
+      }
+    } catch {
+      setElectionType(prev);
+    } finally {
+      setSavingElectionType(false);
+    }
   };
 
   const handleScheduleSave = async () => {
@@ -1166,6 +1265,23 @@ function ElectionDetail({
                 {election.voter_auth_type === "email" ? <IconMail size={11} /> : <IconHash size={11} />}
                 Auth: {election.voter_auth_type === "email" ? "Email Address" : "Matric Number"}
               </span>
+              <select
+                value={electionType}
+                disabled={savingElectionType}
+                onChange={(e) => handleElectionTypeChange(e.target.value as "executive" | "legislative" | "both")}
+                aria-label="Election Type"
+                className={`text-[10px] font-bold px-3 py-1 rounded-full shrink-0 border-0 cursor-pointer outline-none ${
+                  electionType === "legislative"
+                    ? "bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300"
+                    : electionType === "both"
+                      ? "bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300"
+                      : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
+                } ${savingElectionType ? "opacity-50 pointer-events-none" : ""}`}
+              >
+                <option value="executive">Type: Executive</option>
+                <option value="legislative">Type: Legislative</option>
+                <option value="both">Type: Exec &amp; Legislative</option>
+              </select>
             </div>
             {election.description && <p className="text-xs sm:text-sm text-gray-500 font-medium mt-1">{election.description}</p>}
           </div>
@@ -1360,7 +1476,13 @@ function ElectionDetail({
 
         {/* Tab Content */}
         {tab === "positions" && (
-          <PositionsTab electionId={election.id} positions={election.positions} onRefresh={onRefresh} />
+          <PositionsTab
+            electionId={election.id}
+            electionType={electionType}
+            positions={election.positions}
+            voters={election.voters}
+            onRefresh={onRefresh}
+          />
         )}
         {tab === "candidates" && (
           <CandidatesTab electionId={election.id} positions={election.positions} candidates={election.candidates} onRefresh={onRefresh} />
@@ -1406,32 +1528,97 @@ function validateSelectionInputs(allowMultiple: boolean, minStr: string, maxStr:
   return { ok: true, min_selections: minSel, max_selections: maxSel };
 }
 
-function PositionsTab({ electionId, positions, onRefresh }: { electionId: string; positions: Position[]; onRefresh: () => void }) {
+function PositionsTab({
+  electionId,
+  electionType,
+  positions,
+  voters,
+  onRefresh,
+}: {
+  electionId: string;
+  electionType: "executive" | "legislative" | "both";
+  positions: Position[];
+  voters: Voter[];
+  onRefresh: () => void;
+}) {
   const [title, setTitle] = useState("");
   const [desc, setDesc] = useState("");
+  const [positionType, setPositionType] = useState<"executive" | "legislative">(
+    electionType === "legislative" ? "legislative" : "executive"
+  );
   const [allowMultiple, setAllowMultiple] = useState(false);
   const [minSelections, setMinSelections] = useState("1");
   const [maxSelections, setMaxSelections] = useState("2");
+  const [eligibleLevels, setEligibleLevels] = useState<string[]>([]);
+  const [eligibleDepartments, setEligibleDepartments] = useState<string[]>([]);
+  const [eligibleFloors, setEligibleFloors] = useState<string[]>([]);
   const [addError, setAddError] = useState("");
   const [adding, setAdding] = useState(false);
   const [items, setItems] = useState<Position[]>(positions);
   const [editing, setEditing] = useState<Position | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editDesc, setEditDesc] = useState("");
+  const [editPositionType, setEditPositionType] = useState<"executive" | "legislative">("executive");
   const [editAllowMultiple, setEditAllowMultiple] = useState(false);
   const [editMinSelections, setEditMinSelections] = useState("1");
   const [editMaxSelections, setEditMaxSelections] = useState("2");
+  const [editEligibleLevels, setEditEligibleLevels] = useState<string[]>([]);
+  const [editEligibleDepartments, setEditEligibleDepartments] = useState<string[]>([]);
+  const [editEligibleFloors, setEditEligibleFloors] = useState<string[]>([]);
   const [editError, setEditError] = useState("");
   const [savingEdit, setSavingEdit] = useState(false);
+
+  const availableLevels = useMemo(
+    () => Array.from(new Set(voters.map((v) => v.level?.trim()).filter((x): x is string => Boolean(x)))).sort(),
+    [voters]
+  );
+  const availableDepartments = useMemo(
+    () => Array.from(new Set(voters.map((v) => v.department?.trim()).filter((x): x is string => Boolean(x)))).sort(),
+    [voters]
+  );
+  const availableFloors = useMemo(
+    () => Array.from(new Set(voters.map((v) => v.floor?.trim()).filter((x): x is string => Boolean(x)))).sort(),
+    [voters]
+  );
 
   useEffect(() => {
     setItems(positions);
   }, [positions]);
 
+  useEffect(() => {
+    if (electionType === "legislative") {
+      setPositionType("legislative");
+    } else if (electionType === "executive") {
+      setPositionType("executive");
+      setAllowMultiple(false);
+      setMinSelections("1");
+      setMaxSelections("2");
+      setEligibleLevels([]);
+      setEligibleDepartments([]);
+      setEligibleFloors([]);
+    }
+  }, [electionType]);
+
+  const effectiveAddPosType: "executive" | "legislative" =
+    electionType === "both" ? positionType : electionType === "legislative" ? "legislative" : "executive";
+  const showAddLegislativeControls = effectiveAddPosType === "legislative";
+
+  const hasExistingLegislativeConfig = Boolean(
+    editing?.allow_multiple ||
+      (editing?.eligible_levels && editing.eligible_levels.length > 0) ||
+      (editing?.eligible_departments && editing.eligible_departments.length > 0) ||
+      (editing?.eligible_floors && editing.eligible_floors.length > 0)
+  );
+  const showEditLegislativeControls =
+    electionType === "legislative" ||
+    (electionType === "both" && editPositionType === "legislative") ||
+    (electionType === "executive" && hasExistingLegislativeConfig);
+
   const handleAdd = async () => {
     if (!title.trim()) return;
     setAddError("");
-    const v = validateSelectionInputs(allowMultiple, minSelections, maxSelections);
+    const effAllowMultiple = showAddLegislativeControls ? allowMultiple : false;
+    const v = validateSelectionInputs(effAllowMultiple, minSelections, maxSelections);
     if (!v.ok) {
       setAddError(v.error);
       return;
@@ -1444,9 +1631,13 @@ function PositionsTab({ electionId, positions, onRefresh }: { electionId: string
         title: title.trim(),
         description: desc.trim() || null,
         sort_order: items.length,
-        allow_multiple: allowMultiple,
+        position_type: effectiveAddPosType,
+        allow_multiple: effAllowMultiple,
         min_selections: v.min_selections,
         max_selections: v.max_selections,
+        eligible_levels: showAddLegislativeControls ? eligibleLevels : [],
+        eligible_departments: showAddLegislativeControls ? eligibleDepartments : [],
+        eligible_floors: showAddLegislativeControls ? eligibleFloors : [],
       }),
     });
     if (res.ok) {
@@ -1457,6 +1648,9 @@ function PositionsTab({ electionId, positions, onRefresh }: { electionId: string
       setAllowMultiple(false);
       setMinSelections("1");
       setMaxSelections("2");
+      setEligibleLevels([]);
+      setEligibleDepartments([]);
+      setEligibleFloors([]);
       setAddError("");
       onRefresh();
     } else {
@@ -1485,17 +1679,30 @@ function PositionsTab({ electionId, positions, onRefresh }: { electionId: string
     setEditing(pos);
     setEditTitle(pos.title);
     setEditDesc(pos.description || "");
+    const posType: "executive" | "legislative" =
+      electionType === "legislative"
+        ? "legislative"
+        : pos.position_type === "legislative"
+          ? "legislative"
+          : "executive";
+    setEditPositionType(posType);
     const multi = Boolean(pos.allow_multiple);
     setEditAllowMultiple(multi);
     setEditMinSelections(String(multi ? (pos.min_selections ?? 1) : 1));
     setEditMaxSelections(String(multi ? Math.max(2, pos.max_selections ?? 2) : 2));
+    setEditEligibleLevels(pos.eligible_levels || []);
+    setEditEligibleDepartments(pos.eligible_departments || []);
+    setEditEligibleFloors(pos.eligible_floors || []);
     setEditError("");
   };
 
   const handleEditSave = async () => {
     if (!editing || !editTitle.trim()) return;
     setEditError("");
-    const v = validateSelectionInputs(editAllowMultiple, editMinSelections, editMaxSelections);
+    const effectiveEditPosType: "executive" | "legislative" =
+      electionType === "both" ? editPositionType : electionType === "legislative" ? "legislative" : "executive";
+    const effEditAllowMultiple = showEditLegislativeControls ? editAllowMultiple : false;
+    const v = validateSelectionInputs(effEditAllowMultiple, editMinSelections, editMaxSelections);
     if (!v.ok) {
       setEditError(v.error);
       return;
@@ -1505,9 +1712,13 @@ function PositionsTab({ electionId, positions, onRefresh }: { electionId: string
       position_id: editing.id,
       title: editTitle.trim(),
       description: editDesc.trim() || null,
-      allow_multiple: editAllowMultiple,
+      position_type: effectiveEditPosType,
+      allow_multiple: effEditAllowMultiple,
       min_selections: v.min_selections,
       max_selections: v.max_selections,
+      eligible_levels: showEditLegislativeControls ? editEligibleLevels : [],
+      eligible_departments: showEditLegislativeControls ? editEligibleDepartments : [],
+      eligible_floors: showEditLegislativeControls ? editEligibleFloors : [],
     };
     const prevItems = items;
     setItems((prev) =>
@@ -1517,9 +1728,13 @@ function PositionsTab({ electionId, positions, onRefresh }: { electionId: string
               ...pos,
               title: payload.title,
               description: payload.description,
+              position_type: payload.position_type,
               allow_multiple: payload.allow_multiple,
               min_selections: payload.min_selections,
               max_selections: payload.max_selections,
+              eligible_levels: payload.eligible_levels,
+              eligible_departments: payload.eligible_departments,
+              eligible_floors: payload.eligible_floors,
             }
           : pos
       )
@@ -1545,13 +1760,51 @@ function PositionsTab({ electionId, positions, onRefresh }: { electionId: string
     <div className="space-y-6">
       {/* Add form */}
       <div className="bg-white dark:bg-[#131326] p-4 sm:p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm space-y-4">
-        <h3 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-widest">Add Position</h3>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-widest">Add Position</h3>
+          {electionType === "both" && (
+            <div className="inline-flex items-center p-1 rounded-xl bg-gray-100 dark:bg-[#1a1a32]">
+              <button
+                type="button"
+                onClick={() => {
+                  setPositionType("executive");
+                  setAllowMultiple(false);
+                  setEligibleLevels([]);
+                  setEligibleDepartments([]);
+                  setEligibleFloors([]);
+                  setAddError("");
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  positionType === "executive"
+                    ? "bg-white dark:bg-[#131326] text-gray-900 dark:text-white shadow-sm"
+                    : "text-gray-500 hover:text-gray-800 dark:hover:text-gray-200"
+                }`}
+              >
+                Executive
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPositionType("legislative");
+                  setAddError("");
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  positionType === "legislative"
+                    ? "bg-teal-600 text-white shadow-sm"
+                    : "text-gray-500 hover:text-gray-800 dark:hover:text-gray-200"
+                }`}
+              >
+                Legislative
+              </button>
+            </div>
+          )}
+        </div>
         <div className="flex flex-col sm:flex-row gap-3">
           <input
             type="text"
             value={title}
             onChange={(e) => { setTitle(e.target.value); setAddError(""); }}
-            placeholder="e.g. President"
+            placeholder={showAddLegislativeControls ? "e.g. 200 Level Constituency Rep" : "e.g. President"}
             className="flex-1 px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
           />
           <input
@@ -1571,73 +1824,89 @@ function PositionsTab({ electionId, positions, onRefresh }: { electionId: string
           </button>
         </div>
 
-        {/* Multi-select voting rule */}
-        <div className="p-4 rounded-2xl border border-gray-100 dark:border-gray-800 bg-gray-50/70 dark:bg-[#1a1a32]/50 space-y-3">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <label htmlFor="add-pos-multiselect" className="text-xs font-bold text-gray-900 dark:text-white cursor-pointer">
-                Allow Multiple Selections (Multi-Select)
-              </label>
-              <p className="text-[11px] text-gray-500 mt-0.5">
-                Enable voters to pick more than one candidate for this position within a min/max limit.
-              </p>
-            </div>
-            <label className="relative inline-flex items-center cursor-pointer shrink-0">
-              <input
-                id="add-pos-multiselect"
-                type="checkbox"
-                checked={allowMultiple}
-                onChange={(e) => {
-                  const checked = e.target.checked;
-                  setAllowMultiple(checked);
-                  setAddError("");
-                  if (checked && Number(maxSelections) < 2) setMaxSelections("2");
-                }}
-                className="sr-only peer"
-              />
-              <div className="w-11 h-6 bg-gray-200 dark:bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-            </label>
-          </div>
+        {/* Multi-select voting rule & Voter eligibility (Legislative positions only) */}
+        {showAddLegislativeControls && (
+          <>
+            <div className="p-4 rounded-2xl border border-gray-100 dark:border-gray-800 bg-gray-50/70 dark:bg-[#1a1a32]/50 space-y-3">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <label htmlFor="add-pos-multiselect" className="text-xs font-bold text-gray-900 dark:text-white cursor-pointer">
+                    Allow Multiple Selections (Multi-Select)
+                  </label>
+                  <p className="text-[11px] text-gray-500 mt-0.5">
+                    Enable voters to pick more than one candidate for this position within a min/max limit.
+                  </p>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                  <input
+                    id="add-pos-multiselect"
+                    type="checkbox"
+                    checked={allowMultiple}
+                    onChange={(e) => {
+                      const checked = e.target.checked;
+                      setAllowMultiple(checked);
+                      setAddError("");
+                      if (checked && Number(maxSelections) < 2) setMaxSelections("2");
+                    }}
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-gray-200 dark:bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                </label>
+              </div>
 
-          {allowMultiple && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-gray-200/70 dark:border-gray-800 items-end">
-              <div>
-                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Min Votes</label>
-                <input
-                  type="number"
-                  min={0}
-                  step={1}
-                  value={minSelections}
-                  onChange={(e) => { setMinSelections(e.target.value); setAddError(""); }}
-                  className="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#131326] text-sm font-bold text-gray-900 dark:text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
-                />
-              </div>
-              <div>
-                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Max Votes</label>
-                <input
-                  type="number"
-                  min={2}
-                  step={1}
-                  value={maxSelections}
-                  onChange={(e) => { setMaxSelections(e.target.value); setAddError(""); }}
-                  className="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#131326] text-sm font-bold text-gray-900 dark:text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
-                />
-              </div>
-              <div className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/40 px-3 py-2.5 rounded-xl">
-                {(() => {
-                  const mn = Number(minSelections);
-                  const mx = Number(maxSelections);
-                  if (!Number.isInteger(mn) || !Number.isInteger(mx) || mn > mx || mx < 2 || mn < 0) {
-                    return "Enter valid min (≥ 0) and max (≥ 2, ≥ min)";
-                  }
-                  if (mn === mx) return `Voters must pick exactly ${mn} candidates`;
-                  if (mn === 0) return `Voters can pick up to ${mx} candidates`;
-                  return `Voters can pick ${mn} to ${mx} candidates`;
-                })()}
-              </div>
+              {allowMultiple && (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-gray-200/70 dark:border-gray-800 items-end">
+                  <div>
+                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Min Votes</label>
+                    <input
+                      type="number"
+                      min={0}
+                      step={1}
+                      value={minSelections}
+                      onChange={(e) => { setMinSelections(e.target.value); setAddError(""); }}
+                      className="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#131326] text-sm font-bold text-gray-900 dark:text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Max Votes</label>
+                    <input
+                      type="number"
+                      min={2}
+                      step={1}
+                      value={maxSelections}
+                      onChange={(e) => { setMaxSelections(e.target.value); setAddError(""); }}
+                      className="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#131326] text-sm font-bold text-gray-900 dark:text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                    />
+                  </div>
+                  <div className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/40 px-3 py-2.5 rounded-xl">
+                    {(() => {
+                      const mn = Number(minSelections);
+                      const mx = Number(maxSelections);
+                      if (!Number.isInteger(mn) || !Number.isInteger(mx) || mn > mx || mx < 2 || mn < 0) {
+                        return "Enter valid min (≥ 0) and max (≥ 2, ≥ min)";
+                      }
+                      if (mn === mx) return `Voters must pick exactly ${mn} candidates`;
+                      if (mn === 0) return `Voters can pick up to ${mx} candidates`;
+                      return `Voters can pick ${mn} to ${mx} candidates`;
+                    })()}
+                  </div>
+                </div>
+              )}
             </div>
-          )}
-        </div>
+
+            <EligibilitySelector
+              eligibleLevels={eligibleLevels}
+              eligibleDepartments={eligibleDepartments}
+              eligibleFloors={eligibleFloors}
+              onChangeLevels={setEligibleLevels}
+              onChangeDepartments={setEligibleDepartments}
+              onChangeFloors={setEligibleFloors}
+              availableLevels={availableLevels}
+              availableDepartments={availableDepartments}
+              availableFloors={availableFloors}
+            />
+          </>
+        )}
 
         {addError && (
           <div className="flex items-center gap-2 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 p-3 rounded-xl text-xs font-semibold">
@@ -1685,7 +1954,18 @@ function PositionsTab({ electionId, positions, onRefresh }: { electionId: string
                 </div>
               </div>
               {pos.description && <p className="text-xs text-gray-400 font-medium mb-2.5">{pos.description}</p>}
-              <div className="mt-2">
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {(electionType === "both" || pos.position_type === "legislative") && (
+                  <span
+                    className={`inline-flex items-center text-[10px] font-bold px-2.5 py-1 rounded-full ${
+                      pos.position_type === "legislative"
+                        ? "bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300"
+                        : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
+                    }`}
+                  >
+                    {pos.position_type === "legislative" ? "Legislative" : "Executive"}
+                  </span>
+                )}
                 <span
                   className={`inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full ${
                     pos.allow_multiple
@@ -1696,6 +1976,21 @@ function PositionsTab({ electionId, positions, onRefresh }: { electionId: string
                   <IconChecklist size={11} />
                   {formatSelectionRule(pos.allow_multiple, pos.min_selections, pos.max_selections)}
                 </span>
+                {pos.eligible_levels && pos.eligible_levels.length > 0 && (
+                  <span className="inline-flex items-center text-[10px] font-bold px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800/40">
+                    Level: {pos.eligible_levels.join(", ")}
+                  </span>
+                )}
+                {pos.eligible_departments && pos.eligible_departments.length > 0 && (
+                  <span className="inline-flex items-center text-[10px] font-bold px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800/40">
+                    Dept: {pos.eligible_departments.join(", ")}
+                  </span>
+                )}
+                {pos.eligible_floors && pos.eligible_floors.length > 0 && (
+                  <span className="inline-flex items-center text-[10px] font-bold px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800/40">
+                    Floor: {pos.eligible_floors.join(", ")}
+                  </span>
+                )}
               </div>
             </div>
           ))}
@@ -1713,7 +2008,7 @@ function PositionsTab({ electionId, positions, onRefresh }: { electionId: string
             <motion.div
               initial={{ scale: 0.95, y: 20 }}
               animate={{ scale: 1, y: 0 }}
-              className="bg-white dark:bg-[#131326] rounded-2xl sm:rounded-[2rem] p-5 sm:p-8 w-full max-w-lg shadow-2xl"
+              className="bg-white dark:bg-[#131326] rounded-2xl sm:rounded-[2rem] p-5 sm:p-8 w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl"
             >
               <div className="flex items-center justify-between mb-5">
                 <h3 className="text-xl font-black text-gray-900 dark:text-white">Edit Position</h3>
@@ -1722,6 +2017,46 @@ function PositionsTab({ electionId, positions, onRefresh }: { electionId: string
                 </button>
               </div>
               <div className="space-y-4">
+                {electionType === "both" && (
+                  <div className="flex items-center justify-between gap-3">
+                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Position Type</label>
+                    <div className="inline-flex items-center p-1 rounded-xl bg-gray-100 dark:bg-[#1a1a32]">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditPositionType("executive");
+                          setEditAllowMultiple(false);
+                          setEditEligibleLevels([]);
+                          setEditEligibleDepartments([]);
+                          setEditEligibleFloors([]);
+                          setEditError("");
+                        }}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                          editPositionType === "executive"
+                            ? "bg-white dark:bg-[#131326] text-gray-900 dark:text-white shadow-sm"
+                            : "text-gray-500"
+                        }`}
+                      >
+                        Executive
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditPositionType("legislative");
+                          setEditError("");
+                        }}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                          editPositionType === "legislative"
+                            ? "bg-teal-600 text-white shadow-sm"
+                            : "text-gray-500"
+                        }`}
+                      >
+                        Legislative
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 <div>
                   <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Position Title *</label>
                   <input
@@ -1741,61 +2076,77 @@ function PositionsTab({ electionId, positions, onRefresh }: { electionId: string
                   />
                 </div>
 
-                {/* Multi-select voting rule in edit modal */}
-                <div className="p-4 rounded-2xl border border-gray-100 dark:border-gray-800 bg-gray-50/70 dark:bg-[#1a1a32]/50 space-y-3">
-                  <div className="flex items-center justify-between gap-4">
-                    <div>
-                      <label htmlFor="edit-pos-multiselect" className="text-xs font-bold text-gray-900 dark:text-white cursor-pointer">
-                        Allow Multiple Selections
-                      </label>
-                      <p className="text-[11px] text-gray-500 mt-0.5">
-                        Let voters choose multiple candidates for this position.
-                      </p>
-                    </div>
-                    <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                      <input
-                        id="edit-pos-multiselect"
-                        type="checkbox"
-                        checked={editAllowMultiple}
-                        onChange={(e) => {
-                          const checked = e.target.checked;
-                          setEditAllowMultiple(checked);
-                          setEditError("");
-                          if (checked && Number(editMaxSelections) < 2) setEditMaxSelections("2");
-                        }}
-                        className="sr-only peer"
-                      />
-                      <div className="w-11 h-6 bg-gray-200 dark:bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                    </label>
-                  </div>
+                {/* Multi-select voting rule & Voter eligibility in edit modal */}
+                {showEditLegislativeControls && (
+                  <>
+                    <div className="p-4 rounded-2xl border border-gray-100 dark:border-gray-800 bg-gray-50/70 dark:bg-[#1a1a32]/50 space-y-3">
+                      <div className="flex items-center justify-between gap-4">
+                        <div>
+                          <label htmlFor="edit-pos-multiselect" className="text-xs font-bold text-gray-900 dark:text-white cursor-pointer">
+                            Allow Multiple Selections
+                          </label>
+                          <p className="text-[11px] text-gray-500 mt-0.5">
+                            Let voters choose multiple candidates for this position.
+                          </p>
+                        </div>
+                        <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                          <input
+                            id="edit-pos-multiselect"
+                            type="checkbox"
+                            checked={editAllowMultiple}
+                            onChange={(e) => {
+                              const checked = e.target.checked;
+                              setEditAllowMultiple(checked);
+                              setEditError("");
+                              if (checked && Number(editMaxSelections) < 2) setEditMaxSelections("2");
+                            }}
+                            className="sr-only peer"
+                          />
+                          <div className="w-11 h-6 bg-gray-200 dark:bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                        </label>
+                      </div>
 
-                  {editAllowMultiple && (
-                    <div className="grid grid-cols-2 gap-3 pt-2 border-t border-gray-200/70 dark:border-gray-800">
-                      <div>
-                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Min Votes</label>
-                        <input
-                          type="number"
-                          min={0}
-                          step={1}
-                          value={editMinSelections}
-                          onChange={(e) => { setEditMinSelections(e.target.value); setEditError(""); }}
-                          className="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#131326] text-sm font-bold text-gray-900 dark:text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Max Votes</label>
-                        <input
-                          type="number"
-                          min={2}
-                          step={1}
-                          value={editMaxSelections}
-                          onChange={(e) => { setEditMaxSelections(e.target.value); setEditError(""); }}
-                          className="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#131326] text-sm font-bold text-gray-900 dark:text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
-                        />
-                      </div>
+                      {editAllowMultiple && (
+                        <div className="grid grid-cols-2 gap-3 pt-2 border-t border-gray-200/70 dark:border-gray-800">
+                          <div>
+                            <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Min Votes</label>
+                            <input
+                              type="number"
+                              min={0}
+                              step={1}
+                              value={editMinSelections}
+                              onChange={(e) => { setEditMinSelections(e.target.value); setEditError(""); }}
+                              className="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#131326] text-sm font-bold text-gray-900 dark:text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Max Votes</label>
+                            <input
+                              type="number"
+                              min={2}
+                              step={1}
+                              value={editMaxSelections}
+                              onChange={(e) => { setEditMaxSelections(e.target.value); setEditError(""); }}
+                              className="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#131326] text-sm font-bold text-gray-900 dark:text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                            />
+                          </div>
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
+
+                    <EligibilitySelector
+                      eligibleLevels={editEligibleLevels}
+                      eligibleDepartments={editEligibleDepartments}
+                      eligibleFloors={editEligibleFloors}
+                      onChangeLevels={setEditEligibleLevels}
+                      onChangeDepartments={setEditEligibleDepartments}
+                      onChangeFloors={setEditEligibleFloors}
+                      availableLevels={availableLevels}
+                      availableDepartments={availableDepartments}
+                      availableFloors={availableFloors}
+                    />
+                  </>
+                )}
 
                 {editError && (
                   <div className="flex items-center gap-2 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 p-3 rounded-xl text-xs font-semibold">

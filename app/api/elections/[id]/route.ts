@@ -68,6 +68,12 @@ export async function PATCH(req: NextRequest, ctx: RouteContext) {
     if (body.voter_auth_type !== undefined) {
       updates.voter_auth_type = body.voter_auth_type === "email" ? "email" : "matric";
     }
+    if (body.election_type !== undefined) {
+      updates.election_type =
+        body.election_type === "legislative" || body.election_type === "both"
+          ? body.election_type
+          : "executive";
+    }
     // Once hide_live_results_from_admin is set to true, it is permanently locked and cannot be disabled
     if (body.hide_live_results_from_admin !== undefined && !current.hide_live_results_from_admin) {
       updates.hide_live_results_from_admin = Boolean(body.hide_live_results_from_admin);

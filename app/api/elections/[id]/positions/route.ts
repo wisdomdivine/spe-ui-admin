@@ -6,6 +6,22 @@ interface RouteContext {
   params: Promise<{ id: string }>;
 }
 
+function sanitizeStringArray(val: unknown): string[] {
+  if (!Array.isArray(val)) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of val) {
+    const cleaned = String(item ?? "").trim();
+    if (!cleaned) continue;
+    const key = cleaned.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      out.push(cleaned);
+    }
+  }
+  return out;
+}
+
 function parseSelectionSettings(body: Record<string, unknown>):
   | { ok: true; allow_multiple: boolean; min_selections: number; max_selections: number }
   | { ok: false; error: string } {
@@ -43,6 +59,11 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
     const sel = parseSelectionSettings(body);
     if (!sel.ok) return NextResponse.json({ error: sel.error }, { status: 400 });
 
+    const positionType = body.position_type === "legislative" ? "legislative" : "executive";
+    const eligibleLevels = sanitizeStringArray(body.eligible_levels);
+    const eligibleDepartments = sanitizeStringArray(body.eligible_departments);
+    const eligibleFloors = sanitizeStringArray(body.eligible_floors);
+
     const { data, error } = await supabase
       .from("election_positions")
       .insert({
@@ -50,9 +71,13 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
         title: body.title,
         description: body.description || null,
         sort_order: body.sort_order ?? 0,
+        position_type: positionType,
         allow_multiple: sel.allow_multiple,
         min_selections: sel.min_selections,
         max_selections: sel.max_selections,
+        eligible_levels: eligibleLevels,
+        eligible_departments: eligibleDepartments,
+        eligible_floors: eligibleFloors,
       })
       .select()
       .single();
@@ -105,6 +130,12 @@ export async function PATCH(req: NextRequest, ctx: RouteContext) {
     if (body.title !== undefined) updates.title = body.title;
     if (body.description !== undefined) updates.description = body.description || null;
     if (body.sort_order !== undefined) updates.sort_order = body.sort_order;
+    if (body.position_type !== undefined) {
+      updates.position_type = body.position_type === "legislative" ? "legislative" : "executive";
+    }
+    if (body.eligible_levels !== undefined) updates.eligible_levels = sanitizeStringArray(body.eligible_levels);
+    if (body.eligible_departments !== undefined) updates.eligible_departments = sanitizeStringArray(body.eligible_departments);
+    if (body.eligible_floors !== undefined) updates.eligible_floors = sanitizeStringArray(body.eligible_floors);
 
     if (
       body.allow_multiple !== undefined ||

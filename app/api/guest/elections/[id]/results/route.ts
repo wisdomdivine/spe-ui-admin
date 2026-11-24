@@ -39,7 +39,7 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
         .single(),
       supabase
         .from("guest_election_positions")
-        .select("id, title, sort_order, allow_multiple, min_selections, max_selections")
+        .select("id, title, sort_order, position_type, allow_multiple, min_selections, max_selections, eligible_levels, eligible_departments, eligible_floors")
         .eq("election_id", id)
         .order("sort_order"),
       supabase
@@ -110,9 +110,13 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
         id: pos.id,
         title: pos.title,
         sort_order: pos.sort_order,
+        position_type: pos.position_type || "executive",
         allow_multiple: Boolean(pos.allow_multiple),
         min_selections: pos.min_selections ?? 1,
         max_selections: pos.max_selections ?? 1,
+        eligible_levels: pos.eligible_levels || [],
+        eligible_departments: pos.eligible_departments || [],
+        eligible_floors: pos.eligible_floors || [],
         total_votes: totalPosVotes,
         candidates: candidateResults,
         leader: isTied ? null : leader,
@@ -120,14 +124,22 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
       };
     });
 
-    const singleSelectTotals = positionResults.filter((p) => !p.allow_multiple).map((p) => p.total_votes);
+    const unrestrictedSingleTotals = positionResults
+      .filter(
+        (p) =>
+          !p.allow_multiple &&
+          p.eligible_levels.length === 0 &&
+          p.eligible_departments.length === 0 &&
+          p.eligible_floors.length === 0
+      )
+      .map((p) => p.total_votes);
     const positionTotals = positionResults.map((p) => p.total_votes);
     const voteTallyMin = positionTotals.length === 0 ? 0 : Math.min(...positionTotals);
     const voteTallyMax = positionTotals.length === 0 ? 0 : Math.max(...positionTotals);
 
     const assignmentsVoted = assignments.filter((a) => a.has_voted).length;
-    const ledgerSingleMin = singleSelectTotals.length > 0 ? Math.min(...singleSelectTotals) : 0;
-    const votedCount = singleSelectTotals.length > 0 && ledgerSingleMin > 0 ? ledgerSingleMin : assignmentsVoted;
+    const ledgerSingleMin = unrestrictedSingleTotals.length > 0 ? Math.min(...unrestrictedSingleTotals) : 0;
+    const votedCount = unrestrictedSingleTotals.length > 0 && ledgerSingleMin > 0 ? ledgerSingleMin : assignmentsVoted;
     const notVotedCount = Math.max(0, totalVoters - votedCount);
     const turnoutPercent = totalVoters > 0 ? Math.round((votedCount / totalVoters) * 100) : 0;
 

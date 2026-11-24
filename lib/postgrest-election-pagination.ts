@@ -59,7 +59,7 @@ export async function fetchAllElectionAssignmentsTurnout(electionId: string): Pr
 }
 
 const ASSIGNMENT_WITH_VOTER_SELECT =
-  "id, election_id, voter_id, has_voted, created_at, voters(id, name, matric_number, email, level, department)";
+  "id, election_id, voter_id, has_voted, created_at, voters(id, name, matric_number, email, level, department, floor)";
 
 export type FlatAssignedVoter = {
   assignment_id: string;
@@ -72,6 +72,7 @@ export type FlatAssignedVoter = {
   email: string;
   level: string | null;
   department: string | null;
+  floor: string | null;
 };
 
 /** Full assignment list with embedded voter profile — paginated so counts and tabs stay accurate past 1000 voters. */
@@ -110,6 +111,7 @@ export async function fetchAllElectionAssignmentsWithVotersFlat(electionId: stri
       email: voter?.email != null ? String(voter.email) : "",
       level: voter?.level != null ? String(voter.level) : null,
       department: voter?.department != null ? String(voter.department) : null,
+      floor: voter?.floor != null ? String(voter.floor) : null,
     };
   });
 
@@ -117,7 +119,7 @@ export async function fetchAllElectionAssignmentsWithVotersFlat(electionId: stri
 }
 
 const GUEST_ASSIGNMENT_WITH_VOTER_SELECT =
-  "id, election_id, voter_id, has_voted, voted_at, created_at, guest_voters(id, name, matric_number, email, level, department)";
+  "id, election_id, voter_id, has_voted, voted_at, created_at, guest_voters(id, name, matric_number, email, level, department, floor)";
 
 /** Full guest assignment list with embedded voter profile — paginated so counts and tabs stay accurate past 1000 voters. */
 export async function fetchAllGuestElectionAssignmentsWithVotersFlat(electionId: string): Promise<{
@@ -155,6 +157,7 @@ export async function fetchAllGuestElectionAssignmentsWithVotersFlat(electionId:
       email: voter?.email != null ? String(voter.email) : "",
       level: voter?.level != null ? String(voter.level) : null,
       department: voter?.department != null ? String(voter.department) : null,
+      floor: voter?.floor != null ? String(voter.floor) : null,
     };
   });
 
