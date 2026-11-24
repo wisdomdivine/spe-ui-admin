@@ -39,7 +39,7 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
         .single(),
       supabase
         .from("guest_election_positions")
-        .select("id, title, sort_order")
+        .select("id, title, sort_order, allow_multiple, min_selections, max_selections")
         .eq("election_id", id)
         .order("sort_order"),
       supabase
@@ -110,6 +110,9 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
         id: pos.id,
         title: pos.title,
         sort_order: pos.sort_order,
+        allow_multiple: Boolean(pos.allow_multiple),
+        min_selections: pos.min_selections ?? 1,
+        max_selections: pos.max_selections ?? 1,
         total_votes: totalPosVotes,
         candidates: candidateResults,
         leader: isTied ? null : leader,
@@ -117,11 +120,14 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
       };
     });
 
+    const singleSelectTotals = positionResults.filter((p) => !p.allow_multiple).map((p) => p.total_votes);
     const positionTotals = positionResults.map((p) => p.total_votes);
     const voteTallyMin = positionTotals.length === 0 ? 0 : Math.min(...positionTotals);
     const voteTallyMax = positionTotals.length === 0 ? 0 : Math.max(...positionTotals);
 
-    const votedCount = voteTallyMin > 0 ? voteTallyMin : assignments.filter((a) => a.has_voted).length;
+    const assignmentsVoted = assignments.filter((a) => a.has_voted).length;
+    const ledgerSingleMin = singleSelectTotals.length > 0 ? Math.min(...singleSelectTotals) : 0;
+    const votedCount = singleSelectTotals.length > 0 && ledgerSingleMin > 0 ? ledgerSingleMin : assignmentsVoted;
     const notVotedCount = Math.max(0, totalVoters - votedCount);
     const turnoutPercent = totalVoters > 0 ? Math.round((votedCount / totalVoters) * 100) : 0;
 
@@ -130,6 +136,9 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
         id: pos.id,
         title: pos.title,
         sort_order: pos.sort_order,
+        allow_multiple: Boolean(pos.allow_multiple),
+        min_selections: pos.min_selections ?? 1,
+        max_selections: pos.max_selections ?? 1,
         total_votes: null,
         candidates: candidates
           .filter((c) => c.position_id === pos.id)

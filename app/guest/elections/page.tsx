@@ -86,6 +86,9 @@ interface Position {
   title: string;
   description: string | null;
   sort_order: number;
+  allow_multiple?: boolean;
+  min_selections?: number;
+  max_selections?: number;
 }
 
 interface Candidate {
@@ -1494,14 +1497,46 @@ function ElectionDetail({
 }
 
 /* ── Positions Tab ── */
+function formatSelectionRule(allowMultiple?: boolean, min?: number, max?: number) {
+  if (!allowMultiple) return "Single choice";
+  const mn = min ?? 1;
+  const mx = max ?? 2;
+  if (mn === mx) return `Multi-select · Pick ${mn}`;
+  if (mn === 0) return `Multi-select · Up to ${mx}`;
+  return `Multi-select · Min ${mn} – Max ${mx}`;
+}
+
+function validateSelectionInputs(allowMultiple: boolean, minStr: string, maxStr: string):
+  | { ok: true; min_selections: number; max_selections: number }
+  | { ok: false; error: string } {
+  if (!allowMultiple) return { ok: true, min_selections: 1, max_selections: 1 };
+  const minSel = Number(minStr);
+  const maxSel = Number(maxStr);
+  if (minStr.trim() === "" || maxStr.trim() === "" || !Number.isInteger(minSel) || !Number.isInteger(maxSel)) {
+    return { ok: false, error: "Min and max selections must be whole numbers." };
+  }
+  if (minSel < 0) return { ok: false, error: "Minimum selections cannot be negative." };
+  if (maxSel < 2) return { ok: false, error: "Maximum selections must be at least 2 when multi-select is enabled." };
+  if (minSel > maxSel) return { ok: false, error: "Minimum selections cannot exceed maximum selections." };
+  return { ok: true, min_selections: minSel, max_selections: maxSel };
+}
+
 function PositionsTab({ electionId, positions, onRefresh }: { electionId: string; positions: Position[]; onRefresh: () => void }) {
   const [title, setTitle] = useState("");
   const [desc, setDesc] = useState("");
+  const [allowMultiple, setAllowMultiple] = useState(false);
+  const [minSelections, setMinSelections] = useState("1");
+  const [maxSelections, setMaxSelections] = useState("2");
+  const [addError, setAddError] = useState("");
   const [adding, setAdding] = useState(false);
   const [items, setItems] = useState<Position[]>(positions);
   const [editing, setEditing] = useState<Position | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editDesc, setEditDesc] = useState("");
+  const [editAllowMultiple, setEditAllowMultiple] = useState(false);
+  const [editMinSelections, setEditMinSelections] = useState("1");
+  const [editMaxSelections, setEditMaxSelections] = useState("2");
+  const [editError, setEditError] = useState("");
   const [savingEdit, setSavingEdit] = useState(false);
 
   useEffect(() => {
@@ -1510,18 +1545,38 @@ function PositionsTab({ electionId, positions, onRefresh }: { electionId: string
 
   const handleAdd = async () => {
     if (!title.trim()) return;
+    setAddError("");
+    const v = validateSelectionInputs(allowMultiple, minSelections, maxSelections);
+    if (!v.ok) {
+      setAddError(v.error);
+      return;
+    }
     setAdding(true);
     const res = await fetch(`/api/guest/elections/${electionId}/positions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...electionAuthHeaders(electionId) },
-      body: JSON.stringify({ title: title.trim(), description: desc.trim() || null, sort_order: items.length }),
+      body: JSON.stringify({
+        title: title.trim(),
+        description: desc.trim() || null,
+        sort_order: items.length,
+        allow_multiple: allowMultiple,
+        min_selections: v.min_selections,
+        max_selections: v.max_selections,
+      }),
     });
     if (res.ok) {
       const created = await res.json();
       setItems((prev) => [...prev, created]);
       setTitle("");
       setDesc("");
+      setAllowMultiple(false);
+      setMinSelections("1");
+      setMaxSelections("2");
+      setAddError("");
       onRefresh();
+    } else {
+      const d = await res.json().catch(() => ({}));
+      setAddError(d.error || "Failed to add position.");
     }
     setAdding(false);
   };
@@ -1545,19 +1600,44 @@ function PositionsTab({ electionId, positions, onRefresh }: { electionId: string
     setEditing(pos);
     setEditTitle(pos.title);
     setEditDesc(pos.description || "");
+    const multi = Boolean(pos.allow_multiple);
+    setEditAllowMultiple(multi);
+    setEditMinSelections(String(multi ? (pos.min_selections ?? 1) : 1));
+    setEditMaxSelections(String(multi ? Math.max(2, pos.max_selections ?? 2) : 2));
+    setEditError("");
   };
 
   const handleEditSave = async () => {
     if (!editing || !editTitle.trim()) return;
+    setEditError("");
+    const v = validateSelectionInputs(editAllowMultiple, editMinSelections, editMaxSelections);
+    if (!v.ok) {
+      setEditError(v.error);
+      return;
+    }
     setSavingEdit(true);
     const payload = {
       position_id: editing.id,
       title: editTitle.trim(),
       description: editDesc.trim() || null,
+      allow_multiple: editAllowMultiple,
+      min_selections: v.min_selections,
+      max_selections: v.max_selections,
     };
     const prevItems = items;
     setItems((prev) =>
-      prev.map((pos) => (pos.id === editing.id ? { ...pos, title: payload.title, description: payload.description } : pos))
+      prev.map((pos) =>
+        pos.id === editing.id
+          ? {
+              ...pos,
+              title: payload.title,
+              description: payload.description,
+              allow_multiple: payload.allow_multiple,
+              min_selections: payload.min_selections,
+              max_selections: payload.max_selections,
+            }
+          : pos
+      )
     );
     const res = await fetch(`/api/guest/elections/${electionId}/positions`, {
       method: "PATCH",
@@ -1565,6 +1645,8 @@ function PositionsTab({ electionId, positions, onRefresh }: { electionId: string
       body: JSON.stringify(payload),
     });
     if (!res.ok) {
+      const d = await res.json().catch(() => ({}));
+      setEditError(d.error || "Failed to update position.");
       setItems(prevItems);
       setSavingEdit(false);
       return;
@@ -1577,13 +1659,13 @@ function PositionsTab({ electionId, positions, onRefresh }: { electionId: string
   return (
     <div className="space-y-6">
       {/* Add form */}
-      <div className="bg-white dark:bg-[#131326] p-4 sm:p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm">
-        <h3 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-widest mb-4">Add Position</h3>
+      <div className="bg-white dark:bg-[#131326] p-4 sm:p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm space-y-4">
+        <h3 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-widest">Add Position</h3>
         <div className="flex flex-col sm:flex-row gap-3">
           <input
             type="text"
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => { setTitle(e.target.value); setAddError(""); }}
             placeholder="e.g. President"
             className="flex-1 px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-white dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
           />
@@ -1603,8 +1685,83 @@ function PositionsTab({ electionId, positions, onRefresh }: { electionId: string
             Add
           </button>
         </div>
+
+        {/* Multi-select voting rule */}
+        <div className="p-4 rounded-2xl border border-gray-100 dark:border-gray-800 bg-gray-50/70 dark:bg-[#1a1a32]/50 space-y-3">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <label htmlFor="guest-add-pos-multiselect" className="text-xs font-bold text-gray-900 dark:text-white cursor-pointer">
+                Allow Multiple Selections (Multi-Select)
+              </label>
+              <p className="text-[11px] text-gray-500 mt-0.5">
+                Enable voters to pick more than one candidate for this position within a min/max limit.
+              </p>
+            </div>
+            <label className="relative inline-flex items-center cursor-pointer shrink-0">
+              <input
+                id="guest-add-pos-multiselect"
+                type="checkbox"
+                checked={allowMultiple}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  setAllowMultiple(checked);
+                  setAddError("");
+                  if (checked && Number(maxSelections) < 2) setMaxSelections("2");
+                }}
+                className="sr-only peer"
+              />
+              <div className="w-11 h-6 bg-gray-200 dark:bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+            </label>
+          </div>
+
+          {allowMultiple && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-gray-200/70 dark:border-gray-800 items-end">
+              <div>
+                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Min Votes</label>
+                <input
+                  type="number"
+                  min={0}
+                  step={1}
+                  value={minSelections}
+                  onChange={(e) => { setMinSelections(e.target.value); setAddError(""); }}
+                  className="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#131326] text-sm font-bold text-gray-900 dark:text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Max Votes</label>
+                <input
+                  type="number"
+                  min={2}
+                  step={1}
+                  value={maxSelections}
+                  onChange={(e) => { setMaxSelections(e.target.value); setAddError(""); }}
+                  className="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#131326] text-sm font-bold text-gray-900 dark:text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                />
+              </div>
+              <div className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/40 px-3 py-2.5 rounded-xl">
+                {(() => {
+                  const mn = Number(minSelections);
+                  const mx = Number(maxSelections);
+                  if (!Number.isInteger(mn) || !Number.isInteger(mx) || mn > mx || mx < 2 || mn < 0) {
+                    return "Enter valid min (≥ 0) and max (≥ 2, ≥ min)";
+                  }
+                  if (mn === mx) return `Voters must pick exactly ${mn} candidates`;
+                  if (mn === 0) return `Voters can pick up to ${mx} candidates`;
+                  return `Voters can pick ${mn} to ${mx} candidates`;
+                })()}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {addError && (
+          <div className="flex items-center gap-2 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 p-3 rounded-xl text-xs font-semibold">
+            <IconAlertCircle size={14} /> {addError}
+          </div>
+        )}
+
         {items.length > 0 && (
-          <p className="text-xs text-gray-400 font-medium mt-3">
+          <p className="text-xs text-gray-400 font-medium">
             Use the edit and delete actions on each position card to manage existing positions.
           </p>
         )}
@@ -1642,7 +1799,19 @@ function PositionsTab({ electionId, positions, onRefresh }: { electionId: string
                   </button>
                 </div>
               </div>
-              {pos.description && <p className="text-xs text-gray-400 font-medium">{pos.description}</p>}
+              {pos.description && <p className="text-xs text-gray-400 font-medium mb-2.5">{pos.description}</p>}
+              <div className="mt-2">
+                <span
+                  className={`inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full ${
+                    pos.allow_multiple
+                      ? "bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/40"
+                      : "bg-gray-100 dark:bg-white/5 text-gray-500 dark:text-gray-400"
+                  }`}
+                >
+                  <IconChecklist size={11} />
+                  {formatSelectionRule(pos.allow_multiple, pos.min_selections, pos.max_selections)}
+                </span>
+              </div>
             </div>
           ))}
         </div>
@@ -1686,6 +1855,68 @@ function PositionsTab({ electionId, positions, onRefresh }: { electionId: string
                     className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-white dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none resize-none"
                   />
                 </div>
+
+                {/* Multi-select voting rule in edit modal */}
+                <div className="p-4 rounded-2xl border border-gray-100 dark:border-gray-800 bg-gray-50/70 dark:bg-[#1a1a32]/50 space-y-3">
+                  <div className="flex items-center justify-between gap-4">
+                    <div>
+                      <label htmlFor="guest-edit-pos-multiselect" className="text-xs font-bold text-gray-900 dark:text-white cursor-pointer">
+                        Allow Multiple Selections
+                      </label>
+                      <p className="text-[11px] text-gray-500 mt-0.5">
+                        Let voters choose multiple candidates for this position.
+                      </p>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                      <input
+                        id="guest-edit-pos-multiselect"
+                        type="checkbox"
+                        checked={editAllowMultiple}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setEditAllowMultiple(checked);
+                          setEditError("");
+                          if (checked && Number(editMaxSelections) < 2) setEditMaxSelections("2");
+                        }}
+                        className="sr-only peer"
+                      />
+                      <div className="w-11 h-6 bg-gray-200 dark:bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                    </label>
+                  </div>
+
+                  {editAllowMultiple && (
+                    <div className="grid grid-cols-2 gap-3 pt-2 border-t border-gray-200/70 dark:border-gray-800">
+                      <div>
+                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Min Votes</label>
+                        <input
+                          type="number"
+                          min={0}
+                          step={1}
+                          value={editMinSelections}
+                          onChange={(e) => { setEditMinSelections(e.target.value); setEditError(""); }}
+                          className="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#131326] text-sm font-bold text-gray-900 dark:text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Max Votes</label>
+                        <input
+                          type="number"
+                          min={2}
+                          step={1}
+                          value={editMaxSelections}
+                          onChange={(e) => { setEditMaxSelections(e.target.value); setEditError(""); }}
+                          className="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#131326] text-sm font-bold text-gray-900 dark:text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {editError && (
+                  <div className="flex items-center gap-2 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 p-3 rounded-xl text-xs font-semibold">
+                    <IconAlertCircle size={14} /> {editError}
+                  </div>
+                )}
               </div>
               <div className="flex justify-end gap-3 mt-6">
                 <button onClick={() => setEditing(null)} className="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer">
@@ -2583,6 +2814,9 @@ interface PositionResult {
   id: string;
   title: string;
   sort_order: number;
+  allow_multiple?: boolean;
+  min_selections?: number;
+  max_selections?: number;
   total_votes: number;
   candidates: CandidateResult[];
   leader: CandidateResult | null;
