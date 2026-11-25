@@ -6,13 +6,13 @@ import { IconPlus, IconUsers, IconX } from "@tabler/icons-react";
 interface EligibilitySelectorProps {
   eligibleLevels: string[];
   eligibleDepartments: string[];
-  eligibleFloors: string[];
+  eligibleConstituencies: string[];
   onChangeLevels: (next: string[]) => void;
   onChangeDepartments: (next: string[]) => void;
-  onChangeFloors: (next: string[]) => void;
+  onChangeConstituencies: (next: string[]) => void;
   availableLevels: string[];
   availableDepartments: string[];
-  availableFloors: string[];
+  availableConstituencies: string[];
 }
 
 function TagGroup({
@@ -132,16 +132,16 @@ function TagGroup({
 export default function EligibilitySelector({
   eligibleLevels,
   eligibleDepartments,
-  eligibleFloors,
+  eligibleConstituencies,
   onChangeLevels,
   onChangeDepartments,
-  onChangeFloors,
+  onChangeConstituencies,
   availableLevels,
   availableDepartments,
-  availableFloors,
+  availableConstituencies,
 }: EligibilitySelectorProps) {
   const totalRules =
-    eligibleLevels.length + eligibleDepartments.length + eligibleFloors.length;
+    eligibleLevels.length + eligibleDepartments.length + eligibleConstituencies.length;
 
   return (
     <div className="p-4 rounded-2xl border border-gray-100 dark:border-gray-800 bg-gray-50/70 dark:bg-[#1a1a32]/50 space-y-3.5">
@@ -154,7 +154,7 @@ export default function EligibilitySelector({
             </span>
           </div>
           <p className="text-[11px] text-gray-500 mt-0.5">
-            Leave all blank to allow every voter. Add specific levels, departments, or hall floors so this position only appears on matching voters&apos; ballots.
+            Leave all blank to allow every voter. Add specific levels, departments, or constituencies (e.g. A1 for Block A Floor 1) so this position only appears on matching voters&apos; ballots.
           </p>
         </div>
         <span
@@ -184,11 +184,11 @@ export default function EligibilitySelector({
           onChange={onChangeDepartments}
         />
         <TagGroup
-          label="Allowed Floors / Wings"
-          placeholder="e.g. Block A Top Floor"
-          selected={eligibleFloors}
-          suggestions={availableFloors}
-          onChange={onChangeFloors}
+          label="Allowed Constituencies"
+          placeholder="e.g. A1, B2"
+          selected={eligibleConstituencies}
+          suggestions={availableConstituencies}
+          onChange={onChangeConstituencies}
         />
       </div>
     </div>

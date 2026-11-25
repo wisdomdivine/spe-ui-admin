@@ -19,7 +19,7 @@ interface PoolVoter {
   email: string;
   level: string | null;
   department: string | null;
-  floor?: string | null;
+  constituency?: string | null;
 }
 
 interface VoterPickerProps {
@@ -220,9 +220,9 @@ export default function VoterPicker({ assignedVoterIds, onAssign, onClose, apiEn
                           L{voter.level}
                         </span>
                       )}
-                      {voter.floor && (
+                      {voter.constituency && (
                         <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded-full shrink-0">
-                          {voter.floor}
+                          {voter.constituency}
                         </span>
                       )}
                     </div>

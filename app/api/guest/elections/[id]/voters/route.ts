@@ -81,8 +81,13 @@ export async function POST(
           normalized["level"] || normalized["class"] || normalized["year"] || "";
         const department =
           normalized["department"] || normalized["dept"] || "";
-        const floor =
-          normalized["floor"] || normalized["hall_floor"] || normalized["block_floor"] || normalized["block"] || normalized["wing"] || "";
+        const explicitConstituency =
+          normalized["constituency"] || normalized["constituencies"] || normalized["block_floor"] || normalized["hall_floor"] || normalized["wing"] || "";
+        const combinedBlockFloor =
+          !explicitConstituency && normalized["block"] && normalized["floor"]
+            ? `${normalized["block"]}${normalized["floor"]}`
+            : "";
+        const constituency = explicitConstituency || combinedBlockFloor || normalized["floor"] || normalized["block"] || "";
 
         return {
           name: name.trim(),
@@ -90,7 +95,7 @@ export async function POST(
           email: rawEmail.trim().toLowerCase(),
           level: level.trim() || null,
           department: department.trim() || null,
-          floor: floor.trim() || null,
+          constituency: constituency.trim() || null,
         };
       });
 
@@ -121,7 +126,7 @@ export async function POST(
             matric_number: existing.matric_number || voter.matric_number,
             level: existing.level || voter.level,
             department: existing.department || voter.department,
-            floor: existing.floor || voter.floor,
+            constituency: existing.constituency || voter.constituency,
           };
         } else {
           const newIdx = deduplicatedVoters.length;

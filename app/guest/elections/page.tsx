@@ -94,7 +94,7 @@ interface Position {
   max_selections?: number;
   eligible_levels?: string[];
   eligible_departments?: string[];
-  eligible_floors?: string[];
+  eligible_constituencies?: string[];
 }
 
 interface Candidate {
@@ -130,7 +130,7 @@ interface Voter {
   email: string;
   level: string | null;
   department: string | null;
-  floor?: string | null;
+  constituency?: string | null;
   has_voted: boolean;
   assigned_at: string;
 }
@@ -1665,7 +1665,7 @@ function PositionsTab({
   const [maxSelections, setMaxSelections] = useState("2");
   const [eligibleLevels, setEligibleLevels] = useState<string[]>([]);
   const [eligibleDepartments, setEligibleDepartments] = useState<string[]>([]);
-  const [eligibleFloors, setEligibleFloors] = useState<string[]>([]);
+  const [eligibleConstituencies, setEligibleConstituencies] = useState<string[]>([]);
   const [addError, setAddError] = useState("");
   const [adding, setAdding] = useState(false);
   const [items, setItems] = useState<Position[]>(positions);
@@ -1678,7 +1678,7 @@ function PositionsTab({
   const [editMaxSelections, setEditMaxSelections] = useState("2");
   const [editEligibleLevels, setEditEligibleLevels] = useState<string[]>([]);
   const [editEligibleDepartments, setEditEligibleDepartments] = useState<string[]>([]);
-  const [editEligibleFloors, setEditEligibleFloors] = useState<string[]>([]);
+  const [editEligibleConstituencies, setEditEligibleConstituencies] = useState<string[]>([]);
   const [editError, setEditError] = useState("");
   const [savingEdit, setSavingEdit] = useState(false);
 
@@ -1690,8 +1690,8 @@ function PositionsTab({
     () => Array.from(new Set(voters.map((v) => v.department?.trim()).filter((x): x is string => Boolean(x)))).sort(),
     [voters]
   );
-  const availableFloors = useMemo(
-    () => Array.from(new Set(voters.map((v) => v.floor?.trim()).filter((x): x is string => Boolean(x)))).sort(),
+  const availableConstituencies = useMemo(
+    () => Array.from(new Set(voters.map((v) => v.constituency?.trim()).filter((x): x is string => Boolean(x)))).sort(),
     [voters]
   );
 
@@ -1709,7 +1709,7 @@ function PositionsTab({
       setMaxSelections("2");
       setEligibleLevels([]);
       setEligibleDepartments([]);
-      setEligibleFloors([]);
+      setEligibleConstituencies([]);
     }
   }, [electionType]);
 
@@ -1721,7 +1721,7 @@ function PositionsTab({
     editing?.allow_multiple ||
       (editing?.eligible_levels && editing.eligible_levels.length > 0) ||
       (editing?.eligible_departments && editing.eligible_departments.length > 0) ||
-      (editing?.eligible_floors && editing.eligible_floors.length > 0)
+      (editing?.eligible_constituencies && editing.eligible_constituencies.length > 0)
   );
   const showEditLegislativeControls =
     electionType === "legislative" ||
@@ -1751,7 +1751,7 @@ function PositionsTab({
         max_selections: v.max_selections,
         eligible_levels: showAddLegislativeControls ? eligibleLevels : [],
         eligible_departments: showAddLegislativeControls ? eligibleDepartments : [],
-        eligible_floors: showAddLegislativeControls ? eligibleFloors : [],
+        eligible_constituencies: showAddLegislativeControls ? eligibleConstituencies : [],
       }),
     });
     if (res.ok) {
@@ -1764,7 +1764,7 @@ function PositionsTab({
       setMaxSelections("2");
       setEligibleLevels([]);
       setEligibleDepartments([]);
-      setEligibleFloors([]);
+      setEligibleConstituencies([]);
       setAddError("");
       onRefresh();
     } else {
@@ -1806,7 +1806,7 @@ function PositionsTab({
     setEditMaxSelections(String(multi ? Math.max(2, pos.max_selections ?? 2) : 2));
     setEditEligibleLevels(pos.eligible_levels || []);
     setEditEligibleDepartments(pos.eligible_departments || []);
-    setEditEligibleFloors(pos.eligible_floors || []);
+    setEditEligibleConstituencies(pos.eligible_constituencies || []);
     setEditError("");
   };
 
@@ -1832,7 +1832,7 @@ function PositionsTab({
       max_selections: v.max_selections,
       eligible_levels: showEditLegislativeControls ? editEligibleLevels : [],
       eligible_departments: showEditLegislativeControls ? editEligibleDepartments : [],
-      eligible_floors: showEditLegislativeControls ? editEligibleFloors : [],
+      eligible_constituencies: showEditLegislativeControls ? editEligibleConstituencies : [],
     };
     const prevItems = items;
     setItems((prev) =>
@@ -1848,7 +1848,7 @@ function PositionsTab({
               max_selections: payload.max_selections,
               eligible_levels: payload.eligible_levels,
               eligible_departments: payload.eligible_departments,
-              eligible_floors: payload.eligible_floors,
+              eligible_constituencies: payload.eligible_constituencies,
             }
           : pos
       )
@@ -1885,7 +1885,7 @@ function PositionsTab({
                   setAllowMultiple(false);
                   setEligibleLevels([]);
                   setEligibleDepartments([]);
-                  setEligibleFloors([]);
+                  setEligibleConstituencies([]);
                   setAddError("");
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
@@ -2011,13 +2011,13 @@ function PositionsTab({
             <EligibilitySelector
               eligibleLevels={eligibleLevels}
               eligibleDepartments={eligibleDepartments}
-              eligibleFloors={eligibleFloors}
+              eligibleConstituencies={eligibleConstituencies}
               onChangeLevels={setEligibleLevels}
               onChangeDepartments={setEligibleDepartments}
-              onChangeFloors={setEligibleFloors}
+              onChangeConstituencies={setEligibleConstituencies}
               availableLevels={availableLevels}
               availableDepartments={availableDepartments}
-              availableFloors={availableFloors}
+              availableConstituencies={availableConstituencies}
             />
           </>
         )}
@@ -2100,9 +2100,9 @@ function PositionsTab({
                     Dept: {pos.eligible_departments.join(", ")}
                   </span>
                 )}
-                {pos.eligible_floors && pos.eligible_floors.length > 0 && (
+                {pos.eligible_constituencies && pos.eligible_constituencies.length > 0 && (
                   <span className="inline-flex items-center text-[10px] font-bold px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800/40">
-                    Floor: {pos.eligible_floors.join(", ")}
+                    Constituency: {pos.eligible_constituencies.join(", ")}
                   </span>
                 )}
               </div>
@@ -2142,7 +2142,7 @@ function PositionsTab({
                           setEditAllowMultiple(false);
                           setEditEligibleLevels([]);
                           setEditEligibleDepartments([]);
-                          setEditEligibleFloors([]);
+                          setEditEligibleConstituencies([]);
                           setEditError("");
                         }}
                         className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
@@ -2251,13 +2251,13 @@ function PositionsTab({
                     <EligibilitySelector
                       eligibleLevels={editEligibleLevels}
                       eligibleDepartments={editEligibleDepartments}
-                      eligibleFloors={editEligibleFloors}
+                      eligibleConstituencies={editEligibleConstituencies}
                       onChangeLevels={setEditEligibleLevels}
                       onChangeDepartments={setEditEligibleDepartments}
-                      onChangeFloors={setEditEligibleFloors}
+                      onChangeConstituencies={setEditEligibleConstituencies}
                       availableLevels={availableLevels}
                       availableDepartments={availableDepartments}
-                      availableFloors={availableFloors}
+                      availableConstituencies={availableConstituencies}
                     />
                   </>
                 )}

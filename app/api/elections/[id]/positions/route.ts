@@ -62,7 +62,7 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
     const positionType = body.position_type === "legislative" ? "legislative" : "executive";
     const eligibleLevels = sanitizeStringArray(body.eligible_levels);
     const eligibleDepartments = sanitizeStringArray(body.eligible_departments);
-    const eligibleFloors = sanitizeStringArray(body.eligible_floors);
+    const eligibleConstituencies = sanitizeStringArray(body.eligible_constituencies ?? body.eligible_floors);
 
     const { data, error } = await supabase
       .from("election_positions")
@@ -77,7 +77,7 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
         max_selections: sel.max_selections,
         eligible_levels: eligibleLevels,
         eligible_departments: eligibleDepartments,
-        eligible_floors: eligibleFloors,
+        eligible_constituencies: eligibleConstituencies,
       })
       .select()
       .single();
@@ -135,7 +135,9 @@ export async function PATCH(req: NextRequest, ctx: RouteContext) {
     }
     if (body.eligible_levels !== undefined) updates.eligible_levels = sanitizeStringArray(body.eligible_levels);
     if (body.eligible_departments !== undefined) updates.eligible_departments = sanitizeStringArray(body.eligible_departments);
-    if (body.eligible_floors !== undefined) updates.eligible_floors = sanitizeStringArray(body.eligible_floors);
+    if (body.eligible_constituencies !== undefined || body.eligible_floors !== undefined) {
+      updates.eligible_constituencies = sanitizeStringArray(body.eligible_constituencies ?? body.eligible_floors);
+    }
 
     if (
       body.allow_multiple !== undefined ||

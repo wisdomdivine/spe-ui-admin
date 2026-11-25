@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabase";
 export async function ledgerBallotCountForElection(electionId: string): Promise<number> {
   const { data: posRows, error: posErr } = await supabase
     .from("election_positions")
-    .select("id, allow_multiple, eligible_levels, eligible_departments, eligible_floors")
+    .select("id, allow_multiple, eligible_levels, eligible_departments, eligible_constituencies")
     .eq("election_id", electionId);
   if (posErr) throw posErr;
   if (!posRows?.length) return 0;
@@ -18,12 +18,12 @@ export async function ledgerBallotCountForElection(electionId: string): Promise<
       allow_multiple?: boolean;
       eligible_levels?: string[];
       eligible_departments?: string[];
-      eligible_floors?: string[];
+      eligible_constituencies?: string[];
     }) =>
       !p.allow_multiple &&
       (!p.eligible_levels || p.eligible_levels.length === 0) &&
       (!p.eligible_departments || p.eligible_departments.length === 0) &&
-      (!p.eligible_floors || p.eligible_floors.length === 0)
+      (!p.eligible_constituencies || p.eligible_constituencies.length === 0)
   );
   if (unrestrictedSinglePositions.length === 0) {
     const { count, error } = await supabase

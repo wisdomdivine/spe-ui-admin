@@ -39,7 +39,7 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
         .single(),
       supabase
         .from("guest_election_positions")
-        .select("id, title, sort_order, position_type, allow_multiple, min_selections, max_selections, eligible_levels, eligible_departments, eligible_floors")
+        .select("id, title, sort_order, position_type, allow_multiple, min_selections, max_selections, eligible_levels, eligible_departments, eligible_constituencies")
         .eq("election_id", id)
         .order("sort_order"),
       supabase
@@ -116,7 +116,7 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
         max_selections: pos.max_selections ?? 1,
         eligible_levels: pos.eligible_levels || [],
         eligible_departments: pos.eligible_departments || [],
-        eligible_floors: pos.eligible_floors || [],
+        eligible_constituencies: pos.eligible_constituencies || [],
         total_votes: totalPosVotes,
         candidates: candidateResults,
         leader: isTied ? null : leader,
@@ -130,7 +130,7 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
           !p.allow_multiple &&
           p.eligible_levels.length === 0 &&
           p.eligible_departments.length === 0 &&
-          p.eligible_floors.length === 0
+          p.eligible_constituencies.length === 0
       )
       .map((p) => p.total_votes);
     const positionTotals = positionResults.map((p) => p.total_votes);

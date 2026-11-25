@@ -33,7 +33,7 @@ interface Voter {
   email: string;
   level: string | null;
   department: string | null;
-  floor: string | null;
+  constituency: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -44,7 +44,7 @@ export default function GuestVotersPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [levelFilter, setLevelFilter] = useState("");
-  const [floorFilter, setFloorFilter] = useState("");
+  const [constituencyFilter, setConstituencyFilter] = useState("");
   const [showFilters, setShowFilters] = useState(false);
 
   // Pagination
@@ -53,7 +53,7 @@ export default function GuestVotersPage() {
 
   // Add form
   const [showAdd, setShowAdd] = useState(false);
-  const [newVoter, setNewVoter] = useState({ name: "", matric_number: "", email: "", level: "", department: "", floor: "" });
+  const [newVoter, setNewVoter] = useState({ name: "", matric_number: "", email: "", level: "", department: "", constituency: "" });
   const [addingVoter, setAddingVoter] = useState(false);
   const [addError, setAddError] = useState("");
 
@@ -70,7 +70,7 @@ export default function GuestVotersPage() {
 
   // Inline edit
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [editData, setEditData] = useState({ name: "", matric_number: "", email: "", level: "", department: "", floor: "" });
+  const [editData, setEditData] = useState({ name: "", matric_number: "", email: "", level: "", department: "", constituency: "" });
   const [editSaving, setEditSaving] = useState(false);
   const [editError, setEditError] = useState("");
 
@@ -80,7 +80,7 @@ export default function GuestVotersPage() {
       const params = new URLSearchParams();
       if (search) params.set("search", search);
       if (levelFilter) params.set("level", levelFilter);
-      if (floorFilter) params.set("floor", floorFilter);
+      if (constituencyFilter) params.set("constituency", constituencyFilter);
       params.set("all", "true");
       const res = await fetch(`/api/guest/voters?${params}`);
       if (res.ok) {
@@ -90,17 +90,17 @@ export default function GuestVotersPage() {
       }
     } catch {}
     setLoading(false);
-  }, [search, levelFilter, floorFilter]);
+  }, [search, levelFilter, constituencyFilter]);
 
   useEffect(() => {
     const timeout = setTimeout(fetchVoters, 300);
     return () => clearTimeout(timeout);
   }, [fetchVoters]);
 
-  // Reset page when search, level filter, floor filter, or itemsPerPage changes
+  // Reset page when search, level filter, constituency filter, or itemsPerPage changes
   useEffect(() => {
     setCurrentPage(1);
-  }, [search, levelFilter, floorFilter, itemsPerPage]);
+  }, [search, levelFilter, constituencyFilter, itemsPerPage]);
 
   // Pagination calculations
   const totalPages = Math.max(1, Math.ceil(voters.length / itemsPerPage));
@@ -128,7 +128,7 @@ export default function GuestVotersPage() {
   }, [safeCurrentPage, totalPages]);
 
   const uniqueLevels = [...new Set(voters.map((v) => v.level).filter(Boolean))] as string[];
-  const uniqueFloors = [...new Set(voters.map((v) => v.floor).filter(Boolean))] as string[];
+  const uniqueConstituencies = [...new Set(voters.map((v) => v.constituency).filter(Boolean))] as string[];
 
   const handleAddVoter = async () => {
     if (!newVoter.name.trim() || !newVoter.email.trim()) return;
@@ -143,11 +143,11 @@ export default function GuestVotersPage() {
           name: newVoter.name.trim(),
           matric_number: newVoter.matric_number.trim() || null,
           email: newVoter.email.trim(),
-          floor: newVoter.floor.trim() || null,
+          constituency: newVoter.constituency.trim() || null,
         }),
       });
       if (res.ok) {
-        setNewVoter({ name: "", matric_number: "", email: "", level: "", department: "", floor: "" });
+        setNewVoter({ name: "", matric_number: "", email: "", level: "", department: "", constituency: "" });
         setShowAdd(false);
         fetchVoters();
       } else {
@@ -250,7 +250,7 @@ export default function GuestVotersPage() {
       email: voter.email,
       level: voter.level || "",
       department: voter.department || "",
-      floor: voter.floor || "",
+      constituency: voter.constituency || "",
     });
   };
 
@@ -455,12 +455,12 @@ export default function GuestVotersPage() {
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Floor / Wing</label>
+                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Constituency</label>
                     <input
                       type="text"
-                      value={newVoter.floor}
-                      onChange={(e) => setNewVoter({ ...newVoter, floor: e.target.value })}
-                      placeholder="e.g. Block A Top Floor"
+                      value={newVoter.constituency}
+                      onChange={(e) => setNewVoter({ ...newVoter, constituency: e.target.value })}
+                      placeholder="e.g. A1, B2"
                       className="mt-1 w-full px-4 py-3 rounded-xl bg-gray-50 dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none"
                     />
                   </div>
@@ -518,13 +518,13 @@ export default function GuestVotersPage() {
               <button
                 onClick={() => setShowFilters(!showFilters)}
                 className={`flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-bold transition-all cursor-pointer ${
-                  showFilters || levelFilter || floorFilter ? "bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400" : "text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-600"
+                  showFilters || levelFilter || constituencyFilter ? "bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400" : "text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-600"
                 }`}
               >
                 <IconFilter size={14} /> Filter
-                {(levelFilter || floorFilter) && (
+                {(levelFilter || constituencyFilter) && (
                   <span className="text-[10px] bg-blue-500 text-white px-2 py-0.5 rounded-full">
-                    {(levelFilter ? 1 : 0) + (floorFilter ? 1 : 0)}
+                    {(levelFilter ? 1 : 0) + (constituencyFilter ? 1 : 0)}
                   </span>
                 )}
               </button>
@@ -563,19 +563,19 @@ export default function GuestVotersPage() {
                         <option key={lvl} value={lvl}>{lvl}</option>
                       ))}
                     </select>
-                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-2">Floor</label>
+                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-2">Constituency</label>
                     <select
-                      value={floorFilter}
-                      onChange={(e) => setFloorFilter(e.target.value)}
+                      value={constituencyFilter}
+                      onChange={(e) => setConstituencyFilter(e.target.value)}
                       className="px-4 py-2 rounded-lg bg-white dark:bg-[#131326] text-gray-900 dark:text-white text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none"
                     >
-                      <option value="">All Floors</option>
-                      {uniqueFloors.map((fl) => (
-                        <option key={fl} value={fl}>{fl}</option>
+                      <option value="">All Constituencies</option>
+                      {uniqueConstituencies.map((c) => (
+                        <option key={c} value={c}>{c}</option>
                       ))}
                     </select>
-                    {(levelFilter || floorFilter) && (
-                      <button onClick={() => { setLevelFilter(""); setFloorFilter(""); }} className="text-xs font-bold text-red-400 hover:text-red-600 cursor-pointer">
+                    {(levelFilter || constituencyFilter) && (
+                      <button onClick={() => { setLevelFilter(""); setConstituencyFilter(""); }} className="text-xs font-bold text-red-400 hover:text-red-600 cursor-pointer">
                         Clear
                       </button>
                     )}
@@ -586,7 +586,7 @@ export default function GuestVotersPage() {
 
             <p className="text-[11px] text-gray-400 mb-4 flex items-center gap-1.5">
               <IconFileSpreadsheet size={12} />
-              Excel columns: name, email (required); matric, level, department, floor (optional)
+              Excel columns: name, email (required); matric, level, department, constituency (optional)
             </p>
           </div>
 
@@ -632,7 +632,7 @@ export default function GuestVotersPage() {
                       <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest whitespace-nowrap">Email</th>
                       <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest whitespace-nowrap">Level</th>
                       <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest whitespace-nowrap">Dept</th>
-                      <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest whitespace-nowrap">Floor</th>
+                      <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest whitespace-nowrap">Constituency</th>
                       <th className="px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest text-right whitespace-nowrap">Actions</th>
                     </tr>
                   </thead>
@@ -696,9 +696,9 @@ export default function GuestVotersPage() {
                             <td className="px-4 sm:px-6 py-2">
                               <input
                                 type="text"
-                                value={editData.floor}
-                                onChange={(e) => setEditData({ ...editData, floor: e.target.value })}
-                                placeholder="Floor"
+                                value={editData.constituency}
+                                onChange={(e) => setEditData({ ...editData, constituency: e.target.value })}
+                                placeholder="e.g. A1"
                                 className="w-24 px-3 py-1.5 rounded-lg border border-blue-300 text-sm font-medium outline-none focus:ring-1 focus:ring-blue-500"
                               />
                             </td>
@@ -732,7 +732,7 @@ export default function GuestVotersPage() {
                             <td className="px-4 sm:px-6 py-3.5 font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap">{voter.email}</td>
                             <td className="px-4 sm:px-6 py-3.5 font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap">{voter.level || "-"}</td>
                             <td className="px-4 sm:px-6 py-3.5 font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap">{voter.department || "-"}</td>
-                            <td className="px-4 sm:px-6 py-3.5 font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap">{voter.floor || "-"}</td>
+                            <td className="px-4 sm:px-6 py-3.5 font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap">{voter.constituency || "-"}</td>
                             <td className="px-4 sm:px-6 py-3.5 whitespace-nowrap">
                               <div className="flex items-center gap-1 justify-end">
                                 <button

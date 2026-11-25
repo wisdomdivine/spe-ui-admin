@@ -33,7 +33,7 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
 
     const [electionRes, positionsRes, candidatesRes, assignmentsBundle, votesBundle] = await Promise.all([
       supabase.from("elections").select("id, title, status, election_date, start_time, end_time, hide_live_results_from_admin, is_open").eq("id", id).single(),
-      supabase.from("election_positions").select("id, title, sort_order, position_type, allow_multiple, min_selections, max_selections, eligible_levels, eligible_departments, eligible_floors").eq("election_id", id).order("sort_order"),
+      supabase.from("election_positions").select("id, title, sort_order, position_type, allow_multiple, min_selections, max_selections, eligible_levels, eligible_departments, eligible_constituencies").eq("election_id", id).order("sort_order"),
       supabase.from("election_candidates").select("id, position_id, name, image_url").eq("election_id", id),
       fetchAllElectionAssignmentsTurnout(id),
       fetchAllElectionVotes(id),
@@ -99,7 +99,7 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
         max_selections: pos.max_selections ?? 1,
         eligible_levels: pos.eligible_levels || [],
         eligible_departments: pos.eligible_departments || [],
-        eligible_floors: pos.eligible_floors || [],
+        eligible_constituencies: pos.eligible_constituencies || [],
         total_votes: totalPosVotes,
         candidates: candidateResults,
         leader: isTied ? null : leader,
@@ -118,7 +118,7 @@ export async function GET(req: NextRequest, ctx: RouteContext) {
           !p.allow_multiple &&
           p.eligible_levels.length === 0 &&
           p.eligible_departments.length === 0 &&
-          p.eligible_floors.length === 0
+          p.eligible_constituencies.length === 0
       )
       .map((p) => p.total_votes);
     const positionTotals = positionResults.map((p) => p.total_votes);
