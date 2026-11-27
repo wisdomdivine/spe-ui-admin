@@ -46,6 +46,7 @@ export interface Recipient {
   sublabel?: string;    // e.g. "Subscribed Jan 1, 2026" or "300 Level"
   badge?: string;       // e.g. "New" / "Read" / level
   badgeColor?: "green" | "amber" | "blue" | "gray";
+  accreditation_url?: string;
 }
 
 type EditorMode = "visual" | "html" | "preview";
@@ -149,7 +150,12 @@ export default function EmailCampaignEditor({
 
     const selectedRecipients = recipients
       .filter((r) => selectedIds.has(r.id))
-      .map((r) => ({ id: r.id, email: r.email }));
+      .map((r) => ({
+        id: r.id,
+        email: r.email,
+        label: r.label,
+        ...(r.accreditation_url ? { accreditation_url: r.accreditation_url } : {}),
+      }));
 
     try {
       const res = await fetch(sendEndpoint, {

@@ -136,10 +136,13 @@ export async function POST(
         }
       }
 
-      // Upsert into guest_voters pool in batches of 200
+      // Upsert into guest_voters pool (handles both matric-bearing rows and email-only rows cleanly)
       const voterIds: string[] = [];
-      for (let i = 0; i < deduplicatedVoters.length; i += 200) {
-        const chunk = deduplicatedVoters.slice(i, i + 200);
+      const withMatric = deduplicatedVoters.filter((v) => Boolean(v.matric_number));
+      const emailOnly = deduplicatedVoters.filter((v) => !v.matric_number);
+
+      for (let i = 0; i < withMatric.length; i += 200) {
+        const chunk = withMatric.slice(i, i + 200);
         const { data, error } = await supabase
           .from("guest_voters")
           .upsert(chunk, { onConflict: "matric_number" })
@@ -148,14 +151,55 @@ export async function POST(
         if (data) voterIds.push(...data.map((r) => r.id));
       }
 
+      if (emailOnly.length > 0) {
+        const existingByEmail = new Map<string, { id: string; level: string | null; department: string | null; constituency: string | null }>();
+        const emails = emailOnly.map((v) => v.email);
+        for (let i = 0; i < emails.length; i += 200) {
+          const emailChunk = emails.slice(i, i + 200);
+          const { data: existingRows, error: exErr } = await supabase
+            .from("guest_voters")
+            .select("id, email, level, department, constituency")
+            .in("email", emailChunk);
+          if (exErr) return NextResponse.json({ error: exErr.message }, { status: 500 });
+          for (const row of existingRows || []) {
+            if (row.email) existingByEmail.set(String(row.email).toLowerCase(), row);
+          }
+        }
+
+        const toInsert: typeof emailOnly = [];
+        for (const v of emailOnly) {
+          const existing = existingByEmail.get(v.email);
+          if (existing) {
+            voterIds.push(existing.id);
+            const patch: Record<string, string> = {};
+            if (v.level && !existing.level) patch.level = v.level;
+            if (v.department && !existing.department) patch.department = v.department;
+            if (v.constituency && !existing.constituency) patch.constituency = v.constituency;
+            if (Object.keys(patch).length > 0) {
+              await supabase.from("guest_voters").update(patch).eq("id", existing.id);
+            }
+          } else {
+            toInsert.push(v);
+          }
+        }
+
+        for (let i = 0; i < toInsert.length; i += 200) {
+          const chunk = toInsert.slice(i, i + 200);
+          const { data, error } = await supabase.from("guest_voters").insert(chunk).select("id");
+          if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+          if (data) voterIds.push(...data.map((r) => r.id));
+        }
+      }
+
       // Assign to this election in batches of 200
-      const assignments = voterIds.map((vId) => ({ election_id: id, voter_id: vId }));
+      const uniqueIds = Array.from(new Set(voterIds));
+      const assignments = uniqueIds.map((vId) => ({ election_id: id, voter_id: vId }));
       let assignedTotal = 0;
       for (let i = 0; i < assignments.length; i += 200) {
         const chunk = assignments.slice(i, i + 200);
         const { data, error } = await supabase
           .from("guest_election_voter_assignments")
-          .upsert(chunk, { onConflict: "election_id,voter_id" })
+          .upsert(chunk, { onConflict: "election_id,voter_id", ignoreDuplicates: true })
           .select("id");
         if (error) return NextResponse.json({ error: error.message }, { status: 500 });
         assignedTotal += data?.length || chunk.length;
@@ -168,8 +212,84 @@ export async function POST(
       }, { status: 201 });
     }
 
-    // ── JSON handling (voter_ids or assign_all) ──
+    // ── JSON handling (single voter creation+assignment, voter_ids, or assign_all) ──
     const body = await req.json();
+
+    if (body.voter && typeof body.voter === "object") {
+      const v = body.voter as Record<string, unknown>;
+      const cleanName = String(v.name ?? "").trim();
+      const cleanEmail = String(v.email ?? "").trim().toLowerCase();
+      const cleanMatric = String(v.matric_number ?? "").trim() ? String(v.matric_number).trim().toUpperCase() : null;
+      const cleanLevel = String(v.level ?? "").trim() || null;
+      const cleanDept = String(v.department ?? "").trim() || null;
+      const cleanConstituency = String(v.constituency ?? "").trim() || null;
+
+      if (!cleanName || !cleanEmail) {
+        return NextResponse.json({ error: "Name and email are required" }, { status: 400 });
+      }
+
+      let voterId: string | null = null;
+      const { data: byEmail } = await supabase
+        .from("guest_voters")
+        .select("id, matric_number")
+        .ilike("email", cleanEmail)
+        .limit(1)
+        .maybeSingle();
+
+      if (byEmail) {
+        voterId = byEmail.id;
+        const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
+        if (cleanLevel) patch.level = cleanLevel;
+        if (cleanDept) patch.department = cleanDept;
+        if (cleanConstituency) patch.constituency = cleanConstituency;
+        if (cleanMatric && !byEmail.matric_number) patch.matric_number = cleanMatric;
+        await supabase.from("guest_voters").update(patch).eq("id", voterId);
+      } else if (cleanMatric) {
+        const { data: byMatric } = await supabase
+          .from("guest_voters")
+          .select("id")
+          .eq("matric_number", cleanMatric)
+          .limit(1)
+          .maybeSingle();
+
+        if (byMatric) {
+          return NextResponse.json(
+            { error: `A voter with matric number ${cleanMatric} already exists with a different email.` },
+            { status: 409 }
+          );
+        }
+      }
+
+      if (!voterId) {
+        const { data: inserted, error: insErr } = await supabase
+          .from("guest_voters")
+          .insert({
+            name: cleanName,
+            matric_number: cleanMatric,
+            email: cleanEmail,
+            level: cleanLevel,
+            department: cleanDept,
+            constituency: cleanConstituency,
+          })
+          .select("id")
+          .single();
+
+        if (insErr) {
+          return NextResponse.json({ error: insErr.message }, { status: 500 });
+        }
+        voterId = inserted.id;
+      }
+
+      const { error: assignErr } = await supabase
+        .from("guest_election_voter_assignments")
+        .upsert(
+          [{ election_id: id, voter_id: voterId }],
+          { onConflict: "election_id,voter_id", ignoreDuplicates: true }
+        );
+      if (assignErr) return NextResponse.json({ error: assignErr.message }, { status: 500 });
+
+      return NextResponse.json({ voter_id: voterId, assigned: 1 }, { status: 201 });
+    }
 
     if (body.assign_all) {
       // Fetch all voters in the pool past the 1,000 row cap using loop pagination
@@ -278,6 +398,53 @@ export async function DELETE(
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     return NextResponse.json({ success: true });
+  } catch {
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  }
+}
+
+/**
+ * PATCH /api/guest/elections/[id]/voters - update accreditation status for a guest voter or all voters in this election
+ * Body: { voter_id: string, is_accredited: boolean } OR { accredit_all: true }
+ */
+export async function PATCH(
+  req: NextRequest,
+  { params }: RouteContext
+) {
+  try {
+    const { id } = await params;
+    const block = await requireSessionAndGuestElectionUnlock(req, id);
+    if (block) return block;
+
+    const body = await req.json();
+
+    if (body.accredit_all === true) {
+      const now = new Date().toISOString();
+      const { error } = await supabase
+        .from("guest_election_voter_assignments")
+        .update({ is_accredited: true, accredited_at: now })
+        .eq("election_id", id)
+        .eq("is_accredited", false);
+      if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+      return NextResponse.json({ success: true });
+    }
+
+    const voterId = typeof body.voter_id === "string" ? body.voter_id.trim() : "";
+    if (!voterId || typeof body.is_accredited !== "boolean") {
+      return NextResponse.json({ error: "voter_id and boolean is_accredited are required" }, { status: 400 });
+    }
+
+    const { error } = await supabase
+      .from("guest_election_voter_assignments")
+      .update({
+        is_accredited: body.is_accredited,
+        accredited_at: body.is_accredited ? new Date().toISOString() : null,
+      })
+      .eq("election_id", id)
+      .eq("voter_id", voterId);
+
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ success: true, is_accredited: body.is_accredited });
   } catch {
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }

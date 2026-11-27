@@ -89,6 +89,7 @@ export async function POST(req: NextRequest) {
         hide_live_results_from_admin: Boolean(body.hide_live_results_from_admin),
         voter_auth_type: body.voter_auth_type === "email" ? "email" : "matric",
         election_type: electionType,
+        require_accreditation: Boolean(body.require_accreditation),
       })
       .select()
       .single();

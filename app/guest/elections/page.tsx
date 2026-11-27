@@ -41,6 +41,7 @@ import {
 } from "@tabler/icons-react";
 import VoterPicker from "@/components/VoterPicker";
 import EligibilitySelector from "@/components/EligibilitySelector";
+import EmailCampaignEditor, { Recipient } from "@/components/EmailCampaignEditor";
 import MediaPickerModal from "@/components/cms/MediaPickerModal";
 import GlitterConfetti from "@/components/GlitterConfetti";
 import jsPDF from "jspdf";
@@ -69,6 +70,7 @@ interface Election {
   show_live_voter_names: boolean;
   voter_auth_type?: "matric" | "email";
   election_type?: "executive" | "legislative" | "both";
+  require_accreditation?: boolean;
   election_date: string | null;
   start_time: string | null;
   end_time: string | null;
@@ -132,6 +134,9 @@ interface Voter {
   department: string | null;
   constituency?: string | null;
   has_voted: boolean;
+  is_accredited?: boolean;
+  accredited_at?: string | null;
+  accreditation_token?: string | null;
   assigned_at: string;
 }
 
@@ -260,6 +265,7 @@ export default function GuestElectionsPage() {
   const [newAccessPassword, setNewAccessPassword] = useState("");
   const [newAccessPasswordConfirm, setNewAccessPasswordConfirm] = useState("");
   const [newHideResults, setNewHideResults] = useState(false);
+  const [newRequireAccreditation, setNewRequireAccreditation] = useState(false);
   const [newVoterAuthType, setNewVoterAuthType] = useState<"matric" | "email">("matric");
   const [newElectionType, setNewElectionType] = useState<"executive" | "legislative" | "both">("executive");
   const [passwordGateElectionId, setPasswordGateElectionId] = useState<string | null>(null);
@@ -355,6 +361,7 @@ export default function GuestElectionsPage() {
           hide_live_results_from_admin: newHideResults,
           voter_auth_type: newVoterAuthType,
           election_type: newElectionType,
+          require_accreditation: newRequireAccreditation,
         }),
       });
       if (res.ok) {
@@ -382,6 +389,7 @@ export default function GuestElectionsPage() {
         setNewAccessPassword("");
         setNewAccessPasswordConfirm("");
         setNewHideResults(false);
+        setNewRequireAccreditation(false);
         setNewVoterAuthType("matric");
         setNewElectionType("executive");
         setCreateError("");
@@ -824,6 +832,33 @@ export default function GuestElectionsPage() {
                       </div>
                     </div>
 
+                    {/* Email-Click Accreditation Toggle */}
+                    <div>
+                      <div className="flex items-start justify-between gap-4 p-4 rounded-xl border border-gray-200 dark:border-transparent bg-gray-50/50 dark:bg-[#1a1a32]">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2">
+                            <IconCircleCheck size={14} className="text-teal-600 dark:text-teal-400" />
+                            <label htmlFor="guest-require-accreditation-toggle" className="text-xs font-bold text-gray-900 dark:text-white cursor-pointer">
+                              Require Email-Click Accreditation
+                            </label>
+                          </div>
+                          <p className="text-xs text-gray-500 dark:text-gray-400">
+                            When enabled, voters uploaded to this election receive a unique accreditation link via email and must click it before they can authenticate and vote.
+                          </p>
+                        </div>
+                        <label className="relative inline-flex items-center cursor-pointer shrink-0 mt-0.5">
+                          <input
+                            id="guest-require-accreditation-toggle"
+                            type="checkbox"
+                            checked={newRequireAccreditation}
+                            onChange={(e) => setNewRequireAccreditation(e.target.checked)}
+                            className="sr-only peer"
+                          />
+                          <div className="w-11 h-6 bg-gray-200 dark:bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-teal-600"></div>
+                        </label>
+                      </div>
+                    </div>
+
                     {/* Schedule Fields */}
                     <div>
                       <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
@@ -946,6 +981,11 @@ export default function GuestElectionsPage() {
                             Exec &amp; Legislative
                           </span>
                         ) : null}
+                        {election.require_accreditation && (
+                          <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 shrink-0">
+                            Accreditation
+                          </span>
+                        )}
                         {election.status === "Completed" && hideCompletedElections && (
                           <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 flex items-center gap-1 shrink-0" title="Completed elections hidden on guest portal">
                             <IconEyeOff size={10} /> Hidden on portal
@@ -1162,6 +1202,8 @@ function ElectionDetail({
   const [savingElectionType, setSavingElectionType] = useState(false);
   const [showLiveVoterNames, setShowLiveVoterNames] = useState(election.show_live_voter_names ?? true);
   const [savingPrivacy, setSavingPrivacy] = useState(false);
+  const [requireAccreditation, setRequireAccreditation] = useState(election.require_accreditation ?? false);
+  const [savingAccreditation, setSavingAccreditation] = useState(false);
   const [isHidden, setIsHidden] = useState(election.is_hidden ?? false);
   const [savingIsHidden, setSavingIsHidden] = useState(false);
   const [savingControl, setSavingControl] = useState(false);
@@ -1178,6 +1220,7 @@ function ElectionDetail({
     setIsOpen(election.is_open ?? false);
     setElectionType(election.election_type || "executive");
     setShowLiveVoterNames(election.show_live_voter_names ?? true);
+    setRequireAccreditation(election.require_accreditation ?? false);
     setIsHidden(election.is_hidden ?? false);
     if (!editingSchedule) {
       setSchedDate(election.election_date || "");
@@ -1285,6 +1328,28 @@ function ElectionDetail({
       setShowLiveVoterNames(!next);
     } finally {
       setSavingPrivacy(false);
+    }
+  };
+
+  const handleToggleRequireAccreditation = async () => {
+    const next = !requireAccreditation;
+    setRequireAccreditation(next);
+    setSavingAccreditation(true);
+    try {
+      const res = await fetch(`/api/guest/elections/${election.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", ...electionAuthHeaders(election.id) },
+        body: JSON.stringify({ require_accreditation: next }),
+      });
+      if (!res.ok) {
+        setRequireAccreditation(!next);
+      } else {
+        onRefresh();
+      }
+    } catch {
+      setRequireAccreditation(!next);
+    } finally {
+      setSavingAccreditation(false);
     }
   };
 
@@ -1425,6 +1490,26 @@ function ElectionDetail({
             >
               {showLiveVoterNames ? <IconToggleRight size={16} /> : <IconToggleLeft size={16} />}
               {showLiveVoterNames ? "Names On" : "Names Off"}
+            </button>
+          </div>
+          <div className="mt-5 pt-5 border-t border-gray-100 dark:border-gray-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-widest">Email-Click Accreditation</h3>
+              <p className="mt-1 text-xs sm:text-sm font-medium text-gray-500 dark:text-gray-400">
+                Require voters to click their unique accreditation link sent by email before they can log in to vote.
+              </p>
+            </div>
+            <button
+              onClick={handleToggleRequireAccreditation}
+              disabled={savingAccreditation}
+              className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-black uppercase tracking-wider transition-all self-start sm:self-auto shrink-0 cursor-pointer ${
+                requireAccreditation
+                  ? "bg-teal-50 text-teal-700 hover:bg-teal-100 dark:bg-teal-950/40 dark:text-teal-300"
+                  : "bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-[#1a1a32] dark:text-gray-400"
+              } ${savingAccreditation ? "opacity-50 cursor-not-allowed" : ""}`}
+            >
+              {requireAccreditation ? <IconToggleRight size={16} /> : <IconToggleLeft size={16} />}
+              {requireAccreditation ? "Required" : "Not Required"}
             </button>
           </div>
         </div>
@@ -1604,6 +1689,8 @@ function ElectionDetail({
         {tab === "voters" && (
           <VotersTab
             electionId={election.id}
+            electionTitle={election.title}
+            requireAccreditation={requireAccreditation}
             voters={election.voters}
             ballotsCounted={election.ballots_counted}
             onRefresh={onRefresh}
@@ -2767,24 +2854,87 @@ function CandidatesTab({
 /* ── Voters Tab ── */
 function VotersTab({
   electionId,
+  electionTitle,
+  requireAccreditation,
   voters,
   ballotsCounted,
   onRefresh,
 }: {
   electionId: string;
+  electionTitle: string;
+  requireAccreditation: boolean;
   voters: Voter[];
   ballotsCounted?: number;
   onRefresh: () => void;
 }) {
   const [showPicker, setShowPicker] = useState(false);
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [showEmailEditor, setShowEmailEditor] = useState(false);
+  const [newVoter, setNewVoter] = useState({ name: "", matric_number: "", email: "", level: "", department: "", constituency: "" });
+  const [addingVoter, setAddingVoter] = useState(false);
+  const [addVoterError, setAddVoterError] = useState("");
   const [search, setSearch] = useState("");
-  const [votedFilter, setVotedFilter] = useState<"all" | "voted" | "not_voted">("all");
+  const [votedFilter, setVotedFilter] = useState<"all" | "voted" | "not_voted" | "accredited" | "pending_accreditation">("all");
   const [sortVotedFirst, setSortVotedFirst] = useState(true);
   const [assigningAll, setAssigningAll] = useState(false);
   const [uploadingExcel, setUploadingExcel] = useState(false);
+  const [sendingAccreditation, setSendingAccreditation] = useState(false);
+  const [togglingAccredId, setTogglingAccredId] = useState<string | null>(null);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
 
   const assignedVoterIds = useMemo(() => new Set(voters.map((v) => v.voter_id)), [voters]);
+
+  const accreditedCount = useMemo(() => voters.filter((v) => v.is_accredited).length, [voters]);
+  const pendingAccredCount = voters.length - accreditedCount;
+
+  const siteBaseUrl =
+    typeof window !== "undefined"
+      ? process.env.NEXT_PUBLIC_SITE_URL || "https://speui.org"
+      : "https://speui.org";
+
+  const electionRecipients: Recipient[] = useMemo(
+    () =>
+      voters
+        .filter((v) => v.email || (v as any).guest_voters?.email)
+        .map((v) => {
+          const email = v.email || (v as any).guest_voters?.email || "";
+          const name = v.name || (v as any).guest_voters?.name || "";
+          const level = v.level || (v as any).guest_voters?.level || null;
+          const dept = v.department || (v as any).guest_voters?.department || null;
+          const constituency = v.constituency || (v as any).guest_voters?.constituency || null;
+          return {
+            id: v.voter_id,
+            email,
+            label: name,
+            sublabel:
+              [
+                level ? `${level} Level` : null,
+                dept,
+                constituency ? `Constituency ${constituency}` : null,
+              ]
+                .filter(Boolean)
+                .join(" · ") || undefined,
+            badge: requireAccreditation
+              ? v.is_accredited
+                ? "Accredited"
+                : "Pending"
+              : v.has_voted
+                ? "Voted"
+                : level || undefined,
+            badgeColor: requireAccreditation
+              ? v.is_accredited
+                ? ("green" as const)
+                : ("amber" as const)
+              : v.has_voted
+                ? ("green" as const)
+                : ("blue" as const),
+            accreditation_url: v.accreditation_token
+              ? `${siteBaseUrl.replace(/\/+$/, "")}/programs/guest-electoral-session/${electionId}/accredit?token=${encodeURIComponent(v.accreditation_token)}`
+              : undefined,
+          };
+        }),
+    [voters, requireAccreditation, electionId, siteBaseUrl]
+  );
 
   const handleAssign = async (voterIds: string[]) => {
     await fetch(`/api/guest/elections/${electionId}/voters`, {
@@ -2794,6 +2944,41 @@ function VotersTab({
     });
     setShowPicker(false);
     onRefresh();
+  };
+
+  const handleAddSingleVoter = async () => {
+    if (!newVoter.name.trim() || !newVoter.email.trim()) return;
+    setAddVoterError("");
+    setAddingVoter(true);
+    try {
+      const res = await fetch(`/api/guest/elections/${electionId}/voters`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...electionAuthHeaders(electionId) },
+        body: JSON.stringify({
+          voter: {
+            name: newVoter.name.trim(),
+            matric_number: newVoter.matric_number.trim() || null,
+            email: newVoter.email.trim(),
+            level: newVoter.level.trim() || null,
+            department: newVoter.department.trim() || null,
+            constituency: newVoter.constituency.trim() || null,
+          },
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setNewVoter({ name: "", matric_number: "", email: "", level: "", department: "", constituency: "" });
+        setShowAddForm(false);
+        setActionMessage("Voter added and assigned to this election.");
+        onRefresh();
+      } else {
+        setAddVoterError(data.error || "Failed to add voter");
+      }
+    } catch {
+      setAddVoterError("Network error while adding voter");
+    } finally {
+      setAddingVoter(false);
+    }
   };
 
   const handleAssignAll = async () => {
@@ -2845,6 +3030,69 @@ function VotersTab({
     }
   };
 
+  const handleSendAccreditationEmails = async (specificVoterIds?: string[]) => {
+    const count = specificVoterIds ? specificVoterIds.length : pendingAccredCount;
+    if (count <= 0) {
+      await showAlert("All assigned voters are already accredited.");
+      return;
+    }
+    const confirmMsg = specificVoterIds
+      ? "Send a one-click accreditation link email to this voter?"
+      : `Send personalized accreditation link emails to ${count} unaccredited voter${count !== 1 ? "s" : ""}?`;
+    if (!(await showConfirm(confirmMsg))) return;
+
+    setSendingAccreditation(true);
+    setActionMessage(null);
+    try {
+      const res = await fetch(`/api/guest/elections/${electionId}/accreditation-emails`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...electionAuthHeaders(electionId) },
+        body: JSON.stringify(
+          specificVoterIds ? { voter_ids: specificVoterIds } : { mode: "unaccredited" }
+        ),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setActionMessage(`Queued ${data.queued} accreditation email${data.queued !== 1 ? "s" : ""} for delivery.`);
+        void (async () => {
+          for (let i = 0; i < 30; i++) {
+            const p = await fetch("/api/guest/email-queue/process?limit=30", { method: "POST" }).catch(() => null);
+            if (!p || !p.ok) break;
+            const pd = await p.json().catch(() => ({}));
+            if ((pd.remaining ?? 0) <= 0 || ((pd.sent || 0) + (pd.failed || 0)) === 0) break;
+          }
+        })();
+      } else {
+        await showAlert(data.error || "Failed to send accreditation emails");
+      }
+    } catch {
+      await showAlert("Network error while sending accreditation emails");
+    } finally {
+      setSendingAccreditation(false);
+    }
+  };
+
+  const handleToggleVoterAccreditation = async (voter: Voter) => {
+    setTogglingAccredId(voter.voter_id);
+    try {
+      const res = await fetch(`/api/guest/elections/${electionId}/voters`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", ...electionAuthHeaders(electionId) },
+        body: JSON.stringify({ voter_id: voter.voter_id, is_accredited: !voter.is_accredited }),
+      });
+      if (res.ok) {
+        onRefresh();
+      } else {
+        const d = await res.json().catch(() => ({}));
+        await showAlert(d.error || "Failed to update accreditation status");
+      }
+    } catch {
+      await showAlert("Failed to update accreditation status");
+    } finally {
+      setTogglingAccredId(null);
+    }
+  };
+
   const handleUnassign = async (voterId: string) => {
     await fetch(`/api/guest/elections/${electionId}/voters?voter_id=${voterId}`, {
       method: "DELETE",
@@ -2871,6 +3119,10 @@ function VotersTab({
       result = result.filter((v) => v.has_voted);
     } else if (votedFilter === "not_voted") {
       result = result.filter((v) => !v.has_voted);
+    } else if (votedFilter === "accredited") {
+      result = result.filter((v) => Boolean(v.is_accredited));
+    } else if (votedFilter === "pending_accreditation") {
+      result = result.filter((v) => !v.is_accredited);
     }
 
     if (search) {
@@ -2879,7 +3131,8 @@ function VotersTab({
         const name = (v.name || (v as any).guest_voters?.name || "").toLowerCase();
         const matric = (v.matric_number || (v as any).guest_voters?.matric_number || "").toLowerCase();
         const email = (v.email || (v as any).guest_voters?.email || "").toLowerCase();
-        return name.includes(q) || matric.includes(q) || email.includes(q);
+        const constituency = (v.constituency || (v as any).guest_voters?.constituency || "").toLowerCase();
+        return name.includes(q) || matric.includes(q) || email.includes(q) || constituency.includes(q);
       });
     }
 
@@ -2892,40 +3145,87 @@ function VotersTab({
 
     return result;
   }, [voters, votedFilter, search, sortVotedFirst]);
+
   const aggregateVoted =
     typeof ballotsCounted === "number" && Number.isFinite(ballotsCounted) ? ballotsCounted : rollVotedCount;
   const turnoutRatio =
     voters.length > 0 ? Math.min(Math.max(aggregateVoted / voters.length, 0), 1) : 0;
-  const ledgerMismatch =
-    typeof ballotsCounted === "number" &&
-    Number.isFinite(ballotsCounted) &&
-    ballotsCounted !== rollVotedCount;
+  const accredRatio =
+    voters.length > 0 ? Math.min(Math.max(accreditedCount / voters.length, 0), 1) : 0;
+
+  if (showEmailEditor) {
+    return (
+      <div className="space-y-4">
+        <button
+          type="button"
+          onClick={() => setShowEmailEditor(false)}
+          className="flex items-center gap-2 text-gray-500 hover:text-gray-700 dark:text-gray-300 font-bold text-sm transition-colors cursor-pointer"
+        >
+          <IconArrowLeft size={16} /> Back to {electionTitle} Voters
+        </button>
+        <EmailCampaignEditor
+          title={`Email Voters — ${electionTitle}`}
+          subtitle={
+            requireAccreditation
+              ? "Send a custom email strictly to voters assigned to this guest election. You can use {{VOTER_NAME}} and {{ACCREDITATION_URL}} placeholders."
+              : "Send an email strictly to voters assigned to this guest election. You can use {{VOTER_NAME}} to personalize."
+          }
+          source={`guest-election-voters:${electionId}`}
+          recipients={electionRecipients}
+          loadingRecipients={false}
+          recipientCountLabel={`${electionRecipients.length} voter${electionRecipients.length !== 1 ? "s" : ""} assigned to ${electionTitle}`}
+          includeUnsubscribe={false}
+          sendEndpoint="/api/guest/email-queue/send"
+          mediaEndpoint="/api/guest/media"
+          onSendComplete={() => setShowEmailEditor(false)}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
       {/* Actions bar */}
       <div className="bg-white dark:bg-[#131326] p-4 sm:p-6 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div>
-            <h3 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-widest mb-1">Assigned Voters</h3>
-            <p className="text-xs text-gray-400 font-medium">
-              Pick voters from the global pool or upload an Excel roster directly.
-              {voters.length > 0 && ` ${aggregateVoted} of ${voters.length} have voted.`}
-            </p>
-            {actionMessage && (
-              <p className="text-xs text-emerald-600 dark:text-emerald-400 font-bold mt-1">
-                {actionMessage}
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+              <h3 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-widest mb-1">Assigned Voters</h3>
+              <p className="text-xs text-gray-400 font-medium">
+                Add voters directly, upload an Excel roster, pick from the global pool, or email voters registered specifically for this election.
+                {voters.length > 0 && ` ${aggregateVoted} of ${voters.length} have voted.`}
               </p>
+              {actionMessage && (
+                <p className="text-xs text-emerald-600 dark:text-emerald-400 font-bold mt-1">
+                  {actionMessage}
+                </p>
+              )}
+            </div>
+            {voters.length > 0 && (
+              <button
+                onClick={handleClearAll}
+                className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-red-400 hover:text-red-600 transition-colors px-2 py-1 shrink-0 cursor-pointer"
+              >
+                <IconTrash size={14} /> Clear All
+              </button>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
+
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
             <button
-              onClick={handleAssignAll}
-              disabled={assigningAll}
-              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-emerald-600 text-white px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm hover:bg-emerald-700 transition-colors shadow-lg shadow-emerald-200 dark:shadow-none shrink-0 disabled:opacity-50 cursor-pointer"
+              type="button"
+              onClick={() => setShowEmailEditor(true)}
+              disabled={electionRecipients.length === 0}
+              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition-colors shrink-0 disabled:opacity-40 cursor-pointer"
             >
-              {assigningAll ? <IconLoader2 size={16} className="animate-spin" /> : <IconUsers size={16} />}
-              Assign All from Pool
+              <IconMail size={16} /> Send Email
+            </button>
+            <button
+              type="button"
+              onClick={() => { setShowAddForm((prev) => !prev); setAddVoterError(""); }}
+              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-blue-600 text-white px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200 dark:shadow-none shrink-0 cursor-pointer"
+            >
+              <IconPlus size={16} /> Add Voter
             </button>
             <label className="flex-1 sm:flex-initial flex items-center justify-center gap-2 cursor-pointer bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-300 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm hover:bg-blue-100 dark:hover:bg-blue-900/40 transition-colors shrink-0">
               <IconUpload size={16} />
@@ -2943,36 +3243,174 @@ function VotersTab({
               />
             </label>
             <button
+              type="button"
               onClick={() => setShowPicker(true)}
-              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-blue-600 text-white px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200 dark:shadow-none shrink-0 cursor-pointer"
+              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm hover:bg-indigo-100 dark:hover:bg-indigo-900/40 transition-colors shrink-0 cursor-pointer"
             >
               <IconUserPlus size={16} /> Select From Pool
             </button>
-            {voters.length > 0 && (
+            <button
+              type="button"
+              onClick={handleAssignAll}
+              disabled={assigningAll}
+              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-gray-100 dark:bg-[#1a1a32] text-gray-700 dark:text-gray-200 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors shrink-0 disabled:opacity-50 cursor-pointer"
+            >
+              {assigningAll ? <IconLoader2 size={16} className="animate-spin" /> : <IconUsers size={16} />}
+              Assign All from Pool
+            </button>
+            {requireAccreditation && voters.length > 0 && (
               <button
-                onClick={handleClearAll}
-                className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-red-400 hover:text-red-600 transition-colors px-2 py-2 cursor-pointer"
+                type="button"
+                onClick={() => handleSendAccreditationEmails()}
+                disabled={sendingAccreditation || pendingAccredCount === 0}
+                className="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-teal-600 text-white px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm hover:bg-teal-700 transition-colors shadow-lg shadow-teal-200/50 dark:shadow-none shrink-0 disabled:opacity-50 cursor-pointer"
               >
-                <IconTrash size={14} /> Clear All
+                {sendingAccreditation ? <IconLoader2 size={16} className="animate-spin" /> : <IconCircleCheck size={16} />}
+                Send Accreditation Links ({pendingAccredCount})
               </button>
             )}
           </div>
+
+          <p className="text-[11px] text-gray-400">
+            Excel columns: <span className="font-semibold">name, email</span> (required); <span className="font-semibold">matric, level, department, constituency</span> (optional).
+          </p>
         </div>
 
-        {/* Voted progress */}
+        {/* Inline Add Voter Form (Election-Scoped) */}
+        <AnimatePresence>
+          {showAddForm && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              className="overflow-hidden"
+            >
+              <div className="mt-5 pt-5 border-t border-gray-100 dark:border-gray-800/60 space-y-4">
+                <h4 className="text-xs font-black text-gray-900 dark:text-white uppercase tracking-widest flex items-center gap-2">
+                  <IconUserPlus size={14} className="text-blue-500" /> Add Voter Directly to This Election
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  <div>
+                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Name *</label>
+                    <input
+                      type="text"
+                      value={newVoter.name}
+                      onChange={(e) => setNewVoter({ ...newVoter, name: e.target.value })}
+                      placeholder="Full name"
+                      className="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Email *</label>
+                    <input
+                      type="email"
+                      value={newVoter.email}
+                      onChange={(e) => setNewVoter({ ...newVoter, email: e.target.value })}
+                      placeholder="student@example.com"
+                      className="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Matric Number (Optional)</label>
+                    <input
+                      type="text"
+                      value={newVoter.matric_number}
+                      onChange={(e) => setNewVoter({ ...newVoter, matric_number: e.target.value })}
+                      placeholder="e.g. 220123"
+                      className="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Level</label>
+                    <input
+                      type="text"
+                      value={newVoter.level}
+                      onChange={(e) => setNewVoter({ ...newVoter, level: e.target.value })}
+                      placeholder="e.g. 300"
+                      className="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Department</label>
+                    <input
+                      type="text"
+                      value={newVoter.department}
+                      onChange={(e) => setNewVoter({ ...newVoter, department: e.target.value })}
+                      placeholder="Optional"
+                      className="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Constituency</label>
+                    <input
+                      type="text"
+                      value={newVoter.constituency}
+                      onChange={(e) => setNewVoter({ ...newVoter, constituency: e.target.value })}
+                      placeholder="e.g. A1, B2"
+                      className="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none"
+                    />
+                  </div>
+                </div>
+                {addVoterError && (
+                  <div className="flex items-center gap-2 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 p-3 rounded-xl text-xs font-semibold">
+                    <IconAlertCircle size={14} /> {addVoterError}
+                  </div>
+                )}
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => { setShowAddForm(false); setAddVoterError(""); }}
+                    className="px-4 py-2 rounded-xl text-xs font-bold text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleAddSingleVoter}
+                    disabled={!newVoter.name.trim() || !newVoter.email.trim() || addingVoter}
+                    className="flex items-center gap-1.5 bg-blue-600 text-white px-5 py-2 rounded-xl text-xs font-bold hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+                  >
+                    {addingVoter ? <IconLoader2 size={14} className="animate-spin" /> : <IconPlus size={14} />}
+                    Add &amp; Assign Voter
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Progress bars */}
         {voters.length > 0 && (
-          <div className="mt-4">
-            <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Voting Progress</span>
-              <span className="text-xs font-bold text-gray-500 dark:text-gray-400">
-                {aggregateVoted}/{voters.length} ({Math.round(turnoutRatio * 100)}%)
-              </span>
-            </div>
-            <div className="w-full h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-blue-500 rounded-full transition-all duration-500"
-                style={{ width: `${turnoutRatio * 100}%` }}
-              />
+          <div className={`mt-4 grid grid-cols-1 ${requireAccreditation ? "sm:grid-cols-2 gap-4" : ""}`}>
+            {requireAccreditation && (
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-[10px] font-black text-teal-600 dark:text-teal-400 uppercase tracking-widest">Accreditation Progress</span>
+                  <span className="text-xs font-bold text-gray-500 dark:text-gray-400">
+                    {accreditedCount}/{voters.length} ({Math.round(accredRatio * 100)}%)
+                  </span>
+                </div>
+                <div className="w-full h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-teal-500 rounded-full transition-all duration-500"
+                    style={{ width: `${accredRatio * 100}%` }}
+                  />
+                </div>
+              </div>
+            )}
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Voting Progress</span>
+                <span className="text-xs font-bold text-gray-500 dark:text-gray-400">
+                  {aggregateVoted}/{voters.length} ({Math.round(turnoutRatio * 100)}%)
+                </span>
+              </div>
+              <div className="w-full h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-blue-500 rounded-full transition-all duration-500"
+                  style={{ width: `${turnoutRatio * 100}%` }}
+                />
+              </div>
             </div>
           </div>
         )}
@@ -3001,6 +3439,32 @@ function VotersTab({
                 >
                   All ({voters.length})
                 </button>
+                {requireAccreditation && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setVotedFilter("accredited")}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                        votedFilter === "accredited"
+                          ? "bg-teal-600 text-white shadow-sm"
+                          : "bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100"
+                      }`}
+                    >
+                      Accredited ({accreditedCount})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setVotedFilter("pending_accreditation")}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                        votedFilter === "pending_accreditation"
+                          ? "bg-amber-600 text-white shadow-sm"
+                          : "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 hover:bg-amber-100"
+                      }`}
+                    >
+                      Pending ({pendingAccredCount})
+                    </button>
+                  </>
+                )}
                 <button
                   type="button"
                   onClick={() => setVotedFilter("voted")}
@@ -3042,7 +3506,7 @@ function VotersTab({
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search by name, matric, or email..."
+                  placeholder="Search by name, matric, email, or constituency..."
                   className="w-full pl-11 pr-10 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-white dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                 />
                 {search && (
@@ -3059,7 +3523,7 @@ function VotersTab({
           <div className="text-center py-16 px-6">
             <IconUsers size={32} className="mx-auto text-gray-200 dark:text-gray-700 mb-3" />
             <p className="text-gray-400 font-bold text-sm">No voters assigned yet</p>
-            <p className="text-gray-300 dark:text-gray-600 text-xs mt-1">Click &quot;Assign Voters&quot; to pick from the global voter pool.</p>
+            <p className="text-gray-300 dark:text-gray-600 text-xs mt-1">Add a voter directly, upload an Excel file, or pick from the global voter pool.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -3070,6 +3534,10 @@ function VotersTab({
                   <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Matric</th>
                   <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Email</th>
                   <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Level</th>
+                  <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Constituency</th>
+                  {requireAccreditation && (
+                    <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Accredited</th>
+                  )}
                   <th
                     onClick={() => setSortVotedFirst((prev) => !prev)}
                     className="cursor-pointer select-none text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest hover:text-blue-600 transition-colors"
@@ -3086,6 +3554,7 @@ function VotersTab({
                   const matric = voter.matric_number || (voter as any).guest_voters?.matric_number || "-";
                   const email = voter.email || (voter as any).guest_voters?.email || "-";
                   const level = voter.level || (voter as any).guest_voters?.level || "-";
+                  const constituency = voter.constituency || (voter as any).guest_voters?.constituency || "-";
 
                   return (
                     <tr key={voter.assignment_id || voter.voter_id} className="border-b border-gray-50 dark:border-gray-800/40 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors group">
@@ -3093,6 +3562,37 @@ function VotersTab({
                       <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-medium text-gray-600 dark:text-gray-300">{matric}</td>
                       <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-medium text-gray-500 dark:text-gray-400">{email}</td>
                       <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-medium text-gray-500 dark:text-gray-400">{level}</td>
+                      <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-medium text-gray-500 dark:text-gray-400">{constituency}</td>
+                      {requireAccreditation && (
+                        <td className="px-4 sm:px-6 py-3 sm:py-3.5">
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              disabled={togglingAccredId === voter.voter_id}
+                              onClick={() => handleToggleVoterAccreditation(voter)}
+                              title={voter.is_accredited ? "Click to revoke accreditation" : "Click to manually accredit"}
+                              className={`text-[10px] font-bold px-2.5 py-1 rounded-full cursor-pointer transition-opacity ${
+                                voter.is_accredited
+                                  ? "bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300"
+                                  : "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300"
+                              } ${togglingAccredId === voter.voter_id ? "opacity-50" : ""}`}
+                            >
+                              {voter.is_accredited ? "Accredited" : "Pending"}
+                            </button>
+                            {!voter.is_accredited && email !== "-" && (
+                              <button
+                                type="button"
+                                disabled={sendingAccreditation}
+                                onClick={() => handleSendAccreditationEmails([voter.voter_id])}
+                                title="Send accreditation link email"
+                                className="p-1 rounded-lg text-gray-400 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/40 transition-colors cursor-pointer"
+                              >
+                                <IconMail size={13} />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      )}
                       <td className="px-4 sm:px-6 py-3 sm:py-3.5">
                         <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${voter.has_voted ? "bg-green-50 dark:bg-green-950/40 text-green-600 dark:text-green-400" : "bg-gray-100 dark:bg-[#1a1a32] text-gray-400 dark:text-gray-500"}`}>
                           {voter.has_voted ? "Yes" : "No"}

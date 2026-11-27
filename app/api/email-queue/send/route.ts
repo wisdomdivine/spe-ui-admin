@@ -32,11 +32,12 @@ export async function POST(req: NextRequest) {
     }
 
     const validRecipients = recipients
-      .filter((r: { id?: string; email?: string; label?: string; name?: string }) => r && typeof r.email === "string" && r.email.trim())
-      .map((r: { id?: string; email?: string; label?: string; name?: string }) => ({
+      .filter((r: { id?: string; email?: string; label?: string; name?: string; accreditation_url?: string }) => r && typeof r.email === "string" && r.email.trim())
+      .map((r: { id?: string; email?: string; label?: string; name?: string; accreditation_url?: string }) => ({
         id: r.id || r.email!.trim(),
         email: r.email!.trim(),
         label: r.label || r.name,
+        accreditation_url: typeof r.accreditation_url === "string" ? r.accreditation_url : undefined,
       }));
 
     if (validRecipients.length === 0) {

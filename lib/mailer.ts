@@ -179,6 +179,84 @@ export async function sendEmail({
    QUEUE-BASED EMAIL SYSTEM
    ═══════════════════════════════════════════════════════ */
 
+export function buildAccreditationEmailHtml({
+  electionTitle,
+  voterName,
+  accreditationUrl,
+  brandName = "SPE-UI Electoral Committee",
+  accentColor = "#2563eb",
+}: {
+  electionTitle: string;
+  voterName: string;
+  accreditationUrl: string;
+  brandName?: string;
+  accentColor?: string;
+}): string {
+  const esc = (s: string) =>
+    s
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+
+  const safeTitle = esc(electionTitle);
+  const safeName = esc(voterName || "Voter");
+  const safeBrand = esc(brandName);
+  const safeColor = /^#[0-9a-fA-F]{3,8}$/.test(accentColor) ? accentColor : "#2563eb";
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voter Accreditation — ${safeTitle}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f6fb;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#111827;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #e5e7eb;">
+          <tr>
+            <td style="background:${safeColor};padding:28px 32px;color:#ffffff;">
+              <p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;opacity:0.85;">${safeBrand}</p>
+              <h1 style="margin:0;font-size:22px;font-weight:800;line-height:1.25;">Voter Accreditation Required</h1>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:32px;">
+              <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">Hello <strong>${safeName}</strong>,</p>
+              <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#374151;">
+                You have been listed as an eligible voter for <strong>${safeTitle}</strong>. To complete your accreditation and unlock access to the voting booth, please click the button below:
+              </p>
+              <table role="presentation" cellspacing="0" cellpadding="0" style="margin:24px 0;">
+                <tr>
+                  <td align="center" style="border-radius:12px;background:${safeColor};">
+                    <a href="${accreditationUrl}" target="_blank" style="display:inline-block;padding:14px 28px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px;">
+                      Complete Accreditation →
+                    </a>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:20px 0 8px;font-size:12px;color:#6b7280;line-height:1.5;">
+                If the button does not work, copy and paste this link into your browser:
+              </p>
+              <p style="margin:0 0 20px;font-size:12px;word-break:break-all;color:${safeColor};">
+                <a href="${accreditationUrl}" style="color:${safeColor};">${accreditationUrl}</a>
+              </p>
+              <hr style="border:none;border-top:1px solid #f3f4f6;margin:24px 0;" />
+              <p style="margin:0;font-size:12px;color:#9ca3af;line-height:1.5;">
+                This accreditation link is unique to you — please do not share it with anyone else. Once you click it, your voter profile is immediately accredited for ${safeTitle}.
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
 /**
  * Enqueue emails into the email_queue table and return the batch_id.
  * The emails are NOT sent yet - call processQueue() after.
@@ -189,7 +267,7 @@ export async function enqueueEmails({
   html,
   source,
 }: {
-  recipients: { id: string; email: string }[];
+  recipients: { id: string; email: string; label?: string; accreditation_url?: string }[];
   subject: string;
   html: string;
   source: string;
@@ -199,7 +277,10 @@ export async function enqueueEmails({
 
   const rows = recipients.map((r) => {
     const unsubscribeUrl = `${baseUrl}/api/unsubscribe?id=${r.id}`;
-    const personalizedHtml = html.replace(/\{\{UNSUBSCRIBE_URL\}\}/g, unsubscribeUrl);
+    const personalizedHtml = html
+      .replace(/\{\{UNSUBSCRIBE_URL\}\}/g, unsubscribeUrl)
+      .replace(/\{\{VOTER_NAME\}\}/g, r.label || "Voter")
+      .replace(/\{\{ACCREDITATION_URL\}\}/g, r.accreditation_url || "");
 
     return {
       to_email: r.email,
@@ -213,8 +294,11 @@ export async function enqueueEmails({
     };
   });
 
-  const { error } = await supabase.from("email_queue").insert(rows);
-  if (error) throw new Error(`Failed to enqueue: ${error.message}`);
+  const BATCH_SIZE = 200;
+  for (let i = 0; i < rows.length; i += BATCH_SIZE) {
+    const { error } = await supabase.from("email_queue").insert(rows.slice(i, i + BATCH_SIZE));
+    if (error) throw new Error(`Failed to enqueue: ${error.message}`);
+  }
 
   return { batchId, queued: rows.length };
 }
@@ -417,7 +501,7 @@ export async function enqueueGuestEmails({
   html,
   source,
 }: {
-  recipients: { id: string; email: string; label?: string }[];
+  recipients: { id: string; email: string; label?: string; accreditation_url?: string }[];
   subject: string;
   html: string;
   source: string;
@@ -427,7 +511,10 @@ export async function enqueueGuestEmails({
 
   const rows = recipients.map((r) => {
     const unsubscribeUrl = `${baseUrl}/api/unsubscribe?id=${r.id}&guest=1`;
-    const personalizedHtml = html.replace(/\{\{UNSUBSCRIBE_URL\}\}/g, unsubscribeUrl);
+    const personalizedHtml = html
+      .replace(/\{\{UNSUBSCRIBE_URL\}\}/g, unsubscribeUrl)
+      .replace(/\{\{VOTER_NAME\}\}/g, r.label || "Voter")
+      .replace(/\{\{ACCREDITATION_URL\}\}/g, r.accreditation_url || "");
 
     return {
       to_email: r.email,
@@ -441,8 +528,11 @@ export async function enqueueGuestEmails({
     };
   });
 
-  const { error } = await supabase.from("guest_email_queue").insert(rows);
-  if (error) throw new Error(`Failed to enqueue guest emails: ${error.message}`);
+  const BATCH_SIZE = 200;
+  for (let i = 0; i < rows.length; i += BATCH_SIZE) {
+    const { error } = await supabase.from("guest_email_queue").insert(rows.slice(i, i + BATCH_SIZE));
+    if (error) throw new Error(`Failed to enqueue guest emails: ${error.message}`);
+  }
 
   return { batchId, queued: rows.length };
 }
