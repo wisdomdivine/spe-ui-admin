@@ -57,7 +57,12 @@ const backupTransporter =
       })
     : null;
 
-const FROM_ADDRESS = `"SPE-UI" <${process.env.SMTP_USER || "info@speui.org"}>`;
+const SMTP_EMAIL = process.env.SMTP_USER || "info@speui.org";
+function formatFromAddress(senderName?: string | null): string {
+  const clean = (senderName || "SPE-UI").replace(/["\r\n<>]/g, "").trim() || "SPE-UI";
+  return `"${clean}" <${SMTP_EMAIL}>`;
+}
+const FROM_ADDRESS = formatFromAddress("SPE-UI");
 const MAX_SEND_RETRIES = Math.max(1, parseInt(process.env.SMTP_MAX_SEND_RETRIES || "3", 10));
 const BASE_RETRY_DELAY_MS = Math.max(500, parseInt(process.env.SMTP_RETRY_BASE_DELAY_MS || "1500", 10));
 let verifyPromise: Promise<void> | null = null;
@@ -571,6 +576,14 @@ export async function processGuestQueue(limit = 50): Promise<{
   let failed = 0;
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://speui.org";
 
+  // Resolve guest email sender display name from guest_branding (defaults to "SEMS")
+  const { data: guestBranding } = await supabase
+    .from("guest_branding")
+    .select("email_sender_name")
+    .eq("id", "default")
+    .maybeSingle();
+  const guestFromAddress = formatFromAddress(guestBranding?.email_sender_name || "SEMS");
+
   await runConcurrent(emails, 3, async (email) => {
     try {
       // 1. Rewrite <a href="..."> links for click tracking
@@ -601,7 +614,7 @@ export async function processGuestQueue(limit = 50): Promise<{
       for (let attempt = 1; attempt <= MAX_SEND_RETRIES; attempt++) {
         try {
           await sendMailWithFailover({
-            from: FROM_ADDRESS,
+            from: guestFromAddress,
             to: email.to_email,
             subject: email.subject,
             html: trackedHtml,

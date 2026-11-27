@@ -1724,7 +1724,7 @@ function validateSelectionInputs(allowMultiple: boolean, minStr: string, maxStr:
     return { ok: false, error: "Min and max selections must be whole numbers." };
   }
   if (minSel < 0) return { ok: false, error: "Minimum selections cannot be negative." };
-  if (maxSel < 2) return { ok: false, error: "Maximum selections must be at least 2 when multi-select is enabled." };
+  if (maxSel < 1) return { ok: false, error: "Maximum selections must be at least 1." };
   if (minSel > maxSel) return { ok: false, error: "Minimum selections cannot exceed maximum selections." };
   return { ok: true, min_selections: minSel, max_selections: maxSel };
 }
@@ -1890,7 +1890,7 @@ function PositionsTab({
     const multi = Boolean(pos.allow_multiple);
     setEditAllowMultiple(multi);
     setEditMinSelections(String(multi ? (pos.min_selections ?? 1) : 1));
-    setEditMaxSelections(String(multi ? Math.max(2, pos.max_selections ?? 2) : 2));
+    setEditMaxSelections(String(multi ? Math.max(1, pos.max_selections ?? 1) : 2));
     setEditEligibleLevels(pos.eligible_levels || []);
     setEditEligibleDepartments(pos.eligible_departments || []);
     setEditEligibleConstituencies(pos.eligible_constituencies || []);
@@ -2047,7 +2047,7 @@ function PositionsTab({
                       const checked = e.target.checked;
                       setAllowMultiple(checked);
                       setAddError("");
-                      if (checked && Number(maxSelections) < 2) setMaxSelections("2");
+                      if (checked && Number(maxSelections) < 1) setMaxSelections("1");
                     }}
                     className="sr-only peer"
                   />
@@ -2072,7 +2072,7 @@ function PositionsTab({
                     <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Max Votes</label>
                     <input
                       type="number"
-                      min={2}
+                      min={1}
                       step={1}
                       value={maxSelections}
                       onChange={(e) => { setMaxSelections(e.target.value); setAddError(""); }}
@@ -2083,11 +2083,11 @@ function PositionsTab({
                     {(() => {
                       const mn = Number(minSelections);
                       const mx = Number(maxSelections);
-                      if (!Number.isInteger(mn) || !Number.isInteger(mx) || mn > mx || mx < 2 || mn < 0) {
-                        return "Enter valid min (≥ 0) and max (≥ 2, ≥ min)";
+                      if (!Number.isInteger(mn) || !Number.isInteger(mx) || mn > mx || mx < 1 || mn < 0) {
+                        return "Enter valid min (≥ 0) and max (≥ 1, ≥ min)";
                       }
-                      if (mn === mx) return `Voters must pick exactly ${mn} candidates`;
-                      if (mn === 0) return `Voters can pick up to ${mx} candidates`;
+                      if (mn === mx) return `Voters must pick exactly ${mn} candidate${mn === 1 ? "" : "s"}`;
+                      if (mn === 0) return `Voters can pick up to ${mx} candidate${mx === 1 ? "" : "s"}`;
                       return `Voters can pick ${mn} to ${mx} candidates`;
                     })()}
                   </div>
@@ -2299,7 +2299,7 @@ function PositionsTab({
                               const checked = e.target.checked;
                               setEditAllowMultiple(checked);
                               setEditError("");
-                              if (checked && Number(editMaxSelections) < 2) setEditMaxSelections("2");
+                              if (checked && Number(editMaxSelections) < 1) setEditMaxSelections("1");
                             }}
                             className="sr-only peer"
                           />
@@ -2324,7 +2324,7 @@ function PositionsTab({
                             <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Max Votes</label>
                             <input
                               type="number"
-                              min={2}
+                              min={1}
                               step={1}
                               value={editMaxSelections}
                               onChange={(e) => { setEditMaxSelections(e.target.value); setEditError(""); }}

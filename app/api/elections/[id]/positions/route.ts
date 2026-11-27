@@ -37,8 +37,8 @@ function parseSelectionSettings(body: Record<string, unknown>):
   if (minSel < 0) {
     return { ok: false, error: "Minimum selections cannot be negative." };
   }
-  if (maxSel < 2) {
-    return { ok: false, error: "Maximum selections must be at least 2 when multi-select is enabled." };
+  if (maxSel < 1) {
+    return { ok: false, error: "Maximum selections must be at least 1." };
   }
   if (minSel > maxSel) {
     return { ok: false, error: "Minimum selections cannot exceed maximum selections." };

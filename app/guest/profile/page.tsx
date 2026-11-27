@@ -32,6 +32,7 @@ interface BrandingProfile {
   portal_badge: string;
   auth_badge: string;
   faculty_name: string;
+  email_sender_name?: string;
   hide_completed_elections?: boolean;
   pdf_header_title?: string;
   pdf_commission_title?: string;
@@ -52,6 +53,7 @@ const DEFAULT_BRANDING: BrandingProfile = {
   portal_badge: "Official Guest Electoral Portal",
   auth_badge: "Guest Voter Verification",
   faculty_name: "Guest Session",
+  email_sender_name: "SEMS",
   hide_completed_elections: false,
   pdf_header_title: "",
   pdf_commission_title: "INDEPENDENT ELECTORAL COMMISSION",
@@ -449,6 +451,22 @@ export default function GuestProfilePage() {
                 placeholder="e.g. Faculty of Arts"
                 className="w-full px-4 py-3 rounded-xl bg-gray-50 dark:bg-[#1a1a32] border border-gray-200 dark:border-transparent text-sm font-medium text-gray-900 dark:text-white outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
               />
+            </div>
+
+            <div>
+              <label className="block text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1.5">
+                Email Sender Display Name
+              </label>
+              <input
+                type="text"
+                value={profile.email_sender_name ?? "SEMS"}
+                onChange={(e) => handleChange("email_sender_name", e.target.value)}
+                placeholder="e.g. SEMS"
+                className="w-full px-4 py-3 rounded-xl bg-gray-50 dark:bg-[#1a1a32] border border-gray-200 dark:border-transparent text-sm font-bold text-gray-900 dark:text-white outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+              />
+              <p className="text-[11px] text-gray-400 mt-1">
+                Shown as the sender name on guest voter OTP, accreditation, and campaign emails.
+              </p>
             </div>
           </div>
 

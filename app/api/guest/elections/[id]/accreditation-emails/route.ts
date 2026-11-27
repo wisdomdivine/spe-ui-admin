@@ -29,7 +29,11 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
     const [{ data: election, error: elErr }, votersBundle, { data: profile }] = await Promise.all([
       supabase.from("guest_elections").select("id, title").eq("id", id).single(),
       fetchAllGuestElectionAssignmentsWithVotersFlat(id),
-      supabase.from("guest_profile").select("brand_name, primary_color").limit(1).maybeSingle(),
+      supabase
+        .from("guest_branding")
+        .select("email_sender_name, organization_name, pdf_primary_color")
+        .eq("id", "default")
+        .maybeSingle(),
     ]);
 
     if (elErr || !election) {
@@ -77,8 +81,8 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
       electionTitle: election.title,
       voterName: "{{VOTER_NAME}}",
       accreditationUrl: "{{ACCREDITATION_URL}}",
-      brandName: profile?.brand_name || "Electoral Committee",
-      accentColor: profile?.primary_color || "#2563eb",
+      brandName: profile?.email_sender_name?.trim() || profile?.organization_name?.trim() || "SEMS",
+      accentColor: profile?.pdf_primary_color || "#2563eb",
     });
 
     const { batchId, queued } = await enqueueGuestEmails({
