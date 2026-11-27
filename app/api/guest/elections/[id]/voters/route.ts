@@ -280,15 +280,30 @@ export async function POST(
         voterId = inserted.id;
       }
 
+      const markAccredited = Boolean(body.is_accredited ?? v.is_accredited);
+      const nowIso = new Date().toISOString();
+
       const { error: assignErr } = await supabase
         .from("guest_election_voter_assignments")
         .upsert(
-          [{ election_id: id, voter_id: voterId }],
+          [
+            markAccredited
+              ? { election_id: id, voter_id: voterId, is_accredited: true, accredited_at: nowIso }
+              : { election_id: id, voter_id: voterId },
+          ],
           { onConflict: "election_id,voter_id", ignoreDuplicates: true }
         );
       if (assignErr) return NextResponse.json({ error: assignErr.message }, { status: 500 });
 
-      return NextResponse.json({ voter_id: voterId, assigned: 1 }, { status: 201 });
+      if (markAccredited) {
+        await supabase
+          .from("guest_election_voter_assignments")
+          .update({ is_accredited: true, accredited_at: nowIso })
+          .eq("election_id", id)
+          .eq("voter_id", voterId);
+      }
+
+      return NextResponse.json({ voter_id: voterId, assigned: 1, is_accredited: markAccredited }, { status: 201 });
     }
 
     if (body.assign_all) {

@@ -2871,6 +2871,7 @@ function VotersTab({
   const [showAddForm, setShowAddForm] = useState(false);
   const [showEmailEditor, setShowEmailEditor] = useState(false);
   const [newVoter, setNewVoter] = useState({ name: "", matric_number: "", email: "", level: "", department: "", constituency: "" });
+  const [accreditOnAdd, setAccreditOnAdd] = useState(false);
   const [addingVoter, setAddingVoter] = useState(false);
   const [addVoterError, setAddVoterError] = useState("");
   const [search, setSearch] = useState("");
@@ -2963,13 +2964,20 @@ function VotersTab({
             department: newVoter.department.trim() || null,
             constituency: newVoter.constituency.trim() || null,
           },
+          is_accredited: requireAccreditation ? accreditOnAdd : false,
         }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
+        const wasAccredited = requireAccreditation && accreditOnAdd;
         setNewVoter({ name: "", matric_number: "", email: "", level: "", department: "", constituency: "" });
+        setAccreditOnAdd(false);
         setShowAddForm(false);
-        setActionMessage("Voter added and assigned to this election.");
+        setActionMessage(
+          wasAccredited
+            ? "Voter added, assigned, and marked accredited immediately."
+            : "Voter added and assigned to this election."
+        );
         onRefresh();
       } else {
         setAddVoterError(data.error || "Failed to add voter");
@@ -3351,6 +3359,24 @@ function VotersTab({
                     />
                   </div>
                 </div>
+                {requireAccreditation && (
+                  <label className="flex items-start gap-2.5 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/40 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={accreditOnAdd}
+                      onChange={(e) => setAccreditOnAdd(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 rounded border-emerald-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                    />
+                    <span className="text-xs leading-snug">
+                      <span className="font-bold text-emerald-800 dark:text-emerald-300 block">
+                        Mark as accredited immediately
+                      </span>
+                      <span className="text-[11px] text-emerald-700/80 dark:text-emerald-400/80">
+                        Skip the email accreditation link so this voter can log in and vote right away (ideal for election-day additions).
+                      </span>
+                    </span>
+                  </label>
+                )}
                 {addVoterError && (
                   <div className="flex items-center gap-2 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 p-3 rounded-xl text-xs font-semibold">
                     <IconAlertCircle size={14} /> {addVoterError}
@@ -3359,7 +3385,7 @@ function VotersTab({
                 <div className="flex justify-end gap-2">
                   <button
                     type="button"
-                    onClick={() => { setShowAddForm(false); setAddVoterError(""); }}
+                    onClick={() => { setShowAddForm(false); setAddVoterError(""); setAccreditOnAdd(false); }}
                     className="px-4 py-2 rounded-xl text-xs font-bold text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer"
                   >
                     Cancel
