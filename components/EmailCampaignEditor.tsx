@@ -71,6 +71,10 @@ export interface EmailCampaignEditorProps {
   sendEndpoint?: string;
   /** Custom media endpoint (default: /api/media) */
   mediaEndpoint?: string;
+  /** Optional override for sender display name in header & preview */
+  senderName?: string;
+  /** Optional override for footer attribution text */
+  footerText?: string;
   /** Callback after successful send - parent can refresh/reset */
   onSendComplete?: () => void;
 }
@@ -88,8 +92,45 @@ export default function EmailCampaignEditor({
   includeUnsubscribe = true,
   sendEndpoint = "/api/email-queue/send",
   mediaEndpoint = "/api/media",
+  senderName: senderNameProp,
+  footerText: footerTextProp,
   onSendComplete,
 }: EmailCampaignEditorProps) {
+  const isGuestCampaign = sendEndpoint.startsWith("/api/guest/");
+  const [resolvedSenderName, setResolvedSenderName] = useState(
+    senderNameProp || (isGuestCampaign ? "SEMS" : "SPE-UI")
+  );
+  const [resolvedFooterText, setResolvedFooterText] = useState(
+    footerTextProp ||
+      (isGuestCampaign
+        ? "SEMS"
+        : "Society of Petroleum Engineers, University of Ibadan Student Chapter")
+  );
+
+  useEffect(() => {
+    if (!isGuestCampaign || (senderNameProp && footerTextProp)) return;
+    let cancelled = false;
+    fetch("/api/guest/profile")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data) return;
+        const sender =
+          senderNameProp ||
+          (typeof data.email_sender_name === "string" && data.email_sender_name.trim()) ||
+          "SEMS";
+        const rawOrgFull =
+          typeof data.organization_full_name === "string" ? data.organization_full_name.trim() : "";
+        const isGenericDefault =
+          !rawOrgFull || rawOrgFull.toLowerCase().startsWith("guest electoral session");
+        const footer = footerTextProp || (isGenericDefault ? sender : rawOrgFull);
+        setResolvedSenderName(sender);
+        setResolvedFooterText(footer);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isGuestCampaign, senderNameProp, footerTextProp]);
   // Steps
   const [step, setStep] = useState<CampaignStep>("compose");
 
@@ -146,7 +187,13 @@ export default function EmailCampaignEditor({
     setSendError("");
     setSendResult(null);
 
-    const wrappedHtml = wrapInEmailTemplate(htmlContent, subject, includeUnsubscribe);
+    const wrappedHtml = wrapInEmailTemplate(
+      htmlContent,
+      subject,
+      includeUnsubscribe,
+      resolvedSenderName,
+      resolvedFooterText
+    );
 
     const selectedRecipients = recipients
       .filter((r) => selectedIds.has(r.id))
@@ -289,6 +336,7 @@ export default function EmailCampaignEditor({
                 editorRef={editorRef}
                 syncFromEditor={syncFromEditor}
                 mediaEndpoint={mediaEndpoint}
+                senderName={resolvedSenderName}
               />
               <div className="flex justify-end mt-6">
                 <button
@@ -357,6 +405,7 @@ export default function EmailCampaignEditor({
                 sendError={sendError}
                 onSend={handleSend}
                 deliveryProgress={deliveryProgress}
+                senderName={resolvedSenderName}
               />
               <div className="flex justify-between mt-6">
                 {!sendResult && (
@@ -406,6 +455,7 @@ function ComposeStep({
   editorRef,
   syncFromEditor,
   mediaEndpoint = "/api/media",
+  senderName = "SPE-UI",
 }: {
   subject: string;
   setSubject: (v: string) => void;
@@ -416,6 +466,7 @@ function ComposeStep({
   editorRef: React.RefObject<HTMLDivElement | null>;
   syncFromEditor: () => void;
   mediaEndpoint?: string;
+  senderName?: string;
 }) {
   const [showLinkModal, setShowLinkModal] = useState(false);
   const [linkUrl, setLinkUrl] = useState("");
@@ -494,7 +545,7 @@ function ComposeStep({
           type="text"
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
-          placeholder="e.g. SPE-UI Monthly Update"
+          placeholder={`e.g. ${senderName} Election Update`}
           className="w-full bg-gray-50 dark:bg-[#1a1a32] border-none rounded-xl px-4 sm:px-5 py-3.5 sm:py-4 font-bold text-gray-900 dark:text-white text-base sm:text-lg outline-none focus:ring-2 focus:ring-blue-500/10 placeholder-gray-300"
         />
       </div>
@@ -636,7 +687,7 @@ function ComposeStep({
                 <div className="max-w-lg mx-auto bg-white dark:bg-[#131326] border border-gray-200 dark:border-gray-800 rounded-xl overflow-hidden shadow-sm">
                   <div className="bg-gray-900 px-4 sm:px-6 py-3 sm:py-4">
                     <p className="text-white font-bold text-sm">{subject || "No subject"}</p>
-                    <p className="text-gray-400 text-xs mt-1">From: SPE-UI &lt;info@speui.org&gt;</p>
+                    <p className="text-gray-400 text-xs mt-1">From: {senderName} &lt;info@speui.org&gt;</p>
                   </div>
                   <div
                     className="p-4 sm:p-6 prose prose-sm max-w-none"
@@ -906,6 +957,7 @@ function ReviewStep({
   sendError,
   deliveryProgress,
   onSend,
+  senderName = "SPE-UI",
 }: {
   subject: string;
   htmlContent: string;
@@ -915,6 +967,7 @@ function ReviewStep({
   sendError: string;
   deliveryProgress?: { sent: number; total: number } | null;
   onSend: () => void;
+  senderName?: string;
 }) {
   return (
     <div className="space-y-6">
@@ -930,7 +983,7 @@ function ReviewStep({
         </div>
         <div className="bg-white dark:bg-[#131326] rounded-2xl sm:rounded-[2rem] border border-gray-100 dark:border-transparent shadow-sm p-4 sm:p-6">
           <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1 sm:mb-2">From</p>
-          <p className="font-bold text-gray-900 dark:text-white text-sm truncate">SPE-UI &lt;info@speui.org&gt;</p>
+          <p className="font-bold text-gray-900 dark:text-white text-sm truncate">{senderName} &lt;info@speui.org&gt;</p>
         </div>
       </div>
 
@@ -944,7 +997,7 @@ function ReviewStep({
           <div className="max-w-lg mx-auto bg-white dark:bg-[#131326] border border-gray-200 dark:border-gray-800 rounded-xl overflow-hidden shadow-sm">
             <div className="bg-gray-900 px-4 sm:px-6 py-3 sm:py-4">
               <p className="text-white font-bold text-sm">{subject}</p>
-              <p className="text-gray-400 text-xs mt-1">From: SPE-UI &lt;info@speui.org&gt;</p>
+              <p className="text-gray-400 text-xs mt-1">From: {senderName} &lt;info@speui.org&gt;</p>
             </div>
             <div
               className="p-4 sm:p-6 prose prose-sm max-w-none"
@@ -1228,7 +1281,21 @@ function inlineStyles(html: string): string {
   return div.innerHTML;
 }
 
-function wrapInEmailTemplate(body: string, subject: string, includeUnsubscribe: boolean): string {
+function escapeTemplateHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function wrapInEmailTemplate(
+  body: string,
+  subject: string,
+  includeUnsubscribe: boolean,
+  senderName = "SPE-UI",
+  footerText = "Society of Petroleum Engineers, University of Ibadan Student Chapter"
+): string {
   const unsubscribeRow = includeUnsubscribe
     ? `<p style="margin:0; font-size:11px; color:#D1D5DB;">
                 <a href="{{UNSUBSCRIBE_URL}}" style="color:#9CA3AF; text-decoration:underline;">Unsubscribe</a> from these emails.
@@ -1236,13 +1303,15 @@ function wrapInEmailTemplate(body: string, subject: string, includeUnsubscribe: 
     : "";
 
   const inlinedBody = inlineStyles(body);
+  const safeSender = escapeTemplateHtml(senderName);
+  const safeFooter = escapeTemplateHtml(footerText);
 
   return `<!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${subject}</title>
+  <title>${escapeTemplateHtml(subject)}</title>
   <style>
     /* Prevent Windows/iOS font scaling or boosting */
     body, table, td, p, a, li, blockquote {
@@ -1269,7 +1338,7 @@ function wrapInEmailTemplate(body: string, subject: string, includeUnsubscribe: 
         <table class="email-container" width="600" cellpadding="0" cellspacing="0" style="background:#ffffff; width:100%; max-width:600px;">
           <tr>
             <td style="padding:0 0 24px;">
-              <p style="margin:0; font-size:11px; color:#9CA3AF; font-weight:600;">SPE-UI</p>
+              <p style="margin:0; font-size:11px; color:#9CA3AF; font-weight:600;">${safeSender}</p>
             </td>
           </tr>
           <tr>
@@ -1280,7 +1349,7 @@ function wrapInEmailTemplate(body: string, subject: string, includeUnsubscribe: 
           <tr>
             <td style="border-top:1px solid #E5E7EB; padding:24px 0 0;">
               <p style="margin:0 0 8px; font-size:12px; color:#9CA3AF;">
-                Society of Petroleum Engineers, University of Ibadan Student Chapter
+                ${safeFooter}
               </p>
               ${unsubscribeRow}
             </td>
