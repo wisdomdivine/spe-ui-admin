@@ -45,7 +45,7 @@ const DEFAULT_BRANDING: BrandingProfile = {
   id: "default",
   organization_name: "Guest Electoral Session",
   organization_acronym: "Guest",
-  organization_full_name: "Guest Electoral Session · University of Ibadan",
+  organization_full_name: "Guest Electoral Session, University of Ibadan",
   logo_url: "/guest-logo.svg",
   cobranding_title: "SPE UI x Guest",
   hero_title: "Guest Voting,\nSecure & Direct.",
@@ -435,7 +435,7 @@ export default function GuestProfilePage() {
                 type="text"
                 value={profile.organization_full_name}
                 onChange={(e) => handleChange("organization_full_name", e.target.value)}
-                placeholder="e.g. Association of Faculty of Arts Students · University of Ibadan"
+                placeholder="e.g. Association of Faculty of Arts Students, University of Ibadan"
                 className="w-full px-4 py-3 rounded-xl bg-gray-50 dark:bg-[#1a1a32] border border-gray-200 dark:border-transparent text-sm font-medium text-gray-900 dark:text-white outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
               />
             </div>
@@ -896,7 +896,7 @@ export default function GuestProfilePage() {
                 >
                   <div className="flex items-center gap-2 mb-2">
                     <div className="h-6 w-6 rounded-md bg-white/20 flex items-center justify-center text-xs font-black">
-                      ✓
+                      <IconCheck size={14} className="text-white" />
                     </div>
                     <span className="text-[10px] font-bold tracking-[0.15em] uppercase text-white/90">
                       {profile.auth_badge || "Voter Verification"}

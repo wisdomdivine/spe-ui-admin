@@ -10,6 +10,8 @@ import {
   IconUsers,
   IconCrown,
   IconChevronRight,
+  IconChevronDown,
+  IconCheck,
   IconArrowLeft,
   IconUserPlus,
   IconSearch,
@@ -40,6 +42,7 @@ import {
 import VoterPicker from "@/components/VoterPicker";
 import EligibilitySelector from "@/components/EligibilitySelector";
 import EmailCampaignEditor, { Recipient } from "@/components/EmailCampaignEditor";
+import CustomDropdown from "@/components/CustomDropdown";
 import MediaPickerModal from "@/components/cms/MediaPickerModal";
 import GlitterConfetti from "@/components/GlitterConfetti";
 import jsPDF from "jspdf";
@@ -194,7 +197,7 @@ function formatVotingPeriodPdf(start: string | null | undefined, end: string | n
   const a = formatTime12CompactLower(start);
   const b = formatTime12CompactLower(end);
   if (!a && !b) return "N/A";
-  return `${a ?? "N/A"} - ${b ?? "N/A"}`;
+  return `${a ?? "N/A"} to ${b ?? "N/A"}`;
 }
 
 function formatDateNice(dateStr: string) {
@@ -513,7 +516,7 @@ export default function ElectionsPage() {
                   setDeleteError("");
                 }}
                 onKeyDown={(e) => e.key === "Enter" && confirmDelete()}
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-red-500 focus:ring-1 focus:ring-red-500 outline-none transition-all"
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-gray-50 dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-red-500 focus:ring-1 focus:ring-red-500 outline-none transition-all"
                 placeholder="Enter election password"
               />
               <p className="text-[11px] text-gray-400 mt-1 font-medium">
@@ -596,7 +599,7 @@ export default function ElectionsPage() {
                         value={newTitle}
                         onChange={(e) => setNewTitle(e.target.value)}
                         placeholder="e.g. 2026 Executive Election"
-                        className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                        className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-gray-50 dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                       />
                     </div>
                     <div>
@@ -624,7 +627,7 @@ export default function ElectionsPage() {
                           value={newAccessPassword}
                           onChange={(e) => { setNewAccessPassword(e.target.value); setCreateError(""); }}
                           placeholder="Leave blank for none"
-                          className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                          className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-gray-50 dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                         />
                         <input
                           type="password"
@@ -632,7 +635,7 @@ export default function ElectionsPage() {
                           value={newAccessPasswordConfirm}
                           onChange={(e) => { setNewAccessPasswordConfirm(e.target.value); setCreateError(""); }}
                           placeholder="Confirm password"
-                          className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                          className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-gray-50 dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                         />
                       </div>
                     </div>
@@ -811,7 +814,7 @@ export default function ElectionsPage() {
                     <div>
                       <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
                         <IconCalendar size={10} /> Schedule
-                        <span className="text-gray-300 normal-case font-medium">(optional - set later)</span>
+                        <span className="text-gray-300 dark:text-gray-500 normal-case font-medium">(optional, set later)</span>
                       </label>
                       <div className="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
@@ -821,7 +824,7 @@ export default function ElectionsPage() {
                             value={newDate}
                             min={todayStr()}
                             onChange={(e) => { setNewDate(e.target.value); setCreateError(""); }}
-                            className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                            className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-gray-50 dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                           />
                         </div>
                         <div>
@@ -830,7 +833,7 @@ export default function ElectionsPage() {
                             type="time"
                             value={newStartTime}
                             onChange={(e) => { setNewStartTime(e.target.value); setCreateError(""); }}
-                            className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                            className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-gray-50 dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                           />
                         </div>
                         <div>
@@ -839,7 +842,7 @@ export default function ElectionsPage() {
                             type="time"
                             value={newEndTime}
                             onChange={(e) => { setNewEndTime(e.target.value); setCreateError(""); }}
-                            className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                            className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-gray-50 dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                           />
                         </div>
                       </div>
@@ -950,7 +953,7 @@ export default function ElectionsPage() {
                         </span>
                         {election.election_date && election.start_time && election.end_time && (
                           <span className="text-xs font-bold text-gray-400 flex items-center gap-1.5">
-                            <IconCalendar size={13} /> {formatDateNice(election.election_date)} · {formatTime12(election.start_time)} – {formatTime12(election.end_time)}
+                            <IconCalendar size={13} /> {formatDateNice(election.election_date)}, {formatTime12(election.start_time)} to {formatTime12(election.end_time)}
                           </span>
                         )}
                       </div>
@@ -1054,7 +1057,7 @@ export default function ElectionsPage() {
                   value={gatePassword}
                   onChange={(e) => { setGatePassword(e.target.value); setGateError(""); }}
                   onKeyDown={(e) => e.key === "Enter" && submitElectionGatePassword()}
-                  className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 outline-none"
+                  className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-gray-50 dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 outline-none"
                   placeholder="Enter access password"
                 />
               </div>
@@ -1333,43 +1336,45 @@ function ElectionDetail({
                 {election.voter_auth_type === "email" ? <IconMail size={11} /> : <IconHash size={11} />}
                 Auth: {election.voter_auth_type === "email" ? "Email Address" : "Matric Number"}
               </span>
-              <select
+              <CustomDropdown
                 value={electionType}
                 disabled={savingElectionType}
-                onChange={(e) => handleElectionTypeChange(e.target.value as "executive" | "legislative" | "both")}
-                aria-label="Election Type"
-                className={`text-[10px] font-bold px-3 py-1 rounded-full shrink-0 border-0 cursor-pointer outline-none ${
+                onChange={(val) => handleElectionTypeChange(val as "executive" | "legislative" | "both")}
+                options={[
+                  { value: "executive", label: "Type: Executive" },
+                  { value: "legislative", label: "Type: Legislative" },
+                  { value: "both", label: "Type: Exec & Legislative" },
+                ]}
+                buttonClassName={`!text-[10px] !font-bold !px-3 !py-1 !rounded-full !border-0 ${
                   electionType === "legislative"
-                    ? "bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300"
+                    ? "!bg-teal-50 dark:!bg-teal-950/40 !text-teal-700 dark:!text-teal-300"
                     : electionType === "both"
-                      ? "bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300"
-                      : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
-                } ${savingElectionType ? "opacity-50 pointer-events-none" : ""}`}
-              >
-                <option value="executive">Type: Executive</option>
-                <option value="legislative">Type: Legislative</option>
-                <option value="both">Type: Exec &amp; Legislative</option>
-              </select>
+                      ? "!bg-purple-50 dark:!bg-purple-950/40 !text-purple-700 dark:!text-purple-300"
+                      : "!bg-slate-100 dark:!bg-slate-800 !text-slate-700 dark:!text-slate-300"
+                }`}
+              />
             </div>
-            {election.description && <p className="text-xs sm:text-sm text-gray-500 font-medium mt-1">{election.description}</p>}
+            {election.description && <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 font-medium mt-1">{election.description}</p>}
           </div>
           <div className="flex items-center gap-3 self-start sm:self-auto shrink-0">
-            <select
+            <CustomDropdown
               value={currentControlState}
               disabled={savingControl}
-              onChange={(e) => handleControlStateChange(e.target.value as "Open" | "Closed" | "Completed")}
-              className={`px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest border-0 cursor-pointer ${
+              align="right"
+              onChange={(val) => handleControlStateChange(val as "Open" | "Closed" | "Completed")}
+              options={[
+                { value: "Open", label: "Open" },
+                { value: "Closed", label: "Closed" },
+                { value: "Completed", label: "Completed" },
+              ]}
+              buttonClassName={`!px-4 !py-2.5 !rounded-xl !text-xs !font-black uppercase tracking-widest !border-0 ${
                 currentControlState === "Open"
-                  ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700"
+                  ? "!bg-emerald-50 dark:!bg-emerald-950/40 !text-emerald-700 dark:!text-emerald-400"
                   : currentControlState === "Closed"
-                    ? "bg-gray-100 dark:bg-gray-800 text-gray-500"
-                    : CONTROL_STATUS_COLORS.Completed
-              } ${savingControl ? "opacity-50 pointer-events-none" : ""}`}
-            >
-              <option value="Open">Open</option>
-              <option value="Closed">Closed</option>
-              <option value="Completed">Completed</option>
-            </select>
+                    ? "!bg-gray-100 dark:!bg-[#1a1a32] !text-gray-500 dark:!text-gray-400"
+                    : "!bg-blue-50 dark:!bg-blue-950/40 !text-blue-700 dark:!text-blue-300"
+              }`}
+            />
             {onDelete && (
               <button
                 type="button"
@@ -1459,12 +1464,12 @@ function ElectionDetail({
                 <div className="flex items-center gap-2">
                   <IconClock size={16} className="text-gray-400" />
                   <span className="text-xs sm:text-sm font-bold text-gray-700 dark:text-gray-300">{formatTime12(election.start_time.slice(0, 5))}</span>
-                  <span className="text-gray-400">–</span>
+                  <span className="text-gray-400 text-xs font-semibold">to</span>
                   <span className="text-xs sm:text-sm font-bold text-gray-700 dark:text-gray-300">{formatTime12(election.end_time.slice(0, 5))}</span>
                 </div>
                 {timeTag === "Live" && (
-                  <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1.5 rounded-full animate-pulse">
-                    <span className="w-2 h-2 bg-emerald-50 dark:bg-emerald-950/400 rounded-full" /> Live Now
+                  <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1.5 rounded-full animate-pulse">
+                    <span className="w-2 h-2 bg-emerald-500 rounded-full" /> Live Now
                   </span>
                 )}
               </div>
@@ -1481,7 +1486,7 @@ function ElectionDetail({
                     value={schedDate}
                     min={election.election_date ? undefined : todayStr()}
                     onChange={(e) => { setSchedDate(e.target.value); setSchedError(""); }}
-                    className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                    className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-gray-50 dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                   />
                 </div>
                 <div>
@@ -1490,7 +1495,7 @@ function ElectionDetail({
                     type="time"
                     value={schedStart}
                     onChange={(e) => { setSchedStart(e.target.value); setSchedError(""); }}
-                    className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                    className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-gray-50 dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                   />
                 </div>
                 <div>
@@ -1499,7 +1504,7 @@ function ElectionDetail({
                     type="time"
                     value={schedEnd}
                     onChange={(e) => { setSchedEnd(e.target.value); setSchedError(""); }}
-                    className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                    className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-gray-50 dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                   />
                 </div>
               </div>
@@ -1598,9 +1603,9 @@ function formatSelectionRule(allowMultiple?: boolean, min?: number, max?: number
   if (!allowMultiple) return "Single choice";
   const mn = min ?? 1;
   const mx = max ?? 2;
-  if (mn === mx) return `Multi-select · Pick ${mn}`;
-  if (mn === 0) return `Multi-select · Up to ${mx}`;
-  return `Multi-select · Min ${mn} – Max ${mx}`;
+  if (mn === mx) return `Multi-select, Pick ${mn}`;
+  if (mn === 0) return `Multi-select, Up to ${mx}`;
+  return `Multi-select, Min ${mn} to Max ${mx}`;
 }
 
 function validateSelectionInputs(allowMultiple: boolean, minStr: string, maxStr: string):
@@ -1895,14 +1900,14 @@ function PositionsTab({
             value={title}
             onChange={(e) => { setTitle(e.target.value); setAddError(""); }}
             placeholder={showAddLegislativeControls ? "e.g. 200 Level Constituency Rep" : "e.g. President"}
-            className="flex-1 px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+            className="flex-1 px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-gray-50 dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
           />
           <input
             type="text"
             value={desc}
             onChange={(e) => setDesc(e.target.value)}
             placeholder="Description (optional)"
-            className="flex-1 px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+            className="flex-1 px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-gray-50 dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
           />
           <button
             onClick={handleAdd}
@@ -2153,7 +2158,7 @@ function PositionsTab({
                     type="text"
                     value={editTitle}
                     onChange={(e) => setEditTitle(e.target.value)}
-                    className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                    className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-gray-50 dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                   />
                 </div>
                 <div>
@@ -2448,24 +2453,24 @@ function CandidatesTab({
             <p className="text-xs text-gray-400 font-medium mt-1">Add and manage candidates per position.</p>
           </div>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <select
+            <CustomDropdown
               value={positionFilter}
-              onChange={(e) => setPositionFilter(e.target.value)}
-              className="w-full sm:w-auto px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 text-xs font-bold text-gray-600 dark:text-gray-400 focus:border-blue-500 outline-none"
-            >
-              <option value="all">All Positions</option>
-              {positions.map((p) => (
-                <option key={p.id} value={p.id}>{p.title}</option>
-              ))}
-            </select>
+              onChange={(val) => setPositionFilter(String(val))}
+              options={[
+                { value: "all", label: "All Positions" },
+                ...positions.map((p) => ({ value: p.id, label: p.title })),
+              ]}
+              className="w-full sm:w-44"
+              buttonClassName="rounded-xl py-2.5 px-3 text-xs bg-gray-50 dark:bg-[#1a1a32]"
+            />
             <div className="relative flex-1 sm:flex-initial">
-              <IconSearch size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300" />
+              <IconSearch size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search candidates"
-                className="w-full sm:w-48 pl-8 pr-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 text-xs font-medium focus:border-blue-500 outline-none"
+                className="w-full sm:w-48 pl-8 pr-3 py-2.5 rounded-xl border border-gray-200 dark:border-transparent bg-gray-50 dark:bg-[#1a1a32] text-gray-900 dark:text-white text-xs font-medium focus:border-blue-500 outline-none"
               />
             </div>
             <button
@@ -2572,18 +2577,13 @@ function CandidatesTab({
 
               <div className="space-y-5">
                 <div>
-                  <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Election Position *</label>
-                  <select
+                  <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">Election Position *</label>
+                  <CustomDropdown
                     value={positionId}
-                    onChange={(e) => setPositionId(e.target.value)}
-                    className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 outline-none"
-                  >
-                    {positions.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.title}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => setPositionId(String(val))}
+                    options={positions.map((p) => ({ value: p.id, label: p.title }))}
+                    buttonClassName="rounded-xl py-3 bg-gray-50 dark:bg-[#1a1a32]"
+                  />
                 </div>
 
                 {!editingId && (
@@ -2594,8 +2594,8 @@ function CandidatesTab({
                     ) : (
                       <div className="space-y-2">
                         {selectedPositionCandidates.map((cand) => (
-                          <div key={`existing-${cand.id}`} className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400 font-medium">
-                            <span className="w-2 h-2 rounded-full bg-blue-50 dark:bg-blue-950/400" />
+                          <div key={`existing-${cand.id}`} className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300 font-medium">
+                            <span className="w-2 h-2 rounded-full bg-blue-500" />
                             {cand.name}
                           </div>
                         ))}
@@ -2629,7 +2629,7 @@ function CandidatesTab({
                           value={draft.name}
                           onChange={(e) => updateDraft(draft.id, { name: e.target.value })}
                           placeholder="Enter candidate name"
-                          className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                          className="mt-1 w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-gray-50 dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                         />
                       </div>
 
@@ -2763,6 +2763,10 @@ function VotersTab({
   const [accreditOnAdd, setAccreditOnAdd] = useState(false);
   const [addingVoter, setAddingVoter] = useState(false);
   const [addVoterError, setAddVoterError] = useState("");
+  const [editingVoterId, setEditingVoterId] = useState<string | null>(null);
+  const [editVoterForm, setEditVoterForm] = useState({ name: "", matric_number: "", email: "", level: "", department: "", constituency: "" });
+  const [savingVoterEdit, setSavingVoterEdit] = useState(false);
+  const [editVoterError, setEditVoterError] = useState("");
   const [search, setSearch] = useState("");
   const [votedFilter, setVotedFilter] = useState<"all" | "voted" | "not_voted" | "accredited" | "pending_accreditation">("all");
   const [sortVotedFirst, setSortVotedFirst] = useState(true);
@@ -2797,7 +2801,7 @@ function VotersTab({
               v.constituency ? `Constituency ${v.constituency}` : null,
             ]
               .filter(Boolean)
-              .join(" · ") || undefined,
+              .join(", ") || undefined,
           badge: requireAccreditation
             ? v.is_accredited
               ? "Accredited"
@@ -2868,6 +2872,58 @@ function VotersTab({
       setAddVoterError("Network error while adding voter");
     } finally {
       setAddingVoter(false);
+    }
+  };
+
+  const startEditVoter = (voter: Voter) => {
+    setEditingVoterId(voter.voter_id);
+    setEditVoterForm({
+      name: voter.name || "",
+      matric_number: voter.matric_number || "",
+      email: voter.email || "",
+      level: voter.level || "",
+      department: voter.department || "",
+      constituency: voter.constituency || "",
+    });
+    setEditVoterError("");
+  };
+
+  const handleSaveVoterEdit = async () => {
+    if (!editingVoterId || !editVoterForm.name.trim() || !editVoterForm.email.trim()) {
+      setEditVoterError("Name and email are required.");
+      return;
+    }
+    setSavingVoterEdit(true);
+    setEditVoterError("");
+    try {
+      const res = await fetch(`/api/elections/${electionId}/voters`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", ...electionAuthHeaders(electionId) },
+        body: JSON.stringify({
+          voter: {
+            id: editingVoterId,
+            name: editVoterForm.name.trim(),
+            matric_number: editVoterForm.matric_number.trim() || null,
+            email: editVoterForm.email.trim(),
+            level: editVoterForm.level.trim() || null,
+            department: editVoterForm.department.trim() || null,
+            constituency: editVoterForm.constituency.trim() || null,
+          },
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setEditVoterError(data.error || "Failed to update voter");
+      } else {
+        setEditingVoterId(null);
+        setEditVoterError("");
+        setActionMessage("Voter details updated.");
+        onRefresh();
+      }
+    } catch {
+      setEditVoterError("Network error while updating voter");
+    } finally {
+      setSavingVoterEdit(false);
     }
   };
 
@@ -3056,7 +3112,7 @@ function VotersTab({
           <IconArrowLeft size={16} /> Back to {electionTitle} Voters
         </button>
         <EmailCampaignEditor
-          title={`Email Voters — ${electionTitle}`}
+          title={`Email Voters: ${electionTitle}`}
           subtitle={
             requireAccreditation
               ? "Send a custom email strictly to voters assigned to this election. You can use {{VOTER_NAME}} and {{ACCREDITATION_URL}} placeholders."
@@ -3189,7 +3245,7 @@ function VotersTab({
                       value={newVoter.name}
                       onChange={(e) => setNewVoter({ ...newVoter, name: e.target.value })}
                       placeholder="Full name"
-                      className="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 outline-none"
+                      className="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-transparent bg-white dark:bg-[#131326] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                     />
                   </div>
                   <div>
@@ -3199,7 +3255,7 @@ function VotersTab({
                       value={newVoter.email}
                       onChange={(e) => setNewVoter({ ...newVoter, email: e.target.value })}
                       placeholder="student@example.com"
-                      className="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 outline-none"
+                      className="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-transparent bg-white dark:bg-[#131326] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                     />
                   </div>
                   <div>
@@ -3209,7 +3265,7 @@ function VotersTab({
                       value={newVoter.matric_number}
                       onChange={(e) => setNewVoter({ ...newVoter, matric_number: e.target.value })}
                       placeholder="e.g. 220123"
-                      className="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 outline-none"
+                      className="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-transparent bg-white dark:bg-[#131326] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                     />
                   </div>
                   <div>
@@ -3219,7 +3275,7 @@ function VotersTab({
                       value={newVoter.level}
                       onChange={(e) => setNewVoter({ ...newVoter, level: e.target.value })}
                       placeholder="e.g. 300"
-                      className="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 outline-none"
+                      className="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-transparent bg-white dark:bg-[#131326] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                     />
                   </div>
                   <div>
@@ -3229,7 +3285,7 @@ function VotersTab({
                       value={newVoter.department}
                       onChange={(e) => setNewVoter({ ...newVoter, department: e.target.value })}
                       placeholder="Optional"
-                      className="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 outline-none"
+                      className="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-transparent bg-white dark:bg-[#131326] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                     />
                   </div>
                   <div>
@@ -3239,7 +3295,7 @@ function VotersTab({
                       value={newVoter.constituency}
                       onChange={(e) => setNewVoter({ ...newVoter, constituency: e.target.value })}
                       placeholder="e.g. A1, B2"
-                      className="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 outline-none"
+                      className="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-transparent bg-white dark:bg-[#131326] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                     />
                   </div>
                 </div>
@@ -3256,7 +3312,7 @@ function VotersTab({
                         Mark as accredited immediately
                       </span>
                       <span className="text-[11px] text-emerald-700/80 dark:text-emerald-400/80">
-                        Skip the email accreditation link so this voter can log in and vote right away (ideal for election-day additions).
+                        Skip the email accreditation link so this voter can log in and vote right away (ideal for election day additions).
                       </span>
                     </span>
                   </label>
@@ -3411,16 +3467,16 @@ function VotersTab({
               </div>
 
               <div className="relative">
-                <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" />
+                <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search by name, matric, email, or constituency..."
-                  className="w-full pl-11 pr-10 py-3 rounded-xl border border-gray-200 dark:border-gray-800 text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                  className="w-full pl-11 pr-10 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-gray-50 dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                 />
                 {search && (
-                  <button onClick={() => setSearch("")} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500">
+                  <button onClick={() => setSearch("")} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 cursor-pointer">
                     <IconX size={14} />
                   </button>
                 )}
@@ -3431,85 +3487,194 @@ function VotersTab({
 
         {voters.length === 0 ? (
           <div className="text-center py-16 px-6">
-            <IconUsers size={32} className="mx-auto text-gray-200 mb-3" />
+            <IconUsers size={32} className="mx-auto text-gray-200 dark:text-gray-700 mb-3" />
             <p className="text-gray-400 font-bold text-sm">No voters assigned yet</p>
-            <p className="text-gray-300 text-xs mt-1">Add a voter directly, upload an Excel file, or pick from the global voter pool.</p>
+            <p className="text-gray-300 dark:text-gray-600 text-xs mt-1">Add a voter directly, upload an Excel file, or pick from the global voter pool.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-t border-b border-gray-100 dark:border-transparent">
-                  <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Name</th>
-                  <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Matric</th>
-                  <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Email</th>
-                  <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Level</th>
-                  <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Constituency</th>
+                <tr className="border-t border-b border-gray-100 dark:border-gray-800/40">
+                  <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest whitespace-nowrap">Name</th>
+                  <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest whitespace-nowrap">Matric</th>
+                  <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest whitespace-nowrap">Email</th>
+                  <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest whitespace-nowrap">Level</th>
+                  <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest whitespace-nowrap">Dept</th>
+                  <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest whitespace-nowrap">Constituency</th>
                   {requireAccreditation && (
-                    <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Accredited</th>
+                    <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest whitespace-nowrap">Accredited</th>
                   )}
                   <th
                     onClick={() => setSortVotedFirst((prev) => !prev)}
-                    className="cursor-pointer select-none text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest hover:text-blue-600 dark:text-blue-400 transition-colors"
+                    className="cursor-pointer select-none text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest hover:text-blue-600 dark:hover:text-blue-400 transition-colors whitespace-nowrap"
                     title="Click to toggle sorting by voted status"
                   >
-                    Voted {sortVotedFirst ? "↓" : ""}
+                    <span className="inline-flex items-center gap-1">
+                      Voted
+                      {sortVotedFirst && <IconChevronDown size={12} />}
+                    </span>
                   </th>
-                  <th className="px-4 sm:px-6 py-3"></th>
+                  <th className="text-right px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-gray-50 dark:divide-gray-800/30">
                 {filtered.map((voter) => (
-                  <tr key={voter.assignment_id} className="border-b border-gray-50 hover:bg-gray-50 dark:hover:bg-white/5 dark:bg-[#1a1a32] transition-colors group">
-                    <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-bold text-gray-900 dark:text-white">{voter.name}</td>
-                    <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-medium text-gray-600 dark:text-gray-400">{voter.matric_number || "-"}</td>
-                    <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-medium text-gray-500">{voter.email}</td>
-                    <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-medium text-gray-500">{voter.level || "-"}</td>
-                    <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-medium text-gray-500">{voter.constituency || "-"}</td>
-                    {requireAccreditation && (
-                      <td className="px-4 sm:px-6 py-3 sm:py-3.5">
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            disabled={togglingAccredId === voter.voter_id}
-                            onClick={() => handleToggleVoterAccreditation(voter)}
-                            title={voter.is_accredited ? "Click to revoke accreditation" : "Click to manually accredit"}
-                            className={`text-[10px] font-bold px-2.5 py-1 rounded-full cursor-pointer transition-opacity ${
-                              voter.is_accredited
-                                ? "bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300"
-                                : "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300"
-                            } ${togglingAccredId === voter.voter_id ? "opacity-50" : ""}`}
-                          >
-                            {voter.is_accredited ? "Accredited" : "Pending"}
-                          </button>
-                          {!voter.is_accredited && voter.email && (
+                  <tr key={voter.assignment_id} className="hover:bg-gray-50/70 dark:hover:bg-white/5 transition-colors group">
+                    {editingVoterId === voter.voter_id ? (
+                      <>
+                        <td className="px-4 sm:px-6 py-2">
+                          <input
+                            type="text"
+                            value={editVoterForm.name}
+                            onChange={(e) => setEditVoterForm({ ...editVoterForm, name: e.target.value })}
+                            className="w-full min-w-[130px] px-3 py-1.5 rounded-lg bg-gray-50 dark:bg-[#1a1a32] border border-blue-400 dark:border-blue-500/60 text-gray-900 dark:text-white text-sm font-medium outline-none focus:ring-1 focus:ring-blue-500"
+                          />
+                        </td>
+                        <td className="px-4 sm:px-6 py-2">
+                          <input
+                            type="text"
+                            value={editVoterForm.matric_number}
+                            onChange={(e) => setEditVoterForm({ ...editVoterForm, matric_number: e.target.value })}
+                            placeholder="Optional"
+                            className="w-full min-w-[100px] px-3 py-1.5 rounded-lg bg-gray-50 dark:bg-[#1a1a32] border border-blue-400 dark:border-blue-500/60 text-gray-900 dark:text-white text-sm font-medium outline-none focus:ring-1 focus:ring-blue-500"
+                          />
+                        </td>
+                        <td className="px-4 sm:px-6 py-2">
+                          <input
+                            type="email"
+                            value={editVoterForm.email}
+                            onChange={(e) => setEditVoterForm({ ...editVoterForm, email: e.target.value })}
+                            className="w-full min-w-[165px] px-3 py-1.5 rounded-lg bg-gray-50 dark:bg-[#1a1a32] border border-blue-400 dark:border-blue-500/60 text-gray-900 dark:text-white text-sm font-medium outline-none focus:ring-1 focus:ring-blue-500"
+                          />
+                        </td>
+                        <td className="px-4 sm:px-6 py-2">
+                          <input
+                            type="text"
+                            value={editVoterForm.level}
+                            onChange={(e) => setEditVoterForm({ ...editVoterForm, level: e.target.value })}
+                            className="w-20 px-3 py-1.5 rounded-lg bg-gray-50 dark:bg-[#1a1a32] border border-blue-400 dark:border-blue-500/60 text-gray-900 dark:text-white text-sm font-medium outline-none focus:ring-1 focus:ring-blue-500"
+                          />
+                        </td>
+                        <td className="px-4 sm:px-6 py-2">
+                          <input
+                            type="text"
+                            value={editVoterForm.department}
+                            onChange={(e) => setEditVoterForm({ ...editVoterForm, department: e.target.value })}
+                            className="w-28 px-3 py-1.5 rounded-lg bg-gray-50 dark:bg-[#1a1a32] border border-blue-400 dark:border-blue-500/60 text-gray-900 dark:text-white text-sm font-medium outline-none focus:ring-1 focus:ring-blue-500"
+                          />
+                        </td>
+                        <td className="px-4 sm:px-6 py-2">
+                          <input
+                            type="text"
+                            value={editVoterForm.constituency}
+                            onChange={(e) => setEditVoterForm({ ...editVoterForm, constituency: e.target.value })}
+                            placeholder="e.g. A1"
+                            className="w-24 px-3 py-1.5 rounded-lg bg-gray-50 dark:bg-[#1a1a32] border border-blue-400 dark:border-blue-500/60 text-gray-900 dark:text-white text-sm font-medium outline-none focus:ring-1 focus:ring-blue-500"
+                          />
+                        </td>
+                        {requireAccreditation && (
+                          <td className="px-4 sm:px-6 py-2">
+                            <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${voter.is_accredited ? "bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300" : "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300"}`}>
+                              {voter.is_accredited ? "Accredited" : "Pending"}
+                            </span>
+                          </td>
+                        )}
+                        <td className="px-4 sm:px-6 py-2">
+                          <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${voter.has_voted ? "bg-green-50 dark:bg-green-950/40 text-green-600 dark:text-green-400" : "bg-gray-100 dark:bg-[#1a1a32] text-gray-400"}`}>
+                            {voter.has_voted ? "Yes" : "No"}
+                          </span>
+                        </td>
+                        <td className="px-4 sm:px-6 py-2 whitespace-nowrap">
+                          {editVoterError && (
+                            <p className="text-[11px] font-semibold text-red-600 dark:text-red-400 mb-1.5 text-right">{editVoterError}</p>
+                          )}
+                          <div className="flex items-center gap-1.5 justify-end">
                             <button
                               type="button"
-                              disabled={sendingAccreditation}
-                              onClick={() => handleSendAccreditationEmails([voter.voter_id])}
-                              title="Send accreditation link email"
-                              className="p-1 rounded-lg text-gray-400 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/40 transition-colors cursor-pointer"
+                              onClick={handleSaveVoterEdit}
+                              disabled={savingVoterEdit}
+                              className="p-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all cursor-pointer disabled:opacity-50"
+                              title="Save changes"
                             >
-                              <IconMail size={13} />
+                              {savingVoterEdit ? <IconLoader2 size={14} className="animate-spin" /> : <IconCheck size={14} />}
                             </button>
-                          )}
-                        </div>
-                      </td>
+                            <button
+                              type="button"
+                              onClick={() => { setEditingVoterId(null); setEditVoterError(""); }}
+                              className="p-2 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5 transition-all cursor-pointer"
+                              title="Cancel"
+                            >
+                              <IconX size={14} />
+                            </button>
+                          </div>
+                        </td>
+                      </>
+                    ) : (
+                      <>
+                        <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-bold text-gray-900 dark:text-white whitespace-nowrap">{voter.name}</td>
+                        <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-medium text-gray-600 dark:text-gray-300 whitespace-nowrap">{voter.matric_number || ""}</td>
+                        <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap">{voter.email}</td>
+                        <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap">{voter.level || ""}</td>
+                        <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap">{voter.department || ""}</td>
+                        <td className="px-4 sm:px-6 py-3 sm:py-3.5 font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap">{voter.constituency || ""}</td>
+                        {requireAccreditation && (
+                          <td className="px-4 sm:px-6 py-3 sm:py-3.5 whitespace-nowrap">
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                disabled={togglingAccredId === voter.voter_id}
+                                onClick={() => handleToggleVoterAccreditation(voter)}
+                                title={voter.is_accredited ? "Click to revoke accreditation" : "Click to manually accredit"}
+                                className={`text-[10px] font-bold px-2.5 py-1 rounded-full cursor-pointer transition-opacity ${
+                                  voter.is_accredited
+                                    ? "bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300"
+                                    : "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300"
+                                } ${togglingAccredId === voter.voter_id ? "opacity-50" : ""}`}
+                              >
+                                {voter.is_accredited ? "Accredited" : "Pending"}
+                              </button>
+                              {!voter.is_accredited && voter.email && (
+                                <button
+                                  type="button"
+                                  disabled={sendingAccreditation}
+                                  onClick={() => handleSendAccreditationEmails([voter.voter_id])}
+                                  title="Send accreditation link email"
+                                  className="p-1.5 rounded-lg text-gray-400 hover:text-teal-600 dark:hover:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/40 transition-colors cursor-pointer"
+                                >
+                                  <IconMail size={14} />
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        )}
+                        <td className="px-4 sm:px-6 py-3 sm:py-3.5 whitespace-nowrap">
+                          <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${voter.has_voted ? "bg-green-50 dark:bg-green-950/40 text-green-600 dark:text-green-400" : "bg-gray-100 dark:bg-[#1a1a32] text-gray-400 dark:text-gray-500"}`}>
+                            {voter.has_voted ? "Yes" : "No"}
+                          </span>
+                        </td>
+                        <td className="px-4 sm:px-6 py-3 sm:py-3.5 whitespace-nowrap">
+                          <div className="flex items-center gap-1 justify-end">
+                            <button
+                              type="button"
+                              onClick={() => startEditVoter(voter)}
+                              className="p-2 rounded-lg text-gray-400 hover:text-blue-700 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-all cursor-pointer"
+                              title="Edit voter details"
+                            >
+                              <IconPencil size={14} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleUnassign(voter.voter_id)}
+                              className="p-2 rounded-lg text-gray-400 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-all cursor-pointer"
+                              title="Remove from election"
+                            >
+                              <IconTrash size={14} />
+                            </button>
+                          </div>
+                        </td>
+                      </>
                     )}
-                    <td className="px-4 sm:px-6 py-3 sm:py-3.5">
-                      <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${voter.has_voted ? "bg-green-50 dark:bg-green-950/40 text-green-600" : "bg-gray-100 dark:bg-gray-800 text-gray-400"}`}>
-                        {voter.has_voted ? "Yes" : "No"}
-                      </span>
-                    </td>
-                    <td className="px-4 sm:px-6 py-3 sm:py-3.5">
-                      <button
-                        onClick={() => handleUnassign(voter.voter_id)}
-                        className="p-1.5 rounded-lg text-gray-300 hover:text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-950/40 transition-all opacity-100 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer"
-                        title="Unassign from election"
-                      >
-                        <IconX size={14} />
-                      </button>
-                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -4180,7 +4345,7 @@ function ResultsTab({ electionId }: { electionId: string }) {
             {resultsView === "chart" ? (
               <div className="border border-gray-100 dark:border-transparent rounded-2xl p-3 sm:p-5">
                 <div className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">
-                  Votes (this position) · max {yMax}
+                  Votes (this position), max {yMax}
                 </div>
                 <div className="w-full h-[280px] sm:h-[300px] min-h-[240px]">
                   <ResponsiveContainer width="100%" height="100%">
@@ -4234,7 +4399,7 @@ function ResultsTab({ electionId }: { electionId: string }) {
                       <div key={`chart-legend-${cand.id}-${idx}`} className="flex-1 max-w-28 flex flex-col items-center gap-1 min-w-0">
                         {isPlaceholder ? (
                           <div className="w-8 sm:w-9 h-8 sm:h-9 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-400 flex items-center justify-center text-[10px] font-black shrink-0">
-                            -
+                            
                           </div>
                         ) : isNoneOfAbove ? (
                           <div className="w-8 sm:w-9 h-8 sm:h-9 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-[10px] font-black shrink-0">
@@ -4256,7 +4421,7 @@ function ResultsTab({ electionId }: { electionId: string }) {
                             isPlaceholder ? "text-gray-400" : isNoneOfAbove ? "text-amber-700" : "text-gray-600 dark:text-gray-400"
                           }`}
                         >
-                          {isPlaceholder ? "-" : cand.name}
+                          {isPlaceholder ? "" : cand.name}
                         </span>
                       </div>
                     );
@@ -4281,7 +4446,7 @@ function ResultsTab({ electionId }: { electionId: string }) {
                       <div key={`${cand.id}-list-${idx}`} className="grid grid-cols-[1fr_auto_auto] gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3 items-center">
                         <div className="flex items-center gap-2 min-w-0">
                           {isPlaceholder ? (
-                            <div className="w-7 sm:w-8 h-7 sm:h-8 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-400 flex items-center justify-center text-[10px] font-black shrink-0">-</div>
+                            <div className="w-7 sm:w-8 h-7 sm:h-8 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-400 flex items-center justify-center text-[10px] font-black shrink-0"></div>
                           ) : isNoneOfAbove ? (
                             <div className="w-7 sm:w-8 h-7 sm:h-8 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-[10px] font-black shrink-0">Ø</div>
                           ) : cand.image_url ? (

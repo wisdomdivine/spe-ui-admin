@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { IconPlus, IconUsers, IconX } from "@tabler/icons-react";
+import { IconCheck, IconPlus, IconUsers, IconX } from "@tabler/icons-react";
 
 interface EligibilitySelectorProps {
   eligibleLevels: string[];
@@ -88,13 +88,13 @@ function TagGroup({
                 key={sug}
                 type="button"
                 onClick={() => toggle(sug)}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
                   active
                     ? "bg-teal-600 text-white border-teal-600"
                     : "bg-white dark:bg-[#131326] text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:border-teal-400"
                 }`}
               >
-                {active ? "✓ " : "+ "}
+                {active ? <IconCheck size={12} /> : <IconPlus size={12} />}
                 {sug}
               </button>
             );

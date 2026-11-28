@@ -419,8 +419,11 @@ export async function DELETE(
 }
 
 /**
- * PATCH /api/guest/elections/[id]/voters - update accreditation status for a guest voter or all voters in this election
- * Body: { voter_id: string, is_accredited: boolean } OR { accredit_all: true }
+ * PATCH /api/guest/elections/[id]/voters
+ * Supports:
+ *   1. Direct voter detail edit: { voter: { id, name, email, matric_number?, level?, department?, constituency? } }
+ *   2. Bulk accreditation: { accredit_all: true }
+ *   3. Single accreditation toggle: { voter_id: string, is_accredited: boolean }
  */
 export async function PATCH(
   req: NextRequest,
@@ -432,6 +435,78 @@ export async function PATCH(
     if (block) return block;
 
     const body = await req.json();
+
+    if (body.voter && typeof body.voter === "object") {
+      const v = body.voter as Record<string, unknown>;
+      const editVoterId = String(v.id ?? v.voter_id ?? "").trim();
+      const cleanName = String(v.name ?? "").trim();
+      const cleanEmail = String(v.email ?? "").trim().toLowerCase();
+      const cleanMatric = String(v.matric_number ?? "").trim()
+        ? String(v.matric_number).trim().toUpperCase()
+        : null;
+      const cleanLevel = String(v.level ?? "").trim() || null;
+      const cleanDept = String(v.department ?? "").trim() || null;
+      const cleanConstituency = String(v.constituency ?? "").trim() || null;
+
+      if (!editVoterId) {
+        return NextResponse.json({ error: "Voter ID is required" }, { status: 400 });
+      }
+      if (!cleanName || !cleanEmail) {
+        return NextResponse.json({ error: "Name and email are required" }, { status: 400 });
+      }
+
+      const { data: assignedRow } = await supabase
+        .from("guest_election_voter_assignments")
+        .select("id")
+        .eq("election_id", id)
+        .eq("voter_id", editVoterId)
+        .maybeSingle();
+      if (!assignedRow) {
+        return NextResponse.json({ error: "Voter is not assigned to this election" }, { status: 404 });
+      }
+
+      const { data: emailConflict } = await supabase
+        .from("guest_voters")
+        .select("id")
+        .ilike("email", cleanEmail)
+        .neq("id", editVoterId)
+        .limit(1)
+        .maybeSingle();
+      if (emailConflict) {
+        return NextResponse.json({ error: "Another voter already uses this email address" }, { status: 409 });
+      }
+
+      if (cleanMatric) {
+        const { data: matricConflict } = await supabase
+          .from("guest_voters")
+          .select("id")
+          .eq("matric_number", cleanMatric)
+          .neq("id", editVoterId)
+          .limit(1)
+          .maybeSingle();
+        if (matricConflict) {
+          return NextResponse.json({ error: "Another voter already uses this matric number" }, { status: 409 });
+        }
+      }
+
+      const { data: updated, error: updErr } = await supabase
+        .from("guest_voters")
+        .update({
+          name: cleanName,
+          email: cleanEmail,
+          matric_number: cleanMatric,
+          level: cleanLevel,
+          department: cleanDept,
+          constituency: cleanConstituency,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", editVoterId)
+        .select("id, name, email, matric_number, level, department, constituency")
+        .single();
+
+      if (updErr) return NextResponse.json({ error: updErr.message }, { status: 500 });
+      return NextResponse.json({ success: true, voter: updated });
+    }
 
     if (body.accredit_all === true) {
       const now = new Date().toISOString();

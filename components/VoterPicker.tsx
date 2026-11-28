@@ -11,6 +11,7 @@ import {
   IconUserPlus,
   IconFilter,
 } from "@tabler/icons-react";
+import CustomDropdown from "@/components/CustomDropdown";
 
 interface PoolVoter {
   id: string;
@@ -120,31 +121,31 @@ export default function VoterPicker({ assignedVoterIds, onAssign, onClose, apiEn
           {/* Search + Filter */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
             <div className="relative flex-1">
-              <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" />
+              <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search voters..."
                 autoFocus
-                className="w-full pl-11 pr-10 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 text-xs sm:text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                className="w-full pl-11 pr-10 py-2.5 rounded-xl border border-gray-200 dark:border-transparent bg-gray-50 dark:bg-[#1a1a32] text-gray-900 dark:text-white text-xs sm:text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
               />
               {search && (
-                <button onClick={() => setSearch("")} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500">
+                <button onClick={() => setSearch("")} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 cursor-pointer">
                   <IconX size={14} />
                 </button>
               )}
             </div>
-            <select
+            <CustomDropdown
               value={levelFilter}
-              onChange={(e) => setLevelFilter(e.target.value)}
-              className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 text-xs sm:text-sm font-medium focus:border-blue-500 outline-none"
-            >
-              <option value="">All Levels</option>
-              {uniqueLevels.map((lvl) => (
-                <option key={lvl} value={lvl}>{lvl}</option>
-              ))}
-            </select>
+              onChange={(val) => setLevelFilter(String(val))}
+              options={[
+                { value: "", label: "All Levels" },
+                ...uniqueLevels.map((lvl) => ({ value: lvl, label: lvl })),
+              ]}
+              className="w-full sm:w-44 shrink-0"
+              buttonClassName="rounded-xl py-2.5 text-xs sm:text-sm bg-gray-50 dark:bg-[#1a1a32]"
+            />
           </div>
 
           {/* Select all + count */}
@@ -153,12 +154,12 @@ export default function VoterPicker({ assignedVoterIds, onAssign, onClose, apiEn
               <button
                 onClick={toggleSelectAll}
                 disabled={available.length === 0}
-                className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 disabled:text-gray-300 transition-colors"
+                className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 disabled:text-gray-300 transition-colors cursor-pointer"
               >
                 {selected.size === available.length && available.length > 0 ? "Deselect All" : "Select All"}
               </button>
               <span className="text-xs font-medium text-gray-400">
-                {available.length} available · {selected.size} selected
+                {available.length} available, {selected.size} selected
               </span>
             </div>
             {voters.length > 0 && voters.length > available.length && (

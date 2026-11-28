@@ -81,7 +81,7 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
 
     const { batchId, queued } = await enqueueEmails({
       recipients,
-      subject: `Action Required: Complete Voter Accreditation — ${election.title}`,
+      subject: `Action Required: Complete Voter Accreditation for ${election.title}`,
       html: templateHtml,
       source: `accreditation:${id}`,
     });

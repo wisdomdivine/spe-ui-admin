@@ -24,6 +24,7 @@ import {
   IconChevronRight,
 } from "@tabler/icons-react";
 import EmailCampaignEditor, { Recipient } from "@/components/EmailCampaignEditor";
+import CustomDropdown from "@/components/CustomDropdown";
 
 /* ── Types ── */
 interface Voter {
@@ -280,7 +281,7 @@ export default function GuestVotersPage() {
       id: v.id,
       email: v.email,
       label: v.name,
-      sublabel: [v.level ? `${v.level} Level` : null, v.department].filter(Boolean).join(" · ") || undefined,
+      sublabel: [v.level ? `${v.level} Level` : null, v.department].filter(Boolean).join(", ") || undefined,
       badge: v.level || undefined,
       badgeColor: "blue" as const,
     }));
@@ -379,7 +380,7 @@ export default function GuestVotersPage() {
                     <IconCircleCheck size={16} />
                     {uploadResult.imported} voter{uploadResult.imported !== 1 ? "s" : ""} imported
                     {(uploadResult.duplicates ?? 0) > 0 && ` (${uploadResult.duplicates} duplicate${uploadResult.duplicates !== 1 ? "s" : ""} merged)`}
-                    {(uploadResult.skipped ?? 0) > 0 && ` (${uploadResult.skipped} skipped - missing name or email)`}
+                    {(uploadResult.skipped ?? 0) > 0 && ` (${uploadResult.skipped} skipped, missing name or email)`}
                   </div>
                   <button onClick={() => setUploadResult(null)} className="text-green-400 hover:text-green-600 cursor-pointer">
                     <IconX size={14} />
@@ -549,33 +550,33 @@ export default function GuestVotersPage() {
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: "auto" }}
                   exit={{ opacity: 0, height: 0 }}
-                  className="mb-4 overflow-hidden"
+                  className="mb-4"
                 >
                   <div className="flex flex-wrap items-center gap-3 p-4 bg-gray-50 dark:bg-[#1a1a32] rounded-xl">
                     <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Level</label>
-                    <select
+                    <CustomDropdown
                       value={levelFilter}
-                      onChange={(e) => setLevelFilter(e.target.value)}
-                      className="px-4 py-2 rounded-lg bg-white dark:bg-[#131326] text-gray-900 dark:text-white text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none"
-                    >
-                      <option value="">All Levels</option>
-                      {uniqueLevels.map((lvl) => (
-                        <option key={lvl} value={lvl}>{lvl}</option>
-                      ))}
-                    </select>
-                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-2">Constituency</label>
-                    <select
+                      onChange={(val) => setLevelFilter(String(val))}
+                      options={[
+                        { value: "", label: "All Levels" },
+                        ...uniqueLevels.map((lvl) => ({ value: lvl, label: lvl })),
+                      ]}
+                      className="min-w-[140px]"
+                      buttonClassName="rounded-xl py-2 px-3.5 text-xs"
+                    />
+                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest sm:ml-2">Constituency</label>
+                    <CustomDropdown
                       value={constituencyFilter}
-                      onChange={(e) => setConstituencyFilter(e.target.value)}
-                      className="px-4 py-2 rounded-lg bg-white dark:bg-[#131326] text-gray-900 dark:text-white text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none"
-                    >
-                      <option value="">All Constituencies</option>
-                      {uniqueConstituencies.map((c) => (
-                        <option key={c} value={c}>{c}</option>
-                      ))}
-                    </select>
+                      onChange={(val) => setConstituencyFilter(String(val))}
+                      options={[
+                        { value: "", label: "All Constituencies" },
+                        ...uniqueConstituencies.map((c) => ({ value: c, label: c })),
+                      ]}
+                      className="min-w-[165px]"
+                      buttonClassName="rounded-xl py-2 px-3.5 text-xs"
+                    />
                     {(levelFilter || constituencyFilter) && (
-                      <button onClick={() => { setLevelFilter(""); setConstituencyFilter(""); }} className="text-xs font-bold text-red-400 hover:text-red-600 cursor-pointer">
+                      <button onClick={() => { setLevelFilter(""); setConstituencyFilter(""); }} className="text-xs font-bold text-red-500 hover:text-red-600 dark:text-red-400 cursor-pointer">
                         Clear
                       </button>
                     )}
@@ -682,7 +683,7 @@ export default function GuestVotersPage() {
                                 type="text"
                                 value={editData.level}
                                 onChange={(e) => setEditData({ ...editData, level: e.target.value })}
-                                className="w-20 px-3 py-1.5 rounded-lg border border-blue-300 text-sm font-medium outline-none focus:ring-1 focus:ring-blue-500"
+                                className="w-20 px-3 py-1.5 rounded-lg bg-gray-50 dark:bg-[#1a1a32] border border-blue-400 dark:border-blue-500/60 text-gray-900 dark:text-white text-sm font-medium outline-none focus:ring-1 focus:ring-blue-500"
                               />
                             </td>
                             <td className="px-4 sm:px-6 py-2">
@@ -690,7 +691,7 @@ export default function GuestVotersPage() {
                                 type="text"
                                 value={editData.department}
                                 onChange={(e) => setEditData({ ...editData, department: e.target.value })}
-                                className="w-24 px-3 py-1.5 rounded-lg border border-blue-300 text-sm font-medium outline-none focus:ring-1 focus:ring-blue-500"
+                                className="w-28 px-3 py-1.5 rounded-lg bg-gray-50 dark:bg-[#1a1a32] border border-blue-400 dark:border-blue-500/60 text-gray-900 dark:text-white text-sm font-medium outline-none focus:ring-1 focus:ring-blue-500"
                               />
                             </td>
                             <td className="px-4 sm:px-6 py-2">
@@ -699,12 +700,12 @@ export default function GuestVotersPage() {
                                 value={editData.constituency}
                                 onChange={(e) => setEditData({ ...editData, constituency: e.target.value })}
                                 placeholder="e.g. A1"
-                                className="w-24 px-3 py-1.5 rounded-lg border border-blue-300 text-sm font-medium outline-none focus:ring-1 focus:ring-blue-500"
+                                className="w-24 px-3 py-1.5 rounded-lg bg-gray-50 dark:bg-[#1a1a32] border border-blue-400 dark:border-blue-500/60 text-gray-900 dark:text-white text-sm font-medium outline-none focus:ring-1 focus:ring-blue-500"
                               />
                             </td>
                             <td className="px-4 sm:px-6 py-2">
                               {editError && (
-                                <p className="text-[11px] font-semibold text-red-600 mb-2 text-right">{editError}</p>
+                                <p className="text-[11px] font-semibold text-red-600 dark:text-red-400 mb-2 text-right">{editError}</p>
                               )}
                               <div className="flex items-center gap-1.5 justify-end">
                                 <button
@@ -728,11 +729,11 @@ export default function GuestVotersPage() {
                         ) : (
                           <>
                             <td className="px-4 sm:px-6 py-3.5 font-bold text-gray-900 dark:text-white whitespace-nowrap">{voter.name}</td>
-                            <td className="px-4 sm:px-6 py-3.5 font-medium text-gray-600 dark:text-gray-300 whitespace-nowrap">{voter.matric_number || "-"}</td>
+                            <td className="px-4 sm:px-6 py-3.5 font-medium text-gray-600 dark:text-gray-300 whitespace-nowrap">{voter.matric_number || ""}</td>
                             <td className="px-4 sm:px-6 py-3.5 font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap">{voter.email}</td>
-                            <td className="px-4 sm:px-6 py-3.5 font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap">{voter.level || "-"}</td>
-                            <td className="px-4 sm:px-6 py-3.5 font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap">{voter.department || "-"}</td>
-                            <td className="px-4 sm:px-6 py-3.5 font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap">{voter.constituency || "-"}</td>
+                            <td className="px-4 sm:px-6 py-3.5 font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap">{voter.level || ""}</td>
+                            <td className="px-4 sm:px-6 py-3.5 font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap">{voter.department || ""}</td>
+                            <td className="px-4 sm:px-6 py-3.5 font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap">{voter.constituency || ""}</td>
                             <td className="px-4 sm:px-6 py-3.5 whitespace-nowrap">
                               <div className="flex items-center gap-1 justify-end">
                                 <button

@@ -214,7 +214,7 @@ export function buildAccreditationEmailHtml({
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Voter Accreditation — ${safeTitle}</title>
+  <title>Voter Accreditation: ${safeTitle}</title>
 </head>
 <body style="margin:0;padding:0;background-color:#f4f6fb;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#111827;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:32px 16px;">
@@ -237,7 +237,7 @@ export function buildAccreditationEmailHtml({
                 <tr>
                   <td align="center" style="border-radius:12px;background:${safeColor};">
                     <a href="${accreditationUrl}" target="_blank" style="display:inline-block;padding:14px 28px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px;">
-                      Complete Accreditation →
+                      Complete Accreditation
                     </a>
                   </td>
                 </tr>
@@ -250,7 +250,7 @@ export function buildAccreditationEmailHtml({
               </p>
               <hr style="border:none;border-top:1px solid #f3f4f6;margin:24px 0;" />
               <p style="margin:0;font-size:12px;color:#9ca3af;line-height:1.5;">
-                This accreditation link is unique to you — please do not share it with anyone else. Once you click it, your voter profile is immediately accredited for ${safeTitle}.
+                This accreditation link is unique to you. Please do not share it with anyone else. Once you click it, your voter profile is immediately accredited for ${safeTitle}.
               </p>
             </td>
           </tr>

@@ -17,6 +17,7 @@ interface CustomDropdownProps<T extends string | number> {
   className?: string;
   buttonClassName?: string;
   align?: "left" | "right";
+  disabled?: boolean;
 }
 
 export default function CustomDropdown<T extends string | number>({
@@ -27,6 +28,7 @@ export default function CustomDropdown<T extends string | number>({
   className = "",
   buttonClassName = "",
   align = "left",
+  disabled = false,
 }: CustomDropdownProps<T>) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -48,8 +50,9 @@ export default function CustomDropdown<T extends string | number>({
     <div ref={ref} className={`relative ${className}`}>
       <button
         type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        className={`w-full bg-white dark:bg-[#131326] border border-gray-200 dark:border-transparent rounded-2xl px-4 py-3 font-bold text-sm text-gray-700 dark:text-gray-200 flex items-center justify-between gap-3 focus:border-blue-500 outline-none transition-colors hover:bg-gray-50/80 dark:hover:bg-white/5 cursor-pointer ${buttonClassName}`}
+        disabled={disabled}
+        onClick={() => !disabled && setOpen((prev) => !prev)}
+        className={`w-full bg-white dark:bg-[#131326] border border-gray-200 dark:border-transparent rounded-2xl px-4 py-3 font-bold text-sm text-gray-700 dark:text-gray-200 flex items-center justify-between gap-3 focus:border-blue-500 outline-none transition-colors hover:bg-gray-50/80 dark:hover:bg-white/5 cursor-pointer disabled:opacity-50 disabled:pointer-events-none ${buttonClassName}`}
       >
         <div className="flex items-center gap-2 truncate">
           {icon}
@@ -72,7 +75,7 @@ export default function CustomDropdown<T extends string | number>({
             transition={{ duration: 0.12 }}
             className={`absolute z-50 ${
               align === "right" ? "right-0" : "left-0"
-            } mt-2 min-w-full w-max max-w-xs bg-white dark:bg-[#131326] border border-gray-100 dark:border-gray-800 rounded-2xl p-1.5 space-y-0.5 max-h-60 overflow-y-auto`}
+            } mt-2 min-w-full w-max max-w-xs bg-white dark:bg-[#131326] border border-gray-100 dark:border-gray-800 rounded-2xl p-1.5 space-y-0.5 max-h-60 overflow-y-auto shadow-xl shadow-black/5 dark:shadow-black/40`}
           >
             {options.map((opt) => {
               const isSelected = String(opt.value) === String(value);
