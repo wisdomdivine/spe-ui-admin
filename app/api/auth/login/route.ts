@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { supabase } from "@/lib/supabase";
 import { signJWT, setSessionCookie, SessionPayload } from "@/lib/auth";
+import { clearUserRevocation } from "@/lib/session-invalidator";
 
 /**
  * POST /api/auth/login
@@ -41,6 +42,9 @@ export async function POST(req: NextRequest) {
         { status: 401 }
       );
     }
+
+    // Clear any stale revocation cache for this user in this instance
+    clearUserRevocation(user.id, user.password_hash);
 
     // Sign JWT
     const token = await signJWT({

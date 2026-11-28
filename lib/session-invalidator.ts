@@ -11,7 +11,19 @@ interface UserCacheEntry {
 }
 const userValidationCache = new Map<string, UserCacheEntry>();
 
-const CACHE_TTL_MS = 10_000; // 10 seconds
+const CACHE_TTL_MS = 60_000; // 60 seconds (reduces DB load while Realtime handles instant revocations)
+
+/**
+ * Clear any stale in-memory revocation for a user who just authenticated cleanly.
+ */
+export function clearUserRevocation(userId: string, passwordHash?: string): void {
+  revokedUsers.delete(userId);
+  userValidationCache.set(userId, {
+    exists: true,
+    password_hash: passwordHash,
+    cachedAt: Date.now(),
+  });
+}
 
 /**
  * Revoke a user's session in real time.
@@ -67,13 +79,24 @@ export async function revokeSession(
  * Check if a session has been revoked or invalidated.
  * Returns `true` if the session is INVALID/REVOKED, `false` if still valid.
  */
-export async function isSessionRevoked(userId: string, tokenPwh?: string): Promise<boolean> {
-  // If explicitly revoked in this server instance
-  if (revokedUsers.has(userId)) {
-    return true;
+export async function isSessionRevoked(
+  userId: string,
+  tokenPwh?: string,
+  tokenIat?: number
+): Promise<boolean> {
+  const now = Date.now();
+
+  // Only treat an explicit in-memory revocation as active if this token was issued BEFORE the revocation
+  const revoked = revokedUsers.get(userId);
+  if (revoked) {
+    const tokenIssuedMs = typeof tokenIat === "number" ? tokenIat * 1000 : 0;
+    if (!tokenIssuedMs || tokenIssuedMs <= revoked.timestamp) {
+      return true;
+    }
+    // Token was freshly minted after the revocation (e.g. user logged in again with new password)
+    revokedUsers.delete(userId);
   }
 
-  const now = Date.now();
   const cached = userValidationCache.get(userId);
   if (cached && now - cached.cachedAt < CACHE_TTL_MS) {
     if (!cached.exists) return true;
@@ -83,17 +106,22 @@ export async function isSessionRevoked(userId: string, tokenPwh?: string): Promi
     return false;
   }
 
-  // Check database
+  // Check database with maybeSingle() so we can distinguish "0 rows" from transient DB/network errors
   try {
     const { data: user, error } = await supabase
       .from("admin_users")
       .select("id, password_hash")
       .eq("id", userId)
-      .single();
+      .maybeSingle();
 
-    if (error || !user) {
+    // Transient DB/network/timeout error: NEVER mark user as deleted or poison revokedUsers — fail open!
+    if (error) {
+      return false;
+    }
+
+    // Confirmed 0 rows returned cleanly from DB -> account genuinely deleted
+    if (!user) {
       userValidationCache.set(userId, { exists: false, cachedAt: now });
-      revokedUsers.set(userId, { reason: "deleted", timestamp: now });
       return true;
     }
 
@@ -103,15 +131,14 @@ export async function isSessionRevoked(userId: string, tokenPwh?: string): Promi
       cachedAt: now,
     });
 
-    // If token has a password hash fingerprint and it doesn't match current hash, it was changed
+    // If token has a password hash fingerprint and it doesn't match current hash, password was changed
     if (tokenPwh && user.password_hash && !user.password_hash.endsWith(tokenPwh)) {
-      revokedUsers.set(userId, { reason: "password_changed", timestamp: now });
       return true;
     }
 
     return false;
   } catch {
-    // If DB check fails due to network, fail open unless already cached
+    // If DB check throws due to network/timeout, fail open
     return false;
   }
 }

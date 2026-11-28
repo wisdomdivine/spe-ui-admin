@@ -28,6 +28,7 @@ export interface SessionPayload {
   email: string;
   role: "admin" | "programs" | "editorial" | "dni" | "overall" | "partnership" | "electoral" | "membership" | "dev" | "guest";
   pwh?: string;       // password hash suffix for instant invalidation if password changes
+  iat?: number;       // JWT issued-at unix timestamp (seconds)
 }
 
 /* ── JWT Operations ───────────────────────────── */
@@ -48,6 +49,7 @@ export async function verifyJWT(token: string): Promise<SessionPayload | null> {
       email: payload.email as string,
       role: payload.role as SessionPayload["role"],
       pwh: typeof payload.pwh === "string" ? payload.pwh : undefined,
+      iat: typeof payload.iat === "number" ? payload.iat : undefined,
     };
   } catch {
     return null;
@@ -95,7 +97,7 @@ export async function getSession(): Promise<SessionPayload | null> {
   if (payload.role === "dev") return payload;
 
   // Realtime session revocation check
-  const revoked = await isSessionRevoked(payload.sub, payload.pwh);
+  const revoked = await isSessionRevoked(payload.sub, payload.pwh, payload.iat);
   if (revoked) return null;
 
   return payload;
@@ -114,7 +116,7 @@ export async function getSessionFromRequest(req: NextRequest): Promise<SessionPa
 
   if (payload.role === "dev") return payload;
 
-  const revoked = await isSessionRevoked(payload.sub, payload.pwh);
+  const revoked = await isSessionRevoked(payload.sub, payload.pwh, payload.iat);
   if (revoked) return null;
 
   return payload;
