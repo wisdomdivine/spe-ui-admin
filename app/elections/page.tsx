@@ -38,6 +38,9 @@ import {
   IconHash,
   IconConfetti,
   IconSparkles,
+  IconCopy,
+  IconExternalLink,
+  IconLink,
 } from "@tabler/icons-react";
 import VoterPicker from "@/components/VoterPicker";
 import EligibilitySelector from "@/components/EligibilitySelector";
@@ -2775,6 +2778,7 @@ function VotersTab({
   const [sendingAccreditation, setSendingAccreditation] = useState(false);
   const [togglingAccredId, setTogglingAccredId] = useState<string | null>(null);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
+  const [copiedCheckerLink, setCopiedCheckerLink] = useState(false);
 
   const assignedVoterIds = useMemo(() => new Set(voters.map((v) => v.voter_id)), [voters]);
 
@@ -2785,6 +2789,29 @@ function VotersTab({
     typeof window !== "undefined"
       ? process.env.NEXT_PUBLIC_SITE_URL || "https://speui.org"
       : "https://speui.org";
+
+  const checkerUrl = `${siteBaseUrl.replace(/\/+$/, "")}/programs/electoral-session/${electionId}/check`;
+
+  const handleCopyCheckerLink = async () => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(checkerUrl);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = checkerUrl;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      setCopiedCheckerLink(true);
+      setTimeout(() => setCopiedCheckerLink(false), 2000);
+    } catch {
+      await showAlert(`Copy this link manually: ${checkerUrl}`);
+    }
+  };
 
   const electionRecipients: Recipient[] = useMemo(
     () =>
@@ -3222,6 +3249,40 @@ function VotersTab({
           <p className="text-[11px] text-gray-400">
             Excel columns: <span className="font-semibold">name, email</span> (required); <span className="font-semibold">matric, level, department, constituency</span> (optional).
           </p>
+
+          <div className="bg-gray-50 dark:bg-[#1a1a32] border border-gray-100 dark:border-transparent rounded-2xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5 text-[11px] font-black text-gray-900 dark:text-white uppercase tracking-widest">
+                <IconLink size={14} className="text-blue-600 dark:text-blue-400 shrink-0" />
+                <span>Accreditation Checker Link</span>
+              </div>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                Share this link with voters so they can verify if they are accredited for this election before voting.
+              </p>
+              <div className="mt-2 text-xs font-mono text-gray-600 dark:text-gray-300 bg-white dark:bg-[#131326] border border-gray-200 dark:border-gray-800/80 rounded-xl px-3 py-2 truncate select-all">
+                {checkerUrl}
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={handleCopyCheckerLink}
+                className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 bg-blue-600 text-white px-4 py-2.5 rounded-xl font-bold text-xs hover:bg-blue-700 transition-colors cursor-pointer shrink-0"
+              >
+                {copiedCheckerLink ? <IconCheck size={15} /> : <IconCopy size={15} />}
+                {copiedCheckerLink ? "Copied" : "Copy Link"}
+              </button>
+              <a
+                href={checkerUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 bg-white dark:bg-[#131326] border border-gray-200 dark:border-gray-800/80 text-gray-700 dark:text-gray-200 px-4 py-2.5 rounded-xl font-bold text-xs hover:bg-gray-100 dark:hover:bg-gray-800/70 transition-colors shrink-0"
+              >
+                <IconExternalLink size={15} />
+                Open
+              </a>
+            </div>
+          </div>
         </div>
 
         {/* Inline Add Voter Form (Election-Scoped) */}
