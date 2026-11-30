@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { resolveGuestCommissionName } from "@/lib/guest-commission";
 import {
   IconSend,
   IconEye,
@@ -113,8 +114,7 @@ export default function EmailCampaignEditor({
         if (cancelled || !data) return;
         const sender =
           senderNameProp ||
-          (typeof data.email_sender_name === "string" && data.email_sender_name.trim()) ||
-          "SEMS";
+          resolveGuestCommissionName(data);
         setResolvedSenderName(sender);
       })
       .catch(() => {});

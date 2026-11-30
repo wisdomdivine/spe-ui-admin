@@ -32,6 +32,7 @@ interface BrandingProfile {
   portal_badge: string;
   auth_badge: string;
   faculty_name: string;
+  electoral_commission_name?: string;
   email_sender_name?: string;
   hide_completed_elections?: boolean;
   pdf_header_title?: string;
@@ -53,6 +54,7 @@ const DEFAULT_BRANDING: BrandingProfile = {
   portal_badge: "Official Guest Electoral Portal",
   auth_badge: "Guest Voter Verification",
   faculty_name: "Guest Session",
+  electoral_commission_name: "",
   email_sender_name: "SEMS",
   hide_completed_elections: false,
   pdf_header_title: "",
@@ -455,6 +457,22 @@ export default function GuestProfilePage() {
 
             <div>
               <label className="block text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1.5">
+                Electoral Commission Name
+              </label>
+              <input
+                type="text"
+                value={profile.electoral_commission_name ?? ""}
+                onChange={(e) => handleChange("electoral_commission_name", e.target.value)}
+                placeholder="e.g. NAHEC or AFAS Electoral Commission"
+                className="w-full px-4 py-3 rounded-xl bg-gray-50 dark:bg-[#1a1a32] border border-gray-200 dark:border-transparent text-sm font-bold text-gray-900 dark:text-white outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+              />
+              <p className="text-[11px] text-gray-400 mt-1">
+                Shown inside voting link emails, accreditation emails, and ballot confirmation receipt sign-offs.
+              </p>
+            </div>
+
+            <div>
+              <label className="block text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1.5">
                 Email Sender Display Name
               </label>
               <input
@@ -465,7 +483,7 @@ export default function GuestProfilePage() {
                 className="w-full px-4 py-3 rounded-xl bg-gray-50 dark:bg-[#1a1a32] border border-gray-200 dark:border-transparent text-sm font-bold text-gray-900 dark:text-white outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
               />
               <p className="text-[11px] text-gray-400 mt-1">
-                Shown as the sender name on guest voter OTP, accreditation, and campaign emails.
+                Shown as the inbox From sender name (for example SEMS). Separate from the electoral commission name inside email content.
               </p>
             </div>
           </div>

@@ -59,13 +59,15 @@ export async function fetchAllElectionAssignmentsTurnout(electionId: string): Pr
 }
 
 const ASSIGNMENT_WITH_VOTER_SELECT =
-  "id, election_id, voter_id, has_voted, is_accredited, accredited_at, accreditation_token, created_at, voters(id, name, matric_number, email, level, department, constituency)";
+  "id, election_id, voter_id, has_voted, voted_at, vote_serial, is_accredited, accredited_at, accreditation_token, created_at, voters(id, name, matric_number, email, level, department, constituency)";
 
 export type FlatAssignedVoter = {
   assignment_id: string;
   election_id: string;
   voter_id: string;
   has_voted: boolean;
+  voted_at: string | null;
+  vote_serial: number | null;
   is_accredited: boolean;
   accredited_at: string | null;
   accreditation_token: string | null;
@@ -108,6 +110,8 @@ export async function fetchAllElectionAssignmentsWithVotersFlat(electionId: stri
       election_id: String(row.election_id),
       voter_id: String(row.voter_id),
       has_voted: Boolean(row.has_voted),
+      voted_at: row.voted_at != null ? String(row.voted_at) : null,
+      vote_serial: typeof row.vote_serial === "number" ? row.vote_serial : row.vote_serial != null ? Number(row.vote_serial) : null,
       is_accredited: Boolean(row.is_accredited),
       accredited_at: row.accredited_at != null ? String(row.accredited_at) : null,
       accreditation_token: row.accreditation_token != null ? String(row.accreditation_token) : null,
@@ -125,7 +129,7 @@ export async function fetchAllElectionAssignmentsWithVotersFlat(electionId: stri
 }
 
 const GUEST_ASSIGNMENT_WITH_VOTER_SELECT =
-  "id, election_id, voter_id, has_voted, is_accredited, accredited_at, accreditation_token, voted_at, created_at, guest_voters(id, name, matric_number, email, level, department, constituency)";
+  "id, election_id, voter_id, has_voted, is_accredited, accredited_at, accreditation_token, voted_at, vote_serial, created_at, guest_voters(id, name, matric_number, email, level, department, constituency)";
 
 /** Full guest assignment list with embedded voter profile — paginated so counts and tabs stay accurate past 1000 voters. */
 export async function fetchAllGuestElectionAssignmentsWithVotersFlat(electionId: string): Promise<{
@@ -157,6 +161,8 @@ export async function fetchAllGuestElectionAssignmentsWithVotersFlat(electionId:
       election_id: String(row.election_id),
       voter_id: String(row.voter_id),
       has_voted: Boolean(row.has_voted),
+      voted_at: row.voted_at != null ? String(row.voted_at) : null,
+      vote_serial: typeof row.vote_serial === "number" ? row.vote_serial : row.vote_serial != null ? Number(row.vote_serial) : null,
       is_accredited: Boolean(row.is_accredited),
       accredited_at: row.accredited_at != null ? String(row.accredited_at) : null,
       accreditation_token: row.accreditation_token != null ? String(row.accreditation_token) : null,

@@ -9,6 +9,7 @@ import {
   processGuestQueue,
 } from "@/lib/mailer";
 import { formatElectionScheduleLabel, selectVotingLinkRecipients } from "@/lib/voting-link-emails";
+import { resolveGuestCommissionName } from "@/lib/guest-commission";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -41,7 +42,7 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
       fetchAllGuestElectionAssignmentsWithVotersFlat(id),
       supabase
         .from("guest_branding")
-        .select("email_sender_name, organization_name, pdf_primary_color")
+        .select("electoral_commission_name, email_sender_name, organization_name, faculty_name, pdf_primary_color")
         .eq("id", "default")
         .maybeSingle(),
     ]);
@@ -76,7 +77,7 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
     const customUrl = typeof body.voting_url === "string" ? body.voting_url.trim() : "";
     const votingUrl = /^https?:\/\//i.test(customUrl) ? customUrl : defaultVotingUrl;
 
-    const brandName = profile?.email_sender_name?.trim() || profile?.organization_name?.trim() || "SEMS";
+    const brandName = resolveGuestCommissionName(profile);
     const customMessage = typeof body.message === "string" ? body.message.trim() : "";
     const customSubject = typeof body.subject === "string" ? body.subject.trim() : "";
 

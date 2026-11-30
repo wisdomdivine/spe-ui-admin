@@ -10,6 +10,7 @@ import {
   IconLoader2,
   IconLink,
 } from "@tabler/icons-react";
+import { resolveGuestCommissionName } from "@/lib/guest-commission";
 
 interface VotingLinkEmailModalProps {
   isOpen: boolean;
@@ -104,10 +105,7 @@ export default function VotingLinkEmailModal({
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
           if (cancelled || !data) return;
-          const sender =
-            typeof data.email_sender_name === "string" && data.email_sender_name.trim()
-              ? data.email_sender_name.trim()
-              : "SEMS";
+          const sender = resolveGuestCommissionName(data);
           setBrandLabel(sender);
           setMessage((prev) =>
             prev.endsWith(fallbackCommittee)

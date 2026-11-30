@@ -3,6 +3,7 @@ import { supabase } from "@/lib/supabase";
 import { requireSessionAndGuestElectionUnlock } from "@/lib/election-api-guard";
 import { fetchAllGuestElectionAssignmentsWithVotersFlat } from "@/lib/postgrest-election-pagination";
 import { buildAccreditationEmailHtml, enqueueGuestEmails, processGuestQueue } from "@/lib/mailer";
+import { resolveGuestCommissionName } from "@/lib/guest-commission";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -31,7 +32,7 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
       fetchAllGuestElectionAssignmentsWithVotersFlat(id),
       supabase
         .from("guest_branding")
-        .select("email_sender_name, organization_name, pdf_primary_color")
+        .select("electoral_commission_name, email_sender_name, organization_name, faculty_name, pdf_primary_color")
         .eq("id", "default")
         .maybeSingle(),
     ]);
@@ -81,7 +82,7 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
       electionTitle: election.title,
       voterName: "{{VOTER_NAME}}",
       accreditationUrl: "{{ACCREDITATION_URL}}",
-      brandName: profile?.email_sender_name?.trim() || profile?.organization_name?.trim() || "SEMS",
+      brandName: resolveGuestCommissionName(profile),
       accentColor: profile?.pdf_primary_color || "#2563eb",
     });
 

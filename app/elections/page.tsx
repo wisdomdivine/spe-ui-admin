@@ -11,6 +11,7 @@ import {
   IconCrown,
   IconChevronRight,
   IconChevronDown,
+  IconChevronUp,
   IconCheck,
   IconArrowLeft,
   IconUserPlus,
@@ -47,6 +48,14 @@ import VoterPicker from "@/components/VoterPicker";
 import EligibilitySelector from "@/components/EligibilitySelector";
 import EmailCampaignEditor, { Recipient } from "@/components/EmailCampaignEditor";
 import VotingLinkEmailModal from "@/components/VotingLinkEmailModal";
+import VotedStatusCell from "@/components/VotedStatusCell";
+import {
+  type VotedSortMode,
+  NEXT_VOTED_SORT_MODE,
+  VOTED_SORT_LABELS,
+  matchesVoterRollSearch,
+  sortVotersRoll,
+} from "@/lib/voter-roll-display";
 import CustomDropdown from "@/components/CustomDropdown";
 import MediaPickerModal from "@/components/cms/MediaPickerModal";
 import GlitterConfetti from "@/components/GlitterConfetti";
@@ -145,6 +154,8 @@ interface Voter {
   department: string | null;
   constituency?: string | null;
   has_voted: boolean;
+  voted_at?: string | null;
+  vote_serial?: number | null;
   is_accredited?: boolean;
   accredited_at?: string | null;
   accreditation_token?: string | null;
@@ -2865,7 +2876,7 @@ function VotersTab({
   const [editVoterError, setEditVoterError] = useState("");
   const [search, setSearch] = useState("");
   const [votedFilter, setVotedFilter] = useState<"all" | "voted" | "not_voted" | "accredited" | "pending_accreditation">("all");
-  const [sortVotedFirst, setSortVotedFirst] = useState(true);
+  const [votedSortMode, setVotedSortMode] = useState<VotedSortMode>("voted_desc");
   const [assigningAll, setAssigningAll] = useState(false);
   const [uploadingExcel, setUploadingExcel] = useState(false);
   const [sendingAccreditation, setSendingAccreditation] = useState(false);
@@ -3234,26 +3245,24 @@ function VotersTab({
     }
 
     if (search) {
-      const q = search.toLowerCase();
-      result = result.filter((v) => {
-        return (
-          v.name.toLowerCase().includes(q) ||
-          (v.matric_number?.toLowerCase() || "").includes(q) ||
-          v.email.toLowerCase().includes(q) ||
-          (v.constituency?.toLowerCase() || "").includes(q)
-        );
-      });
+      result = result.filter((v) =>
+        matchesVoterRollSearch(
+          {
+            name: v.name,
+            matric_number: v.matric_number,
+            email: v.email,
+            constituency: v.constituency,
+            has_voted: v.has_voted,
+            voted_at: v.voted_at,
+            vote_serial: v.vote_serial,
+          },
+          search
+        )
+      );
     }
 
-    if (sortVotedFirst) {
-      result = [...result].sort((a, b) => {
-        if (a.has_voted === b.has_voted) return 0;
-        return a.has_voted ? -1 : 1;
-      });
-    }
-
-    return result;
-  }, [voters, votedFilter, search, sortVotedFirst]);
+    return sortVotersRoll(result, votedSortMode);
+  }, [voters, votedFilter, search, votedSortMode]);
 
   const aggregateVoted =
     typeof ballotsCounted === "number" && Number.isFinite(ballotsCounted) ? ballotsCounted : rollVotedCount;
@@ -3659,14 +3668,14 @@ function VotersTab({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setSortVotedFirst((prev) => !prev)}
+                  onClick={() => setVotedSortMode((prev) => NEXT_VOTED_SORT_MODE[prev])}
                   className={`ml-auto px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                    sortVotedFirst
+                    votedSortMode !== "default"
                       ? "border-blue-200 bg-blue-50 dark:bg-blue-950/40 text-blue-700"
                       : "border-gray-200 dark:border-gray-800 text-gray-400 hover:text-gray-600 dark:text-gray-400"
                   }`}
                 >
-                  {sortVotedFirst ? "Sorting: Voted First" : "Sorting: Default"}
+                  {VOTED_SORT_LABELS[votedSortMode]}
                 </button>
               </div>
 
@@ -3676,7 +3685,7 @@ function VotersTab({
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search by name, matric, email, or constituency..."
+                  placeholder="Search by name, matric, email, constituency, or #serial..."
                   className="w-full pl-11 pr-10 py-3 rounded-xl border border-gray-200 dark:border-transparent bg-gray-50 dark:bg-[#1a1a32] text-gray-900 dark:text-white text-sm font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                 />
                 {search && (
@@ -3710,13 +3719,14 @@ function VotersTab({
                     <th className="text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest whitespace-nowrap">Accredited</th>
                   )}
                   <th
-                    onClick={() => setSortVotedFirst((prev) => !prev)}
+                    onClick={() => setVotedSortMode((prev) => NEXT_VOTED_SORT_MODE[prev])}
                     className="cursor-pointer select-none text-left px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest hover:text-blue-600 dark:hover:text-blue-400 transition-colors whitespace-nowrap"
-                    title="Click to toggle sorting by voted status"
+                    title="Click to cycle sorting by voted status and serial number"
                   >
                     <span className="inline-flex items-center gap-1">
                       Voted
-                      {sortVotedFirst && <IconChevronDown size={12} />}
+                      {votedSortMode === "voted_desc" && <IconChevronDown size={12} />}
+                      {votedSortMode === "voted_asc" && <IconChevronUp size={12} />}
                     </span>
                   </th>
                   <th className="text-right px-4 sm:px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest whitespace-nowrap">Actions</th>
@@ -3785,9 +3795,11 @@ function VotersTab({
                           </td>
                         )}
                         <td className="px-4 sm:px-6 py-2">
-                          <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${voter.has_voted ? "bg-green-50 dark:bg-green-950/40 text-green-600 dark:text-green-400" : "bg-gray-100 dark:bg-[#1a1a32] text-gray-400"}`}>
-                            {voter.has_voted ? "Yes" : "No"}
-                          </span>
+                          <VotedStatusCell
+                            hasVoted={voter.has_voted}
+                            voteSerial={voter.vote_serial}
+                            votedAt={voter.voted_at}
+                          />
                         </td>
                         <td className="px-4 sm:px-6 py-2 whitespace-nowrap">
                           {editVoterError && (
@@ -3853,9 +3865,11 @@ function VotersTab({
                           </td>
                         )}
                         <td className="px-4 sm:px-6 py-3 sm:py-3.5 whitespace-nowrap">
-                          <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${voter.has_voted ? "bg-green-50 dark:bg-green-950/40 text-green-600 dark:text-green-400" : "bg-gray-100 dark:bg-[#1a1a32] text-gray-400 dark:text-gray-500"}`}>
-                            {voter.has_voted ? "Yes" : "No"}
-                          </span>
+                          <VotedStatusCell
+                            hasVoted={voter.has_voted}
+                            voteSerial={voter.vote_serial}
+                            votedAt={voter.voted_at}
+                          />
                         </td>
                         <td className="px-4 sm:px-6 py-3 sm:py-3.5 whitespace-nowrap">
                           <div className="flex items-center gap-1 justify-end">
