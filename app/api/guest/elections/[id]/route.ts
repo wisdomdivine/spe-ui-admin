@@ -76,6 +76,9 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
     if (body.require_accreditation !== undefined) {
       updates.require_accreditation = Boolean(body.require_accreditation);
     }
+    if (body.send_vote_receipt !== undefined) {
+      updates.send_vote_receipt = Boolean(body.send_vote_receipt);
+    }
     if (body.election_date !== undefined) updates.election_date = body.election_date;
     if (body.start_time !== undefined) updates.start_time = body.start_time;
     if (body.end_time !== undefined) updates.end_time = body.end_time;

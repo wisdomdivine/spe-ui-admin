@@ -90,6 +90,7 @@ export async function POST(req: NextRequest) {
         voter_auth_type: body.voter_auth_type === "email" ? "email" : "matric",
         election_type: electionType,
         require_accreditation: Boolean(body.require_accreditation),
+        send_vote_receipt: Boolean(body.send_vote_receipt),
       })
       .select()
       .single();

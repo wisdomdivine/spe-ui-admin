@@ -77,6 +77,9 @@ export async function PATCH(req: NextRequest, ctx: RouteContext) {
     if (body.require_accreditation !== undefined) {
       updates.require_accreditation = Boolean(body.require_accreditation);
     }
+    if (body.send_vote_receipt !== undefined) {
+      updates.send_vote_receipt = Boolean(body.send_vote_receipt);
+    }
     // Once hide_live_results_from_admin is set to true, it is permanently locked and cannot be disabled
     if (body.hide_live_results_from_admin !== undefined && !current.hide_live_results_from_admin) {
       updates.hide_live_results_from_admin = Boolean(body.hide_live_results_from_admin);

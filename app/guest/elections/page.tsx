@@ -77,6 +77,7 @@ interface Election {
   voter_auth_type?: "matric" | "email";
   election_type?: "executive" | "legislative" | "both";
   require_accreditation?: boolean;
+  send_vote_receipt?: boolean;
   election_date: string | null;
   start_time: string | null;
   end_time: string | null;
@@ -272,6 +273,7 @@ export default function GuestElectionsPage() {
   const [newAccessPasswordConfirm, setNewAccessPasswordConfirm] = useState("");
   const [newHideResults, setNewHideResults] = useState(false);
   const [newRequireAccreditation, setNewRequireAccreditation] = useState(false);
+  const [newSendVoteReceipt, setNewSendVoteReceipt] = useState(false);
   const [newVoterAuthType, setNewVoterAuthType] = useState<"matric" | "email">("matric");
   const [newElectionType, setNewElectionType] = useState<"executive" | "legislative" | "both">("executive");
   const [passwordGateElectionId, setPasswordGateElectionId] = useState<string | null>(null);
@@ -368,6 +370,7 @@ export default function GuestElectionsPage() {
           voter_auth_type: newVoterAuthType,
           election_type: newElectionType,
           require_accreditation: newRequireAccreditation,
+          send_vote_receipt: newSendVoteReceipt,
         }),
       });
       if (res.ok) {
@@ -396,6 +399,7 @@ export default function GuestElectionsPage() {
         setNewAccessPasswordConfirm("");
         setNewHideResults(false);
         setNewRequireAccreditation(false);
+        setNewSendVoteReceipt(false);
         setNewVoterAuthType("matric");
         setNewElectionType("executive");
         setCreateError("");
@@ -865,6 +869,36 @@ export default function GuestElectionsPage() {
                       </div>
                     </div>
 
+                    {/* Vote Confirmation Receipt Toggle */}
+                    <div>
+                      <div className="flex items-start justify-between gap-4 p-4 rounded-xl border border-gray-200 dark:border-transparent bg-gray-50/50 dark:bg-[#1a1a32]">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2">
+                            <IconMail size={14} className="text-blue-600 dark:text-blue-400" />
+                            <label htmlFor="guest-send-vote-receipt-toggle" className="text-xs font-bold text-gray-900 dark:text-white cursor-pointer">
+                              Vote Confirmation Receipt Email
+                            </label>
+                            <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300">
+                              Optional
+                            </span>
+                          </div>
+                          <p className="text-xs text-gray-500 dark:text-gray-400">
+                            When enabled, voters receive an email confirmation after submitting their ballot with a unique serial number and the candidates they voted for.
+                          </p>
+                        </div>
+                        <label className="relative inline-flex items-center cursor-pointer shrink-0 mt-0.5">
+                          <input
+                            id="guest-send-vote-receipt-toggle"
+                            type="checkbox"
+                            checked={newSendVoteReceipt}
+                            onChange={(e) => setNewSendVoteReceipt(e.target.checked)}
+                            className="sr-only peer"
+                          />
+                          <div className="w-11 h-6 bg-gray-200 dark:bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                        </label>
+                      </div>
+                    </div>
+
                     {/* Schedule Fields */}
                     <div>
                       <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
@@ -990,6 +1024,11 @@ export default function GuestElectionsPage() {
                         {election.require_accreditation && (
                           <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 shrink-0">
                             Accreditation
+                          </span>
+                        )}
+                        {election.send_vote_receipt && (
+                          <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 shrink-0">
+                            Vote Receipt
                           </span>
                         )}
                         {election.status === "Completed" && hideCompletedElections && (
@@ -1210,6 +1249,8 @@ function ElectionDetail({
   const [savingPrivacy, setSavingPrivacy] = useState(false);
   const [requireAccreditation, setRequireAccreditation] = useState(election.require_accreditation ?? false);
   const [savingAccreditation, setSavingAccreditation] = useState(false);
+  const [sendVoteReceipt, setSendVoteReceipt] = useState(election.send_vote_receipt ?? false);
+  const [savingVoteReceipt, setSavingVoteReceipt] = useState(false);
   const [isHidden, setIsHidden] = useState(election.is_hidden ?? false);
   const [savingIsHidden, setSavingIsHidden] = useState(false);
   const [savingControl, setSavingControl] = useState(false);
@@ -1227,6 +1268,7 @@ function ElectionDetail({
     setElectionType(election.election_type || "executive");
     setShowLiveVoterNames(election.show_live_voter_names ?? true);
     setRequireAccreditation(election.require_accreditation ?? false);
+    setSendVoteReceipt(election.send_vote_receipt ?? false);
     setIsHidden(election.is_hidden ?? false);
     if (!editingSchedule) {
       setSchedDate(election.election_date || "");
@@ -1356,6 +1398,28 @@ function ElectionDetail({
       setRequireAccreditation(!next);
     } finally {
       setSavingAccreditation(false);
+    }
+  };
+
+  const handleToggleSendVoteReceipt = async () => {
+    const next = !sendVoteReceipt;
+    setSendVoteReceipt(next);
+    setSavingVoteReceipt(true);
+    try {
+      const res = await fetch(`/api/guest/elections/${election.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", ...electionAuthHeaders(election.id) },
+        body: JSON.stringify({ send_vote_receipt: next }),
+      });
+      if (!res.ok) {
+        setSendVoteReceipt(!next);
+      } else {
+        onRefresh();
+      }
+    } catch {
+      setSendVoteReceipt(!next);
+    } finally {
+      setSavingVoteReceipt(false);
     }
   };
 
@@ -1518,6 +1582,26 @@ function ElectionDetail({
             >
               {requireAccreditation ? <IconToggleRight size={16} /> : <IconToggleLeft size={16} />}
               {requireAccreditation ? "Required" : "Not Required"}
+            </button>
+          </div>
+          <div className="mt-5 pt-5 border-t border-gray-100 dark:border-gray-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-widest">Vote Confirmation Receipt</h3>
+              <p className="mt-1 text-xs sm:text-sm font-medium text-gray-500 dark:text-gray-400">
+                Email voters a confirmation receipt containing a unique serial number and the candidates they selected after submitting their vote.
+              </p>
+            </div>
+            <button
+              onClick={handleToggleSendVoteReceipt}
+              disabled={savingVoteReceipt}
+              className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-black uppercase tracking-wider transition-all self-start sm:self-auto shrink-0 cursor-pointer ${
+                sendVoteReceipt
+                  ? "bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-950/40 dark:text-blue-300"
+                  : "bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-[#1a1a32] dark:text-gray-400"
+              } ${savingVoteReceipt ? "opacity-50 cursor-not-allowed" : ""}`}
+            >
+              {sendVoteReceipt ? <IconToggleRight size={16} /> : <IconToggleLeft size={16} />}
+              {sendVoteReceipt ? "Enabled" : "Disabled"}
             </button>
           </div>
         </div>
