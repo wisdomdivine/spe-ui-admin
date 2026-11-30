@@ -1,0 +1,101 @@
+import { NextRequest, NextResponse } from "next/server";
+import { supabase } from "@/lib/supabase";
+import { requireSessionAndGuestElectionUnlock } from "@/lib/election-api-guard";
+import { fetchAllGuestElectionAssignmentsWithVotersFlat } from "@/lib/postgrest-election-pagination";
+import { buildVotingLinkEmailHtml, enqueueGuestEmails, processGuestQueue } from "@/lib/mailer";
+import { formatElectionScheduleLabel, selectVotingLinkRecipients } from "@/lib/voting-link-emails";
+
+interface RouteContext {
+  params: Promise<{ id: string }>;
+}
+
+/**
+ * POST /api/guest/elections/[id]/voting-link-emails
+ * Queues and kicks off pre-formatted voting link emails for assigned guest voters.
+ * Body: { mode?: "not_voted" | "all", voter_ids?: string[] }
+ */
+export async function POST(req: NextRequest, { params }: RouteContext) {
+  try {
+    const { id } = await params;
+    const block = await requireSessionAndGuestElectionUnlock(req, id);
+    if (block) return block;
+
+    const body = await req.json().catch(() => ({}));
+    const mode = body.mode === "all" ? "all" : "not_voted";
+    const filterVoterIds: Set<string> | null =
+      Array.isArray(body.voter_ids) && body.voter_ids.length > 0
+        ? new Set(body.voter_ids.map(String))
+        : null;
+
+    const [{ data: election, error: elErr }, votersBundle, { data: profile }] = await Promise.all([
+      supabase
+        .from("guest_elections")
+        .select("id, title, voter_auth_type, election_date, start_time, end_time")
+        .eq("id", id)
+        .single(),
+      fetchAllGuestElectionAssignmentsWithVotersFlat(id),
+      supabase
+        .from("guest_branding")
+        .select("email_sender_name, organization_name, pdf_primary_color")
+        .eq("id", "default")
+        .maybeSingle(),
+    ]);
+
+    if (elErr || !election) {
+      return NextResponse.json({ error: "Election not found" }, { status: 404 });
+    }
+    if (votersBundle.error) {
+      return NextResponse.json({ error: votersBundle.error.message }, { status: 500 });
+    }
+
+    const recipients = selectVotingLinkRecipients({
+      voters: votersBundle.voters,
+      mode,
+      filterVoterIds,
+    });
+
+    if (recipients.length === 0) {
+      return NextResponse.json(
+        {
+          error:
+            mode === "not_voted"
+              ? "All assigned voters with email addresses have already voted."
+              : "No voters with email addresses found.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://speui.org").replace(/\/+$/, "");
+    const votingUrl = `${baseUrl}/programs/guest-electoral-session/${id}/auth`;
+
+    const templateHtml = buildVotingLinkEmailHtml({
+      electionTitle: election.title,
+      voterName: "{{VOTER_NAME}}",
+      votingUrl,
+      authType: election.voter_auth_type === "email" ? "email" : "matric",
+      scheduleText: formatElectionScheduleLabel(election),
+      brandName: profile?.email_sender_name?.trim() || profile?.organization_name?.trim() || "SEMS",
+      accentColor: profile?.pdf_primary_color || "#2563eb",
+    });
+
+    const { batchId, queued } = await enqueueGuestEmails({
+      recipients,
+      subject: `Voting Link: ${election.title}`,
+      html: templateHtml,
+      source: `guest-voting-link:${id}`,
+    });
+
+    await processGuestQueue(Math.min(queued, 100));
+
+    return NextResponse.json({
+      success: true,
+      batchId,
+      queued,
+      total: recipients.length,
+    });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Failed to send voting link emails";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}

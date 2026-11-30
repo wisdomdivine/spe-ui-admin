@@ -41,6 +41,7 @@ import {
   IconCopy,
   IconExternalLink,
   IconLink,
+  IconSend,
 } from "@tabler/icons-react";
 import VoterPicker from "@/components/VoterPicker";
 import EligibilitySelector from "@/components/EligibilitySelector";
@@ -2860,6 +2861,7 @@ function VotersTab({
   const [assigningAll, setAssigningAll] = useState(false);
   const [uploadingExcel, setUploadingExcel] = useState(false);
   const [sendingAccreditation, setSendingAccreditation] = useState(false);
+  const [sendingVotingLinks, setSendingVotingLinks] = useState(false);
   const [togglingAccredId, setTogglingAccredId] = useState<string | null>(null);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
   const [copiedCheckerLink, setCopiedCheckerLink] = useState(false);
@@ -3111,9 +3113,8 @@ function VotersTab({
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
         setActionMessage(`Queued ${data.queued} accreditation email${data.queued !== 1 ? "s" : ""} for delivery.`);
-        // Drain any remaining queued messages in background
         void (async () => {
-          for (let i = 0; i < 30; i++) {
+          for (let i = 0; i < 60; i++) {
             const p = await fetch("/api/email-queue/process?limit=30", { method: "POST" }).catch(() => null);
             if (!p || !p.ok) break;
             const pd = await p.json().catch(() => ({}));
@@ -3127,6 +3128,53 @@ function VotersTab({
       await showAlert("Network error while sending accreditation emails");
     } finally {
       setSendingAccreditation(false);
+    }
+  };
+
+  const notVotedWithEmailCount = useMemo(
+    () => voters.filter((v) => !v.has_voted && Boolean(v.email && v.email.trim())).length,
+    [voters]
+  );
+
+  const handleSendVotingLinkEmails = async () => {
+    const totalWithEmail = electionRecipients.length;
+    if (totalWithEmail === 0) {
+      await showAlert("No voters with email addresses are assigned to this election.");
+      return;
+    }
+    const useAll = notVotedWithEmailCount === 0;
+    const count = useAll ? totalWithEmail : notVotedWithEmailCount;
+    const confirmMsg = useAll
+      ? `All assigned voters have already voted. Send the voting link email to all ${count} voter${count !== 1 ? "s" : ""} anyway?`
+      : `Send the voting link email to ${count} voter${count !== 1 ? "s" : ""} who haven't voted yet?`;
+    if (!(await showConfirm(confirmMsg))) return;
+
+    setSendingVotingLinks(true);
+    setActionMessage(null);
+    try {
+      const res = await fetch(`/api/elections/${electionId}/voting-link-emails`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...electionAuthHeaders(electionId) },
+        body: JSON.stringify({ mode: useAll ? "all" : "not_voted" }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setActionMessage(`Queued ${data.queued} voting link email${data.queued !== 1 ? "s" : ""} for delivery.`);
+        void (async () => {
+          for (let i = 0; i < 60; i++) {
+            const p = await fetch("/api/email-queue/process?limit=30", { method: "POST" }).catch(() => null);
+            if (!p || !p.ok) break;
+            const pd = await p.json().catch(() => ({}));
+            if ((pd.remaining ?? 0) <= 0 || ((pd.sent || 0) + (pd.failed || 0)) === 0) break;
+          }
+        })();
+      } else {
+        await showAlert(data.error || "Failed to send voting link emails");
+      }
+    } catch {
+      await showAlert("Network error while sending voting link emails");
+    } finally {
+      setSendingVotingLinks(false);
     }
   };
 
@@ -3278,6 +3326,15 @@ function VotersTab({
               className="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm hover:bg-emerald-100 transition-colors shrink-0 disabled:opacity-40 cursor-pointer"
             >
               <IconMail size={16} /> Send Email
+            </button>
+            <button
+              type="button"
+              onClick={handleSendVotingLinkEmails}
+              disabled={sendingVotingLinks || electionRecipients.length === 0}
+              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-sky-600 text-white px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm hover:bg-sky-700 transition-colors shadow-lg shadow-sky-200/50 dark:shadow-none shrink-0 disabled:opacity-40 cursor-pointer"
+            >
+              {sendingVotingLinks ? <IconLoader2 size={16} className="animate-spin" /> : <IconSend size={16} />}
+              Send Voting Links ({notVotedWithEmailCount > 0 ? notVotedWithEmailCount : electionRecipients.length})
             </button>
             <button
               type="button"

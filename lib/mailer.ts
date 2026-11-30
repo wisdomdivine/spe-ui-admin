@@ -262,6 +262,104 @@ export function buildAccreditationEmailHtml({
 </html>`;
 }
 
+export function buildVotingLinkEmailHtml({
+  electionTitle,
+  voterName,
+  votingUrl,
+  authType = "matric",
+  scheduleText,
+  brandName = "SPE-UI Electoral Committee",
+  accentColor = "#2563eb",
+}: {
+  electionTitle: string;
+  voterName: string;
+  votingUrl: string;
+  authType?: "matric" | "email";
+  scheduleText?: string | null;
+  brandName?: string;
+  accentColor?: string;
+}): string {
+  const esc = (s: string) =>
+    s
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+
+  const safeTitle = esc(electionTitle);
+  const safeName = esc(voterName || "Voter");
+  const safeBrand = esc(brandName);
+  const safeColor = /^#[0-9a-fA-F]{3,8}$/.test(accentColor) ? accentColor : "#2563eb";
+  const authMethodLabel = authType === "email" ? "Email Address" : "Matric Number";
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voting Link: ${safeTitle}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f6fb;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#111827;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e5e7eb;border-top:4px solid ${safeColor};">
+          <tr>
+            <td style="padding:26px 32px 20px;border-bottom:1px solid #f1f5f9;">
+              <p style="margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#64748b;">${safeBrand}</p>
+              <h1 style="margin:0;font-size:20px;font-weight:800;line-height:1.3;color:#0f172a;">Cast Your Vote</h1>
+              <p style="margin:4px 0 0;font-size:14px;font-weight:600;color:${safeColor};">${safeTitle}</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px 32px;">
+              <p style="margin:0 0 14px;font-size:15px;line-height:1.6;">Hello <strong>${safeName}</strong>,</p>
+              <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#374151;">
+                You are eligible to participate in <strong>${safeTitle}</strong>. Click the button below to access the voting booth and submit your ballot:
+              </p>
+              <table role="presentation" cellspacing="0" cellpadding="0" style="margin:22px 0;">
+                <tr>
+                  <td align="center" style="border-radius:12px;background:${safeColor};">
+                    <a href="${votingUrl}" target="_blank" style="display:inline-block;padding:14px 28px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px;">
+                      Go to Voting Booth
+                    </a>
+                  </td>
+                </tr>
+              </table>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:20px 0;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;">
+                <tr>
+                  <td style="padding:14px 16px;">
+                    <p style="margin:0;font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:#64748b;">How to Sign In</p>
+                    <p style="margin:4px 0 0;font-size:13px;font-weight:600;color:#0f172a;">Enter your ${authMethodLabel}, then verify with the one-time code sent to your email.</p>
+                    ${
+                      scheduleText
+                        ? `<p style="margin:10px 0 0;font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:#64748b;">Schedule</p>
+                           <p style="margin:4px 0 0;font-size:13px;font-weight:600;color:#0f172a;">${esc(scheduleText)}</p>`
+                        : ""
+                    }
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:18px 0 6px;font-size:12px;color:#6b7280;line-height:1.5;">
+                If the button does not work, copy and paste this link into your browser:
+              </p>
+              <p style="margin:0 0 20px;font-size:12px;word-break:break-all;color:${safeColor};">
+                <a href="${votingUrl}" style="color:${safeColor};">${votingUrl}</a>
+              </p>
+              <hr style="border:none;border-top:1px solid #f1f5f9;margin:20px 0;" />
+              <p style="margin:0;font-size:12px;color:#94a3b8;line-height:1.5;">
+                Your vote is strictly confidential and anonymous. Powered by SEMS.
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
 /**
  * Enqueue emails into the email_queue table and return the batch_id.
  * The emails are NOT sent yet - call processQueue() after.
