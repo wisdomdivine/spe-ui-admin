@@ -2,7 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
 import { requireSessionAndElectionUnlock } from "@/lib/election-api-guard";
 import { fetchAllElectionAssignmentsWithVotersFlat } from "@/lib/postgrest-election-pagination";
-import { buildVotingLinkEmailHtml, enqueueEmails, processQueue } from "@/lib/mailer";
+import {
+  buildCustomVotingLinkEmailHtml,
+  buildVotingLinkEmailHtml,
+  enqueueEmails,
+  processQueue,
+} from "@/lib/mailer";
 import { formatElectionScheduleLabel, selectVotingLinkRecipients } from "@/lib/voting-link-emails";
 
 interface RouteContext {
@@ -11,8 +16,8 @@ interface RouteContext {
 
 /**
  * POST /api/elections/[id]/voting-link-emails
- * Queues and kicks off pre-formatted voting link emails for assigned voters.
- * Body: { mode?: "not_voted" | "all", voter_ids?: string[] }
+ * Queues and kicks off pre-formatted or customized voting link emails for assigned voters.
+ * Body: { mode?: "not_voted" | "all", voter_ids?: string[], subject?: string, message?: string, voting_url?: string }
  */
 export async function POST(req: NextRequest, ctx: RouteContext) {
   try {
@@ -62,19 +67,30 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
     }
 
     const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://speui.org").replace(/\/+$/, "");
-    const votingUrl = `${baseUrl}/programs/electoral-session/${id}/auth`;
+    const defaultVotingUrl = `${baseUrl}/programs/electoral-session/${id}/auth`;
+    const customUrl = typeof body.voting_url === "string" ? body.voting_url.trim() : "";
+    const votingUrl = /^https?:\/\//i.test(customUrl) ? customUrl : defaultVotingUrl;
 
-    const templateHtml = buildVotingLinkEmailHtml({
-      electionTitle: election.title,
-      voterName: "{{VOTER_NAME}}",
-      votingUrl,
-      authType: election.voter_auth_type === "email" ? "email" : "matric",
-      scheduleText: formatElectionScheduleLabel(election),
-    });
+    const customMessage = typeof body.message === "string" ? body.message.trim() : "";
+    const customSubject = typeof body.subject === "string" ? body.subject.trim() : "";
+
+    const templateHtml = customMessage
+      ? buildCustomVotingLinkEmailHtml({
+          electionTitle: election.title,
+          messageBody: customMessage,
+          votingUrl,
+        })
+      : buildVotingLinkEmailHtml({
+          electionTitle: election.title,
+          voterName: "{{VOTER_NAME}}",
+          votingUrl,
+          authType: election.voter_auth_type === "email" ? "email" : "matric",
+          scheduleText: formatElectionScheduleLabel(election),
+        });
 
     const { batchId, queued } = await enqueueEmails({
       recipients,
-      subject: `Voting Link: ${election.title}`,
+      subject: customSubject || `Voting Link: ${election.title}`,
       html: templateHtml,
       source: `voting-link:${id}`,
     });

@@ -101,14 +101,11 @@ export default function EmailCampaignEditor({
     senderNameProp || (isGuestCampaign ? "SEMS" : "SPE-UI")
   );
   const [resolvedFooterText, setResolvedFooterText] = useState(
-    footerTextProp ||
-      (isGuestCampaign
-        ? "SEMS"
-        : "Society of Petroleum Engineers, University of Ibadan Student Chapter")
+    footerTextProp || "Powered by SEMS"
   );
 
   useEffect(() => {
-    if (!isGuestCampaign || (senderNameProp && footerTextProp)) return;
+    if (!isGuestCampaign || senderNameProp) return;
     let cancelled = false;
     fetch("/api/guest/profile")
       .then((res) => (res.ok ? res.json() : null))
@@ -118,19 +115,13 @@ export default function EmailCampaignEditor({
           senderNameProp ||
           (typeof data.email_sender_name === "string" && data.email_sender_name.trim()) ||
           "SEMS";
-        const rawOrgFull =
-          typeof data.organization_full_name === "string" ? data.organization_full_name.trim() : "";
-        const isGenericDefault =
-          !rawOrgFull || rawOrgFull.toLowerCase().startsWith("guest electoral session");
-        const footer = footerTextProp || (isGenericDefault ? sender : rawOrgFull);
         setResolvedSenderName(sender);
-        setResolvedFooterText(footer);
       })
       .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, [isGuestCampaign, senderNameProp, footerTextProp]);
+  }, [isGuestCampaign, senderNameProp]);
   // Steps
   const [step, setStep] = useState<CampaignStep>("compose");
 
@@ -1294,7 +1285,7 @@ function wrapInEmailTemplate(
   subject: string,
   includeUnsubscribe: boolean,
   senderName = "SPE-UI",
-  footerText = "Society of Petroleum Engineers, University of Ibadan Student Chapter"
+  footerText = "Powered by SEMS"
 ): string {
   const unsubscribeRow = includeUnsubscribe
     ? `<p style="margin:0; font-size:11px; color:#D1D5DB;">

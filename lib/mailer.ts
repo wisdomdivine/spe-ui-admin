@@ -252,6 +252,92 @@ export function buildAccreditationEmailHtml({
               <p style="margin:0;font-size:12px;color:#9ca3af;line-height:1.5;">
                 This accreditation link is unique to you. Please do not share it with anyone else. Once you click it, your voter profile is immediately accredited for ${safeTitle}.
               </p>
+              <p style="margin:14px 0 0;font-size:11px;font-weight:700;color:#9ca3af;">
+                Powered by SEMS
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
+export function buildCustomVotingLinkEmailHtml({
+  electionTitle,
+  messageBody,
+  votingUrl,
+  brandName = "SPE-UI Electoral Committee",
+}: {
+  electionTitle: string;
+  messageBody: string;
+  votingUrl: string;
+  brandName?: string;
+}): string {
+  const esc = (s: string) =>
+    s
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+
+  const safeTitle = esc(electionTitle);
+  const safeBrand = esc(brandName);
+  const safeUrl = /^https?:\/\//i.test(votingUrl.trim()) ? votingUrl.trim() : "https://speui.org";
+  const escapedUrl = esc(safeUrl);
+  const clickHereAnchor = `<a href="${escapedUrl}" target="_blank" style="color:#2563EB;text-decoration:underline;font-weight:600;">click here</a>`;
+
+  const formatParagraph = (block: string) => {
+    const escaped = esc(block).replace(/\r\n/g, "\n");
+    const withTokens = escaped
+      .replace(/\{\{VOTING_LINK\}\}/gi, clickHereAnchor)
+      .replace(/\{\{CLICK_HERE\}\}/gi, clickHereAnchor)
+      .replace(/\{\{VOTING_URL\}\}/gi, `<a href="${escapedUrl}" target="_blank" style="color:#2563EB;text-decoration:underline;">${escapedUrl}</a>`)
+      .replace(/\bclick here\b/gi, clickHereAnchor);
+    return `<p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:#1f2937;">${withTokens.replace(/\n/g, "<br />")}</p>`;
+  };
+
+  const trimmed = messageBody.trim();
+  const paragraphs = trimmed ? trimmed.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean) : [];
+  const hasExplicitLink =
+    /\{\{VOTING_LINK\}\}|\{\{CLICK_HERE\}\}|\{\{VOTING_URL\}\}|\bclick here\b/i.test(trimmed);
+
+  const renderedParagraphs = [
+    ...paragraphs.map(formatParagraph),
+    ...(hasExplicitLink
+      ? []
+      : [`<p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:#1f2937;">Voting Link: ${clickHereAnchor}</p>`]),
+  ].join("\n              ");
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${safeTitle}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#111827;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#ffffff;padding:28px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:580px;background:#ffffff;">
+          <tr>
+            <td style="padding:0 0 20px;">
+              <p style="margin:0;font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:#6b7280;">${safeBrand}</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:0 0 24px;">
+              ${renderedParagraphs}
+            </td>
+          </tr>
+          <tr>
+            <td style="border-top:1px solid #e5e7eb;padding:18px 0 0;">
+              <p style="margin:0;font-size:12px;font-weight:600;color:#9ca3af;">
+                Powered by SEMS
+              </p>
             </td>
           </tr>
         </table>
@@ -315,13 +401,13 @@ export function buildVotingLinkEmailHtml({
             <td style="padding:28px 32px;">
               <p style="margin:0 0 14px;font-size:15px;line-height:1.6;">Hello <strong>${safeName}</strong>,</p>
               <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#374151;">
-                You are eligible to participate in <strong>${safeTitle}</strong>. Click the button below to access the voting booth and submit your ballot:
+                You are eligible to participate in <strong>${safeTitle}</strong>. Click here to access the voting booth and submit your ballot:
               </p>
               <table role="presentation" cellspacing="0" cellpadding="0" style="margin:22px 0;">
                 <tr>
                   <td align="center" style="border-radius:12px;background:${safeColor};">
                     <a href="${votingUrl}" target="_blank" style="display:inline-block;padding:14px 28px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px;">
-                      Go to Voting Booth
+                      Click here to Vote
                     </a>
                   </td>
                 </tr>
@@ -341,14 +427,11 @@ export function buildVotingLinkEmailHtml({
                 </tr>
               </table>
               <p style="margin:18px 0 6px;font-size:12px;color:#6b7280;line-height:1.5;">
-                If the button does not work, copy and paste this link into your browser:
-              </p>
-              <p style="margin:0 0 20px;font-size:12px;word-break:break-all;color:${safeColor};">
-                <a href="${votingUrl}" style="color:${safeColor};">${votingUrl}</a>
+                Voting Link: <a href="${votingUrl}" style="color:${safeColor};font-weight:600;text-decoration:underline;">click here</a>
               </p>
               <hr style="border:none;border-top:1px solid #f1f5f9;margin:20px 0;" />
               <p style="margin:0;font-size:12px;color:#94a3b8;line-height:1.5;">
-                Your vote is strictly confidential and anonymous. Powered by SEMS.
+                Powered by SEMS
               </p>
             </td>
           </tr>

@@ -2,7 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
 import { requireSessionAndGuestElectionUnlock } from "@/lib/election-api-guard";
 import { fetchAllGuestElectionAssignmentsWithVotersFlat } from "@/lib/postgrest-election-pagination";
-import { buildVotingLinkEmailHtml, enqueueGuestEmails, processGuestQueue } from "@/lib/mailer";
+import {
+  buildCustomVotingLinkEmailHtml,
+  buildVotingLinkEmailHtml,
+  enqueueGuestEmails,
+  processGuestQueue,
+} from "@/lib/mailer";
 import { formatElectionScheduleLabel, selectVotingLinkRecipients } from "@/lib/voting-link-emails";
 
 interface RouteContext {
@@ -11,8 +16,8 @@ interface RouteContext {
 
 /**
  * POST /api/guest/elections/[id]/voting-link-emails
- * Queues and kicks off pre-formatted voting link emails for assigned guest voters.
- * Body: { mode?: "not_voted" | "all", voter_ids?: string[] }
+ * Queues and kicks off pre-formatted or customized voting link emails for assigned guest voters.
+ * Body: { mode?: "not_voted" | "all", voter_ids?: string[], subject?: string, message?: string, voting_url?: string }
  */
 export async function POST(req: NextRequest, { params }: RouteContext) {
   try {
@@ -67,21 +72,34 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
     }
 
     const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://speui.org").replace(/\/+$/, "");
-    const votingUrl = `${baseUrl}/programs/guest-electoral-session/${id}/auth`;
+    const defaultVotingUrl = `${baseUrl}/programs/guest-electoral-session/${id}/auth`;
+    const customUrl = typeof body.voting_url === "string" ? body.voting_url.trim() : "";
+    const votingUrl = /^https?:\/\//i.test(customUrl) ? customUrl : defaultVotingUrl;
 
-    const templateHtml = buildVotingLinkEmailHtml({
-      electionTitle: election.title,
-      voterName: "{{VOTER_NAME}}",
-      votingUrl,
-      authType: election.voter_auth_type === "email" ? "email" : "matric",
-      scheduleText: formatElectionScheduleLabel(election),
-      brandName: profile?.email_sender_name?.trim() || profile?.organization_name?.trim() || "SEMS",
-      accentColor: profile?.pdf_primary_color || "#2563eb",
-    });
+    const brandName = profile?.email_sender_name?.trim() || profile?.organization_name?.trim() || "SEMS";
+    const customMessage = typeof body.message === "string" ? body.message.trim() : "";
+    const customSubject = typeof body.subject === "string" ? body.subject.trim() : "";
+
+    const templateHtml = customMessage
+      ? buildCustomVotingLinkEmailHtml({
+          electionTitle: election.title,
+          messageBody: customMessage,
+          votingUrl,
+          brandName,
+        })
+      : buildVotingLinkEmailHtml({
+          electionTitle: election.title,
+          voterName: "{{VOTER_NAME}}",
+          votingUrl,
+          authType: election.voter_auth_type === "email" ? "email" : "matric",
+          scheduleText: formatElectionScheduleLabel(election),
+          brandName,
+          accentColor: profile?.pdf_primary_color || "#2563eb",
+        });
 
     const { batchId, queued } = await enqueueGuestEmails({
       recipients,
-      subject: `Voting Link: ${election.title}`,
+      subject: customSubject || `Voting Link: ${election.title}`,
       html: templateHtml,
       source: `guest-voting-link:${id}`,
     });

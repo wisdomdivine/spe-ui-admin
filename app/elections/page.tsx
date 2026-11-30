@@ -46,6 +46,7 @@ import {
 import VoterPicker from "@/components/VoterPicker";
 import EligibilitySelector from "@/components/EligibilitySelector";
 import EmailCampaignEditor, { Recipient } from "@/components/EmailCampaignEditor";
+import VotingLinkEmailModal from "@/components/VotingLinkEmailModal";
 import CustomDropdown from "@/components/CustomDropdown";
 import MediaPickerModal from "@/components/cms/MediaPickerModal";
 import GlitterConfetti from "@/components/GlitterConfetti";
@@ -1672,6 +1673,8 @@ function ElectionDetail({
           <VotersTab
             electionId={election.id}
             electionTitle={election.title}
+            startTime={election.start_time}
+            endTime={election.end_time}
             requireAccreditation={requireAccreditation}
             voters={election.voters}
             ballotsCounted={election.ballots_counted}
@@ -2832,6 +2835,8 @@ function CandidatesTab({
 function VotersTab({
   electionId,
   electionTitle,
+  startTime,
+  endTime,
   requireAccreditation,
   voters,
   ballotsCounted,
@@ -2839,6 +2844,8 @@ function VotersTab({
 }: {
   electionId: string;
   electionTitle: string;
+  startTime?: string | null;
+  endTime?: string | null;
   requireAccreditation: boolean;
   voters: Voter[];
   ballotsCounted?: number;
@@ -2847,6 +2854,7 @@ function VotersTab({
   const [showPicker, setShowPicker] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
   const [showEmailEditor, setShowEmailEditor] = useState(false);
+  const [showVotingLinkModal, setShowVotingLinkModal] = useState(false);
   const [newVoter, setNewVoter] = useState({ name: "", matric_number: "", email: "", level: "", department: "", constituency: "" });
   const [accreditOnAdd, setAccreditOnAdd] = useState(false);
   const [addingVoter, setAddingVoter] = useState(false);
@@ -3136,29 +3144,23 @@ function VotersTab({
     [voters]
   );
 
-  const handleSendVotingLinkEmails = async () => {
-    const totalWithEmail = electionRecipients.length;
-    if (totalWithEmail === 0) {
-      await showAlert("No voters with email addresses are assigned to this election.");
-      return;
-    }
-    const useAll = notVotedWithEmailCount === 0;
-    const count = useAll ? totalWithEmail : notVotedWithEmailCount;
-    const confirmMsg = useAll
-      ? `All assigned voters have already voted. Send the voting link email to all ${count} voter${count !== 1 ? "s" : ""} anyway?`
-      : `Send the voting link email to ${count} voter${count !== 1 ? "s" : ""} who haven't voted yet?`;
-    if (!(await showConfirm(confirmMsg))) return;
-
+  const handleSendVotingLinkEmails = async (payload: {
+    mode: "not_voted" | "all";
+    subject: string;
+    message: string;
+    voting_url: string;
+  }) => {
     setSendingVotingLinks(true);
     setActionMessage(null);
     try {
       const res = await fetch(`/api/elections/${electionId}/voting-link-emails`, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...electionAuthHeaders(electionId) },
-        body: JSON.stringify({ mode: useAll ? "all" : "not_voted" }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
+        setShowVotingLinkModal(false);
         setActionMessage(`Queued ${data.queued} voting link email${data.queued !== 1 ? "s" : ""} for delivery.`);
         void (async () => {
           for (let i = 0; i < 60; i++) {
@@ -3329,7 +3331,7 @@ function VotersTab({
             </button>
             <button
               type="button"
-              onClick={handleSendVotingLinkEmails}
+              onClick={() => setShowVotingLinkModal(true)}
               disabled={sendingVotingLinks || electionRecipients.length === 0}
               className="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-sky-600 text-white px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm hover:bg-sky-700 transition-colors shadow-lg shadow-sky-200/50 dark:shadow-none shrink-0 disabled:opacity-40 cursor-pointer"
             >
@@ -3905,6 +3907,22 @@ function VotersTab({
           />
         )}
       </AnimatePresence>
+
+      <VotingLinkEmailModal
+        isOpen={showVotingLinkModal}
+        onClose={() => setShowVotingLinkModal(false)}
+        isGuest={false}
+        electionId={electionId}
+        electionTitle={electionTitle}
+        startTime={startTime}
+        endTime={endTime}
+        notVotedCount={notVotedWithEmailCount}
+        totalWithEmailCount={electionRecipients.length}
+        defaultVotingUrl={`${siteBaseUrl.replace(/\/+$/, "")}/programs/electoral-session/${electionId}/auth`}
+        portalUrl={`${siteBaseUrl.replace(/\/+$/, "")}/programs/electoral-session`}
+        sending={sendingVotingLinks}
+        onSend={handleSendVotingLinkEmails}
+      />
     </div>
   );
 }
